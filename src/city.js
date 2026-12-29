@@ -24,8 +24,8 @@ const buildCity=(w,b,e,W,D,A=0)=>{const sky=new B;NW=new B;const N=natInit(),hw=
     x.fillStyle='#6f7784';x.fillRect(0,Z(hd+2.85),cw,3.1*v);x.fillStyle='#5f6774';x.fillRect(0,Z(hd+5.9),cw,6.4*v);
     for(let i=0;i<900;i++){x.globalAlpha=rnd(.05,.16);x.fillStyle=pick(['#8b93a0','#4c5462','#9aa1ab']);x.beginPath();x.ellipse(rnd(cw),Z(hd+2.9)+rnd(9.3*v),rnd(3,40),rnd(1,7),0,0,7);x.fill()}x.globalAlpha=1});
   const gd=mesh(new THREE.PlaneGeometry(XW,ZW),groundM=grain(new THREE.MeshStandardMaterial({map:t,roughness:.85,envMapIntensity:.7})),false);gd.rotation.x=-PI/2;gd.position.set(X0+XW/2,-.02,Z0+ZW/2);gd.receiveShadow=true;w.add(gd);b.add(G3.box,'#9aa7ae',0,-.07,0,W+.7,.12,D+.5);
-  // ขอบทางขาวแดง
-  for(let i=-30;i<30;i++)b.add(G3.box,i%2?'#f4f1ea':'#d5383a',i*1+.5,.03,hd+2.78,1,.12,.16);b.add(G3.box,'#d9d3c8',0,.02,hd+12.4,XW,.1,.2);
+  // ขอบทาง: ช่วงที่จอดได้เป็นปูนเปล่า จุดไรเดอร์ขาวเหลือง (จอดรับส่งชั่วคราว) ขาวแดง (ห้ามจอด) เฉพาะหน้าทางม้าลาย
+  {const r0=hw+.29,r1=hw+3.05,z0=hw+A+1,z1=hw+A+5,seg=(p,q,c)=>{const n=c?Math.max(2,Math.round((q-p)/.7)):Math.ceil((q-p)/2);for(let i=0;i<n;i++){const l=(q-p)/n;b.add(G3.box,c?i%2?'#f4f1ea':c:'#c4beb4',p+(i+.5)*l,.03,hd+2.78,c?l:l-.03,.12,.16)}};seg(-32,r0);seg(r0,r1,'#f2c230');seg(r1,z0);seg(z0,z1,'#d5383a');seg(z1,32)}b.add(G3.box,'#d9d3c8',0,.02,hd+12.4,XW,.1,.2);
   // ลานจอดรถ
   const n=Math.max(4,Math.floor(W/2.2)),bw=W/n;const slots=[...Array(n)].map((_,i)=>-hw+(i+.5)*bw);
   for(let i=0;i<=n;i++)b.add(G3.box,'#f7f7f2',-hw+i*bw,-.008,hd+4.4,.08,.02,2.9);slots.forEach(x=>b.add(puff(1,.11,.16,.04),'#f2c230',x,.05,hd+3.12));b.add(G3.box,'#f7f7f2',0,-.008,hd+5.86,W,.02,.08);

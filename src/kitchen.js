@@ -52,9 +52,11 @@ const kgo=(a,x,z,r,cb)=>{const p=a.G.position,ax=D.W/2+1.15,pt=[];if(Math.abs(p.
 const later=(a,t,f)=>{a.wait=t;a.next=f};
 const showSk=()=>{for(const k of G.set)if(D.trs[k])D.trs[k].visible=S.sk[k]>0;badges()};
 const useSk=k=>{S.sk[k]--;if(!S.sk[k])showSk();else badges()};
-/* ผู้ช่วยอากง: หยิบของที่ยังขาดใส่ช่องให้ทีละอย่าง ผู้เล่นกดเองไปพร้อมกันได้ และเป็นคนกดเสิร์ฟ */
-const helpDo=(a,dt=0)=>{};
-const helpStep=dt=>{const a=workers.find(w=>w.kind=='help');if(!a||G.hoff)return;S.hp-=dt;if(S.hp>0)return;const t=curT(),k=t&&lack(t).find(k=>S.sk[k]>0);if(!k){S.hp=.4;return}
+/* ผู้ช่วยอากง: มาช่วยเมื่อผู้เล่นกดเรียกเท่านั้น หยิบของที่ยังขาดใส่ช่องให้ทีละอย่าง ผู้เล่นเป็นคนกดเสิร์ฟ */
+// กดเรียกหนึ่งครั้ง ช่วยจนครบโต๊ะที่กำลังจัด แล้วหยุดเอง กดซ้ำเพื่อให้หยุด
+const callHelp=()=>{if(!run)return;const t=curT();if(S.hg){S.hg=null;snd(330);msg('ผู้ช่วยหยุดแล้ว จัดเองต่อได้เลย')}else if(!t)return msg('ยังไม่มีโต๊ะสั่งอาหาร');else if(!lack(t).length)return msg('ครบทุกช่องแล้ว กดเสิร์ฟได้เลย');else{S.hg=t.g;S.hp=.5;snd(660,880);msg(`ผู้ช่วยมาแล้ว กำลังช่วยจัด${tn(t)}`)}drawHelp()};
+const drawHelp=()=>{const b=$('help'),v=!!(S&&S.hg);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);b.innerHTML=v?'กำลัง<br>ช่วย':'เรียก<br>ผู้ช่วย'};
+const helpStep=dt=>{const a=workers.find(w=>w.kind=='help');if(!a||!S.hg)return;const t=curT();if(!t||t.g!==S.hg||!lack(t).length){S.hg=null;return drawHelp()}S.hp-=dt;if(S.hp>0)return;const k=lack(t).find(k=>S.sk[k]>0);if(!k){S.kp=S.kp||lack(t)[0];S.hp=.4;return}
   S.hp=[2.3,1.5,.95][G.u.help-1]||2.3;a.G.rotation.y=PI/2;a.pose('eat');a.wait=.35;a.next=()=>a.pose('idle');useSk(k);putIn(t,k);pop({x:D.kx-.2,z:D.cz+.5},'ผู้ช่วยหยิบ'+(SN[k]||M[k][0]),1)};
 /* ชุดเซตที่ลูกค้าสั่งบ่อย: กดทีเดียวลงครบทุกช่อง */
 const SETS=[['hit','ชุดยอดฮิต',['clear','pork','veg','ball']],['pig','ชุดหมูจุใจ',['black','pork','belly','sausage']],['kid','ชุดเด็กๆ',['clear','sausage','quail','mama']],['green','ชุดผักสุขภาพ',['clear','cabbage','enoki','morning']],['balls','ชุดลูกชิ้น',['black','ball','fishball','noodle']],['light','ชุดเบาๆ',['clear','chicken','cabbage','egg']],['tom','ชุดต้มยำ',['tomyum','fishball','mush','noodle']],['jp','ชุดญี่ปุ่น',['shabu','bacon','udon','wakame']],['korea','ชุดเกาหลี',['kimchi','ham','tteok','cheese']],['sea','ชุดทะเล',['tomyum','shrimp','squid','mussel']],['duck','ชุดเป็ดหอม',['bone','duck','bokchoy','jade']],['wagyu','ชุดเนื้อพรีเมียม',['black','beef','mush','egg']],['mala','ชุดหม่าล่า',['mala','beef','bacon','noodle']]];
