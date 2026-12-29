@@ -72,7 +72,7 @@ const buildWorld=(l,deco,day,own)=>{ // สร้างร้านใหม่�
   for(const s of[-1,1])b.add(G3.box,'#9c1218',s*hw,.6,hd,.24,1.2,.24).add(G3.sph,'#f2b63a',s*hw,1.28,hd,.16);
   // เคาน์เตอร์บุฟเฟต์
   const kx=hw-.62,kl=d.kl,k0=-hd+.55+kl/2;b.add(G3.box,'#7c4a2e',kx,.45,k0,1.05,.9,kl).add(G3.box,'#d9d9d6',kx,.93,k0,1.2,.08,kl+.12);for(let i=0;i<kl/.5-.5;i++)b.add(G3.box,'#5a2f1e',kx-.54,.45,k0-kl/2+.3+i*.5,.03,.8,.05);
-  const n=day.length,cols=2,rows=Math.ceil(n/cols),gz=kl*.72/rows;day.forEach((k,i)=>{const x=kx+(i%2?.27:-.27),z=k0-kl/2+gz*((i/2|0)+.5);b.add(G3.box,'#b9bfc1',x,.98,z,.5,.03,Math.min(gz*.9,.62));const m=dishMesh(k,1);m.scale.setScalar(Math.min(.29,gz*.45));m.position.set(x,1,z);m.rotation.y=-PI/2;w.add(m);d.trs[k]=m});
+  const n=day.length,cols=n>12?3:2,rows=Math.ceil(n/cols),gz=kl*.72/rows,cw=cols==3?.36:.54;day.forEach((k,i)=>{const x=kx+(i%cols-(cols-1)/2)*cw,z=k0-kl/2+gz*((i/cols|0)+.5);b.add(G3.box,'#b9bfc1',x,.98,z,cw-.03,.03,Math.min(gz*.92,.62));const m=dishMesh(k,1);m.scale.setScalar(Math.min(.29,gz*.46,cw*.46));m.position.set(x,1,z);m.rotation.y=-PI/2;w.add(m);d.trs[k]=m});
   // ชั้นรอเสิร์ฟเหนือเขียง
   b.add(G3.box,'#a5673a',kx+.3,1.52,d.cz,.42,.04,kl*.25);for(const q of[-1,1])for(const x of[.12,.48])b.add(G3.box,'#5a2f1e',kx+x,1.27,d.cz+q*(kl*.125-.03),.035,.5,.035);
   // โต๊ะเขียงที่ผู้เล่นจัดอาหาร

@@ -13,7 +13,7 @@
 | `manifest.webmanifest`, `sw.js`, `icons/`, `src/app.js` | ทำให้ติดตั้งเป็นแอปบนมือถือได้ |
 | `src/cloud.js` | ล็อกอินและบันทึกบนคลาวด์ |
 | `src/game.js` | ระบบเกมและหน้าจอ |
-| `src/world.js`, `src/food.js`, `src/jobs.js` | ร้าน ตัวละคร อาหาร อาชีพลูกค้า |
+| `src/world.js`, `src/food.js`, `src/food2.js`, `src/jobs.js` | ร้าน ตัวละคร อาหาร อาชีพลูกค้า |
 | `src/kitchen.js` | โซนครัว จำนวนวัตถุดิบ เดลิเวอรี่ และไรเดอร์ |
 | `src/music.js` | เพลงประกอบ แต่งใหม่และสร้างเสียงสดในเบราว์เซอร์ |
 | `src/city.js`, `src/nature.js` | ย่านในเมือง ลานจอดรถ รถ และต้นไม้ |
