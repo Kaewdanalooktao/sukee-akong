@@ -254,6 +254,45 @@ const CLOUD=(()=>{
   const logout=async()=>{if(busy)await busy;if(dirty&&!await push()&&!stopped)return false;ls.del(key());ls.del(meta());await sb.auth.signOut({scope:'local'});location.reload();return true};
   return{on,login,loaded:g=>{if(fresh)base=canon(g)},queue,logout,key:()=>on&&user?key():BASE_KEY,name:()=>user?(user.user_metadata||{}).username||(user.email||'').split('@')[0]:'',status:()=>({saved:'บันทึกบนคลาวด์แล้ว',wait:'กำลังบันทึก',off:'ออฟไลน์ จะบันทึกให้เมื่อเน็ตกลับมา',conflict:'มีการเล่นจากเครื่องอื่น'})[state],conflict:f=>onConflict=f};
 })();
+/* music.js: เพลงประกอบแต่งใหม่ สร้างเสียงสดด้วย Web Audio ไม่มีไฟล์เพลง
+   โน้ต 1 ช่อง = เขบ็ตหนึ่งชั้น, . = เว้น, 8 ช่องต่อห้อง */
+const MUSIC=(()=>{
+  const SONG={
+    home:{bpm:94,swing:.14,lead:'marimba',chords:'C Am F G C Am Dm G F G Em Am F G C C',
+      mel:['E5 . G5 . A5 G5 E5 .','C5 . E5 . D5 C5 A4 .','A4 . C5 . F5 E5 C5 .','D5 . . G4 B4 . D5 .','E5 . G5 . A5 G5 C6 .','B5 A5 . E5 . C5 . .','D5 . F5 . A5 . F5 D5','G5 . . . . D5 G5 .',
+           'A5 . C6 A5 . F5 A5 .','G5 . B5 G5 . D5 G5 .','E5 G5 . B5 . G5 E5 .','A5 . . E5 C5 . E5 .','F5 . A5 . G5 F5 . D5','E5 D5 . B4 . D5 . G5','C5 . E5 G5 . E5 C5 .','C6 . . . . . . .'],
+      hat:'..x...x.',kick:'x.......',clap:'....x...'},
+    play:{bpm:128,swing:.05,lead:'pluck',chords:'C C F G C Am F G Am F C G F G C C',
+      mel:['G5 E5 G5 . C6 . G5 .','E5 G5 . E5 D5 C5 . .','F5 . A5 F5 . C5 F5 A5','G5 . D5 . G5 A5 B5 .','C6 . G5 E5 . G5 C6 .','A5 . E5 . C5 E5 A5 .','F5 A5 . C6 . A5 F5 .','D5 . G5 . B5 . D6 .',
+           'C6 . A5 . E5 . A5 C6','A5 . F5 . C5 . F5 A5','G5 E5 . G5 . C6 . G5','B5 . G5 . D5 G5 B5 .','A5 A5 . C6 A5 . F5 .','B5 B5 . D6 B5 . G5 .','E6 . D6 C6 . G5 E5 G5','C6 . G5 . C6 . . .'],
+      hat:'x.xxx.xx',kick:'x...x...',clap:'..x...x.'}};
+  const CH={C:['C','E','G'],Am:['A','C','E'],F:['F','A','C'],G:['G','B','D'],Dm:['D','F','A'],Em:['E','G','B']},S={C:0,D:2,E:4,F:5,G:7,A:9,B:11},hz=(n,o)=>440*Math.pow(2,(S[n]+(o+1)*12-69)/12);
+  let ctx=null,out=null,noise=null,on=true,name='',bar=0,step=0,next=0,timer=0,rush=1,duck=1;
+  const make=()=>{if(ctx)return ctx;ctx=new (window.AudioContext||window.webkitAudioContext)();wire(ctx);return ctx};
+  const wire=c=>{out=c.createGain();out.gain.value=0;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6500;const cp=c.createDynamicsCompressor();cp.threshold.value=-18;out.connect(lp).connect(cp).connect(c.destination);
+    // ก้องเบาๆ ให้เสียงนุ่ม
+    const d=c.createDelay(.5),f=c.createGain(),w=c.createGain();d.delayTime.value=.19;f.gain.value=.22;w.gain.value=.2;out.connect(d);d.connect(f).connect(d);d.connect(w).connect(lp);
+    noise=c.createBuffer(1,c.sampleRate*.2,c.sampleRate);const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1};
+  const tone=(t,f,type,v,len,det=0)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;o.detune.value=det;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+len);o.connect(g).connect(out);o.start(t);o.stop(t+len+.03)};
+  const hit=(t,freq,q,v,len)=>{const s=ctx.createBufferSource(),b=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise;b.type='bandpass';b.frequency.value=freq;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+len);s.connect(b).connect(g).connect(out);s.start(t);s.stop(t+len+.02)};
+  const V={marimba:(t,f)=>{tone(t,f,'sine',.34,.55);tone(t,f*3.93,'sine',.07,.09)},pluck:(t,f)=>{tone(t,f,'triangle',.26,.34);tone(t,f*2,'sine',.07,.16);tone(t,f,'square',.018,.12)},bell:(t,f)=>{tone(t,f*2,'sine',.05,.8);tone(t,f*5.4,'sine',.012,.2)}};
+  const kick=t=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(48,t+.1);g.gain.setValueAtTime(.34,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(out);o.start(t);o.stop(t+.18)};
+  const play=(t,sg,b,s,e)=>{const m=sg.mel[b].split(' ')[s],c=CH[sg.chords.split(' ')[b]];
+    if(m!='.'){const f=hz(m[0],+m[1]);V[sg.lead](t,f);if(b>7&&s%2==0)V.bell(t,f)}
+    if(s==0)tone(t,hz(c[0],2)*2,'triangle',.3,e*3);if(s==4)tone(t,hz(c[2],2)*2,'triangle',.22,e*2.4);if(s==7&&b%2)tone(t,hz(c[0],2)*2,'triangle',.14,e);
+    // อูคูเลเล่ดีดคอร์ดจังหวะยก
+    if(s==2||s==6||s==5&&sg.bpm>110)c.forEach((n,i)=>tone(t+i*.012,hz(n,4),'triangle',.075,.2,i*3));
+    if(sg.kick[s]=='x')kick(t);if(sg.clap[s]=='x')hit(t,1700,1.2,.12,.09);if(sg.hat[s]=='x')hit(t,7200,1.4,s%4==2?.075:.04,.04);if(b%8==7&&s>5)hit(t,1150,9,.22,.06)};
+  const pump=()=>{if(!name||ctx.state!='running')return;const sg=SONG[name];if(next<ctx.currentTime)next=ctx.currentTime+.05;while(next<ctx.currentTime+.22){const e=30/(sg.bpm*rush);play(next+(step%2?e*sg.swing:0),sg,bar,step,e);next+=e;if(++step>7){step=0;bar=(bar+1)%16}}};
+  const level=()=>out&&out.gain.setTargetAtTime(on&&name?.7*duck:0,ctx.currentTime,.12);
+  const wake=()=>{if(document.hidden||!ctx&&!(on&&name))return;try{make();if(ctx.state!='running')ctx.resume();if(!on||!name)return;if(!timer)timer=setInterval(pump,70);level()}catch(e){}};
+  // เบราว์เซอร์ให้เริ่มเสียงได้หลังผู้เล่นแตะครั้งแรก
+  for(const k of['pointerup','keydown'])addEventListener(k,wake,true);
+  document.addEventListener('visibilitychange',()=>{if(!ctx)return;document.hidden?ctx.suspend():wake()});
+  return{ctx:make,song:n=>{rush=1;duck=1;if(n!=name){name=n;bar=step=0;next=0}if(ctx){wake();level()}},rush:v=>rush=v,duck:v=>{duck=v?.3:1;if(ctx)level()},set:v=>{on=v;if(v)wake();else{if(ctx)level();clearInterval(timer);timer=0}},get on(){return on},
+    // ใช้ทดสอบ: เรนเดอร์เพลงเป็นข้อมูลเสียง
+    render:async n=>{const sg=SONG[n],e=30/sg.bpm,L=e*128+1,keep=[ctx,out,noise],oc=new OfflineAudioContext(1,Math.ceil(L*22050),22050);ctx=oc;wire(oc);out.gain.value=.5;for(let i=0;i<128;i++)play(i*e+.02+(i%2?e*sg.swing:0),sg,i/8|0,i%8,e);const b=await oc.startRendering();[ctx,out,noise]=keep;return b.getChannelData(0)}};
+})();
 /* food.js: ตัวรวมโมเดล 3D และอาหารทั้ง 30 อย่าง */
 const V=THREE.Vector3,rnd=(a=1,b)=>b==null?Math.random()*a:a+Math.random()*(b-a),PI=Math.PI;
 const lin=c=>new THREE.Color(c).convertSRGBToLinear();
@@ -633,7 +672,11 @@ const UP=[['tray','กาน้ำชาต้อนรับ',[800,2400,6000],(
 const ST=[['robot','หุ่นยนต์เสิร์ฟ',[0,8000,22000,45000],l=>`มี ${l} ตัว ยกจานที่จัดครบแล้วไปส่งโต๊ะ ไม่มีค่าแรง`],['wait','พนักงานเสิร์ฟ',[0,6000,16000,38000],l=>`มี ${l} คน ยกจานที่จัดครบแล้วไปส่งโต๊ะ`],['clean','พนักงานเก็บจาน',[0,7000,20000],l=>`มี ${l} คน เก็บจานและเช็ดโต๊ะ`],['cash','พนักงานคิดเงิน',[0],()=>'ประจำเคาน์เตอร์จ่ายเงิน 1 คน'],['bar','พนักงานเติมบาร์',[4500,15000],l=>l?`มี ${l} คน คอยเติมของที่บาร์`:'เติมของกินเล่น น้ำ และของหวานเอง']];
 const DC=[['plant','สวนกระถาง',1200,0,'ลูกค้ารอได้นานขึ้น 8%'],['lan','โคมแดงรอบร้าน',2600,0,'ทิปเพิ่ม 15%'],['fish','ตู้ปลามงคล',4800,0,'ลูกค้ารอได้นานขึ้น 12%'],['cat','แมวกวักยักษ์',0,30,'ลูกค้าเข้าร้านถี่ขึ้น 12%'],['neon','ไฟวิ่งรอบป้าย',0,55,'ลูกค้าเข้าร้านถี่ขึ้น 12%']];
 
-let AC;const snd=(...n)=>{if(mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();n.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.08;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.11,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.2)})}catch(e){}};
+// เพลงและเสียงเอฟเฟกต์เปิดปิดแยกกัน จำค่าไว้ในเครื่อง
+try{const d=JSON.parse(localStorage.getItem('sukee-snd'));if(d){mute=!!d.fx;MUSIC.set(!d.mu)}}catch(e){}
+const sndRows=()=>[['m1','เพลงประกอบ',MUSIC.on],['s1','เสียงเอฟเฟกต์',!mute]].map(([i,n,v])=>`<div class="up"><b>${n}</b><button class="buy" id="${i}" aria-pressed="${v}">${v?'เปิดอยู่':'ปิดอยู่'}</button></div>`).join('');
+const sndBind=re=>{const keep=()=>{try{localStorage.setItem('sukee-snd',JSON.stringify({fx:mute,mu:!MUSIC.on}))}catch(e){}re()};$('m1').onclick=()=>{MUSIC.set(!MUSIC.on);keep()};$('s1').onclick=()=>{mute=!mute;snd(600);keep()}};
+let AC;const snd=(...n)=>{if(mute)return;try{AC=AC||MUSIC.ctx();n.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.08;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.11,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.2)})}catch(e){}};
 const IMG={},JIMG={},JV={},im=(k,c='')=>`<img src="${IMG[k]}" alt="${M[k][0]}" class="${c}" draggable="false">`;
 
 /* ---------- ฉาก ---------- */
@@ -767,9 +810,10 @@ const missions=()=>{const n=Math.round(4+G.tab*1.1),s=Math.round(n*2.2*price()/1
 const drawMis=()=>{const m=missions();$('mis').innerHTML=`<h2>ภารกิจวันที่ ${G.day}</h2>`+m.map(([n,g,f])=>{const v=S?Math.max(0,f()):0;return`<p class="${v>=g?'ok':''}"><i></i><span>${n}<small>${F(Math.min(v,g))} / ${F(g)}</small></span></p>`}).join('')};
 const clearAll=()=>{CARS.slice().forEach(dropCar);guests.forEach(a=>scene.remove(a.G));guests=[];T.forEach(t=>{Object.assign(t,{st:'empty',g:null,need:[],inc:[],on:[],claim:null,p:1,mx:1});visT(t)});workers.forEach(a=>{a.path=[];a.cb=a.next=a.out=null;a.wait=0;a.mv=0;a.tz=null;a.pose('idle');a.job=null;a.ord=0;if(a.pile){a.dirt=0;a.pile.forEach(m=>m.visible=false)}if(a!==kong)home(a)});PLT.splice(0).forEach(m=>m.parent&&m.parent.remove(m));[0,1,2].forEach(b=>D.bars[b].ms.forEach(m=>m.visible=true))};
 const demo=()=>{clearAll();T.forEach((t,i)=>{if(i%3==2)return;const g=newGroup();seatAt(t,g,1);g.ps.forEach(a=>{const f=a.cb;a.path=[];a.cb=null;a.mv=0;f();a.pose('eat')});t.st='eat';t.need=[];t.on=[g.soup,...dishes(3)];t.p=t.mx=1;visT(t)});for(const s of[0,5]){const g=newGroup();if(s+g.ps.length<=D.bench){g.seats=g.ps.map((_,i)=>D.bench-1-s-i);toBench(g,1)}}kong.G.position.set(D.cx-Math.min(3.4,D.W*.3),0,D.D/2+2);kong.G.rotation.y=.12;kong.pose('wave');D.slots.forEach((x,i)=>{if(Math.abs(x-kong.G.position.x+.5)<1.9||rnd()<.12)return;const c=newCar();c.slot=i;c.in=1;c.G.position.set(x,0,D.bay);c.G.rotation.y=PI});const rb=workers.find(w=>w.kind=='robot');if(rb){rb.G.position.set(kong.G.position.x-1.45,0,D.D/2+1.9);rb.G.rotation.y=.25;['shrimp','veg'].forEach(k=>{const m=dishMesh(k,1),j={m:[m]};PLT.push(m);loadOn(rb,j)})}};
-const startDay=()=>{clearAll();S={t:LEN,sale:0,tip:0,tb:0,ppl:0,lost:0,combo:0,maxc:0,cost:0,q:[],J:[],next:.3,k:0,end:0,pay:[],st:[0,0,0],bc:[0,0,0],prep:1,ready:[],meas:null,cur:null,cg:null,bd:{m:[]},miss:0};S.J=[0,1,2].map(i=>({t:'fill',i}));[0,1,2].forEach(stock);const[x,z]=counter();kong.G.position.set(x,0,z);kong.G.rotation.y=-PI/2;kong.G.scale.setScalar(1.22);cam.px=cam.pz=0;cam.zm=1;$('ov').hidden=$('home').hidden=$('top').hidden=$('mis').hidden=$('say').hidden=true;$('play').hidden=false;run=true;kI='';drawSlots();drawPlay();msg('อากงกำลังจัดอาหารขึ้นบาร์ก่อนเปิดร้าน');snd(523,784)};
+const startDay=()=>{MUSIC.song('play');clearAll();S={t:LEN,sale:0,tip:0,tb:0,ppl:0,lost:0,combo:0,maxc:0,cost:0,q:[],J:[],next:.3,k:0,end:0,pay:[],st:[0,0,0],bc:[0,0,0],prep:1,ready:[],meas:null,cur:null,cg:null,bd:{m:[]},miss:0};S.J=[0,1,2].map(i=>({t:'fill',i}));[0,1,2].forEach(stock);const[x,z]=counter();kong.G.position.set(x,0,z);kong.G.rotation.y=-PI/2;kong.G.scale.setScalar(1.22);cam.px=cam.pz=0;cam.zm=1;$('ov').hidden=$('home').hidden=$('top').hidden=$('mis').hidden=$('say').hidden=true;$('play').hidden=false;run=true;kI='';drawSlots();drawPlay();msg('อากงกำลังจัดอาหารขึ้นบาร์ก่อนเปิดร้าน');snd(523,784)};
 const step=dt=>{
   if(S.prep){kongDo();return}
+  if(S.t>20&&S.t-dt<=20){MUSIC.rush(1.13);msg('อีก 20 วินาทีปิดรับลูกค้า')}
   S.t=Math.max(0,S.t-dt);S.k=Math.max(0,S.k-dt);
   if(S.t>0){S.next-=dt;if(S.next<=0){if(S.q.length<6){const g=newGroup();if(seatOut(g)){S.q.push(g);const sl=rnd()<.7?freeSlot():null;
     if(sl==null){g.ps.forEach((a,i)=>a.G.position.set(-D.W/2-7-i*.6,0,D.D/2+1.6+(i%2)*.5));toBench(g)}
@@ -784,9 +828,9 @@ const step=dt=>{
   keepCur();kongDo();workers.forEach(a=>a!==kong&&staffDo(a));
   if(S.t<=0&&!S.q.length&&!S.pay.length&&T.every(t=>t.st=='empty'||t.st=='dirty')&&!S.end){S.end=1;setTimeout(endDay,900)}};
 const lost=(g,t)=>{S.lost++;S.combo=0;snd(220,160);if(t)pop(t,'ลูกค้าหนี!');else msg('ลูกค้าในคิวรอไม่ไหว กลับไปแล้ว')};
-const endDay=()=>{run=false;const m=missions(),ok=m.filter(([,g,f])=>f()>=g).length,rc=ok*(250+G.day*50),rg=ok*3,wg=wage();G.coin=Math.max(0,G.coin+rc-wg);G.gem+=rg;G.hist=[...G.hist,Math.round(S.sale)].slice(-10);const q=G.tot;q.sale+=S.sale;q.tb+=S.tb;q.ppl+=S.ppl;q.best=Math.max(q.best,S.sale);const s=S,d=G.day;G.day++;save();snd(523,659,784,1046);
+const endDay=()=>{run=false;MUSIC.song('home');const m=missions(),ok=m.filter(([,g,f])=>f()>=g).length,rc=ok*(250+G.day*50),rg=ok*3,wg=wage();G.coin=Math.max(0,G.coin+rc-wg);G.gem+=rg;G.hist=[...G.hist,Math.round(S.sale)].slice(-10);const q=G.tot;q.sale+=S.sale;q.tb+=S.tb;q.ppl+=S.ppl;q.best=Math.max(q.best,S.sale);const s=S,d=G.day;G.day++;save();snd(523,659,784,1046);
   panel(`ปิดร้านวันที่ ${d}`,`<div class="big">${F(s.sale)} บาท</div><div class="sum"><span>เสิร์ฟสำเร็จ</span><b>${s.tb} โต๊ะ (${s.ppl} คน)</b><span>ลูกค้าหนี</span><b>${s.lost} กลุ่ม</b><span>ทิปและคอมโบ (รวมในยอดแล้ว)</span><b>${F(s.tip)}</b><span>ค่าวัตถุดิบ (หักแล้ว)</span><b>${F(s.cost)}</b><span>ค่าแรงพนักงาน</span><b>${wg?'-'+F(wg):0}</b><span>ภารกิจสำเร็จ ${ok} จาก 3</span><b>+${F(rc)} และเพชร ${rg}</b></div><button class="buy red w" id="x1">กลับไปดูแลร้าน</button>`,goHome);$('x1').onclick=goHome};
-const goHome=()=>{S=null;run=false;$('ov').hidden=$('play').hidden=true;$('home').hidden=$('top').hidden=$('mis').hidden=$('say').hidden=false;cam.px=cam.pz=0;cam.zm=1;kong.G.scale.setScalar(1.5);demo();hud();save()};
+const goHome=()=>{MUSIC.song('home');S=null;run=false;$('ov').hidden=$('play').hidden=true;$('home').hidden=$('top').hidden=$('mis').hidden=$('say').hidden=false;cam.px=cam.pz=0;cam.zm=1;kong.G.scale.setScalar(1.5);demo();hud();save()};
 
 /* ---------- หน้าจอ ---------- */
 let mT,kI='',kH='';const msg=m=>{if($('play').hidden)return;$('msg').textContent=m;clearTimeout(mT);mT=setTimeout(()=>$('msg').textContent='',3200)};
@@ -818,7 +862,7 @@ const PAN={
  shop(){const g=new Date,td=`${g.getFullYear()}-${g.getMonth()+1}-${g.getDate()}`;panel('ร้านค้า',`<div class="up"><div><b>ของขวัญประจำวัน</b><small>500 บาท และเพชร 5 เม็ด</small></div><button class="buy red" data-b="gift" data-d="${td}" ${G.gift==td?'disabled':''}>${G.gift==td?'รับแล้ว':'รับเลย'}</button></div><h3>จ้างพนักงาน</h3><p style="margin:-4px 0 8px">พนักงาน 3 คนแรกเป็นหลานอากง ไม่คิดค่าแรง คนที่จ้างเพิ่มวันละ 150 บาท</p>`+ST.map(([k,a,c,f])=>row(a,f(G.u[k]),'u-'+k,c[G.u[k]])).join('')+'<h3>ของแต่งร้าน</h3>'+DC.map(([k,a,c,gm,s])=>row(a,s,'d-'+k,G.deco[k]?null:gm||c,{gem:!!gm})).join(''))},
  menu(){const L=Object.keys(M).filter(k=>tab=='all'||M[k][1]==tab);panel('เมนูอาหาร',`<p style="margin:0 0 10px">เมนูวันนี้ <b>${G.set.length}/${maxSet()}</b> อย่าง ราคาบุฟเฟต์หัวละ <b>${price()} บาท</b> ของกินเล่น น้ำ และของหวานอยู่บนบาร์ ให้ลูกค้าหยิบเอง<br>เด็กสูงไม่ถึง 100 ซม. กินฟรี และ 100 ถึง 130 ซม. ครึ่งราคา</p><div class="tabs">${[['all','ทั้งหมด'],...Object.entries(CAT)].map(([k,n])=>`<button data-t="${k}" class="${tab==k?'on':''}">${n}</button>`).join('')}</div><div class="dg">${L.map(k=>{const[n,c,v,p,l,s]=M[k],o=G.own.includes(k),on=G.set.includes(k)||o&&isBar(k);return`<div class="dc ${on?'on':''} ${o?'':'lk'}"><div class="ph">${im(k)}</div><b>${n}</b><small>${s}<br>หัวละ +${v} บาท</small>${o&&isBar(k)?'<button class="buy" disabled>อยู่บนบาร์แล้ว</button>':o?`<button class="buy ${on?'red':''}" data-b="m-${k}">${on?'เอาออก':'ใส่เมนู'}</button>`:`<button class="buy" data-b="b-${k}" ${G.lv<l||G.coin<p?'disabled':''}>${G.lv<l?'เลเวล '+l:F(p)+' บาท'}</button>`}</div>`}).join('')}</div>`);$('ov').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;PAN.menu()})},
  stat(){const h=G.hist,m=Math.max(1,...h),q=G.tot;panel('สถิติร้าน',`<h3>ยอดขาย ${h.length||''} วันล่าสุด</h3>${h.length?`<div class="hs">${h.map((v,i)=>`<div>${v>=1000?(v/1000).toFixed(1)+'พ':v}<i style="height:${v/m*78}%"></i>${G.day-h.length+i}</div>`).join('')}</div>`:'<p>เปิดร้านวันแรกก่อน แล้วกราฟจะขึ้นตรงนี้</p>'}<div class="sum" style="margin-top:16px"><span>ยอดขายรวม</span><b>${F(q.sale)} บาท</b><span>วันที่ขายดีที่สุด</span><b>${F(q.best)} บาท</b><span>เสิร์ฟไปแล้ว</span><b>${F(q.tb)} โต๊ะ</b><span>ลูกค้าทั้งหมด</span><b>${F(q.ppl)} คน</b><span>สะสมเมนู</span><b>${G.own.length} จาก ${Object.keys(M).length}</b></div><h3>สมุดลูกค้า ${Object.keys(G.met).length} จาก ${JK.length} อาชีพ</h3><div class="dg">${JK.map(k=>{const v=G.met[k];return`<div class="dc jb ${v?'':'lk'}"><div class="ph"><img src="${JIMG[k]}" alt=""></div><b>${v?JOB[k].n:'ยังไม่เจอ'}</b><small>${v?JOB[k].t+`<br>มาแล้ว ${v} ครั้ง`:'เปิดร้านรอต้อนรับ'}</small></div>`}).join('')}</div>`)},
- set(){let a=false;const p=()=>{panel('ตั้งค่า',`<div class="up"><b>เสียง</b><button class="buy" id="s1">${mute?'ปิดอยู่':'เปิดอยู่'}</button></div><div class="up"><div><b>เริ่มเกมใหม่</b><small>ลบเงิน ร้าน และเมนูทั้งหมด</small></div><button class="buy red" id="s2">${a?'แตะอีกครั้ง':'ล้างข้อมูล'}</button></div>${CLOUD.on?`<div class="up"><div><b id="s4" style="overflow-wrap:anywhere"></b><small id="s5">${CLOUD.status()}</small></div><button class="buy" id="s3">ออกจากระบบ</button></div>`:''}<p>ลากหน้าจอเพื่อเลื่อนมุมมอง ถ่างสองนิ้วหรือหมุนล้อเมาส์เพื่อซูม</p>`);if(CLOUD.on){$('s4').textContent='ผู้เล่น '+CLOUD.name();$('s3').onclick=async()=>{$('s3').disabled=true;if(!await CLOUD.logout()){$('s3').disabled=false;$('s5').textContent='ยังบันทึกขึ้นคลาวด์ไม่ได้ ต่ออินเทอร์เน็ตก่อนออกจากระบบ'}}}$('s1').onclick=()=>{mute=!mute;snd(600);p()};$('s2').onclick=()=>{if(!a){a=true;return p()}G=DEF();save();$('ov').hidden=true;place();goHome()}};p()}};
+ set(){let a=false;const p=()=>{panel('ตั้งค่า',`${sndRows()}<div class="up"><div><b>เริ่มเกมใหม่</b><small>ลบเงิน ร้าน และเมนูทั้งหมด</small></div><button class="buy red" id="s2">${a?'แตะอีกครั้ง':'ล้างข้อมูล'}</button></div>${CLOUD.on?`<div class="up"><div><b id="s4" style="overflow-wrap:anywhere"></b><small id="s5">${CLOUD.status()}</small></div><button class="buy" id="s3">ออกจากระบบ</button></div>`:''}<p>ลากหน้าจอเพื่อเลื่อนมุมมอง ถ่างสองนิ้วหรือหมุนล้อเมาส์เพื่อซูม</p>`);if(CLOUD.on){$('s4').textContent='ผู้เล่น '+CLOUD.name();$('s3').onclick=async()=>{$('s3').disabled=true;if(!await CLOUD.logout()){$('s3').disabled=false;$('s5').textContent='ยังบันทึกขึ้นคลาวด์ไม่ได้ ต่ออินเทอร์เน็ตก่อนออกจากระบบ'}}}sndBind(p);$('s2').onclick=()=>{if(!a){a=true;return p()}G=DEF();save();$('ov').hidden=true;place();goHome()}};p()}};
 $('ov').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b||b.disabled)return;const k=b.dataset.b,sc=$('ov').querySelector('.bd').scrollTop;let P='up',cost=+b.textContent.replace(/[^\d]/g,''),re=0;
   if(k=='size'){G.coin-=cost;G.size++;re=1}else if(k=='tab'){G.coin-=cost;G.tab++;re=1}
   else if(k=='gift'){G.gift=b.dataset.d;G.coin+=500;G.gem+=5;P='shop'}
@@ -836,7 +880,7 @@ $('items').onclick=e=>{const b=e.target.closest('button');if(b&&run)put(b.datase
 $('slots').onclick=e=>{const b=e.target.closest('.in'),t=curT();if(!b||!run||!t)return;t.inc.splice(t.inc.indexOf(b.dataset.k),1);setBoard();snd(300);drawSlots()};
 $('srv').onclick=serve;
 $('kong').onclick=()=>{if(!run)return;if(S.k>0)return msg(`อากงกำลังห่อเกี๊ยว อีก ${Math.ceil(S.k)} วินาที`);S.k=40;S.q.forEach(g=>g.p=g.mx);S.pay.forEach(q=>q.p=q.mx);T.forEach(t=>{if(t.st=='order'){t.p=t.mx;pop(t,'อิ่มใจ!')}});snd(523,659,784,1046);msg('แจกเกี๊ยวฟรี ลูกค้าหายหงุดหงิดกันหมด')};
-const pause=()=>{if(!run)return;run=false;const res=()=>{$('ov').hidden=true;run=true};panel('พักร้านแป๊บนึง','<p style="margin-top:0">อากงขอจิบชาก่อน เวลาหยุดเดินอยู่</p><button class="buy red w" id="p1">เปิดร้านต่อ</button><button class="buy w" id="p2" style="margin-top:12px;font-size:16px">เลิกวันนี้ กลับหน้าร้าน</button>',res);$('p1').onclick=res;$('p2').onclick=goHome};
+const pause=()=>{if(!run)return;run=false;MUSIC.duck(true);const res=()=>{$('ov').hidden=true;run=true;MUSIC.duck(false)};const dr=()=>{panel('พักร้านแป๊บนึง',`<p style="margin-top:0">อากงขอจิบชาก่อน เวลาหยุดเดินอยู่</p>${sndRows()}<button class="buy red w" id="p1" style="margin-top:6px">เปิดร้านต่อ</button><button class="buy w" id="p2" style="margin-top:12px;font-size:16px">เลิกวันนี้ กลับหน้าร้าน</button>`,res);sndBind(dr);$('p1').onclick=res;$('p2').onclick=goHome};dr()};
 $('pz').onclick=pause;document.addEventListener('visibilitychange',()=>document.hidden&&pause());
 
 /* ---------- กล้องและการแตะ ---------- */
@@ -901,7 +945,7 @@ const start=async d=>{
   if(CLOUD.on){const c=await CLOUD.login();if(c&&c.u){G=merge(c);CLOUD.loaded(G)}else save();
     CLOUD.conflict(()=>{run=false;const re=()=>location.reload();panel('มีการเล่นจากเครื่องอื่น','<p style="margin-top:0">บัญชีนี้มีข้อมูลใหม่กว่าจากอีกเครื่องหนึ่ง โหลดข้อมูลล่าสุดก่อนเล่นต่อนะครับ</p><button class="buy red w" id="cf">โหลดข้อมูลล่าสุด</button>',re);$('cf').onclick=re})}
   else{loadLocal();if(d&&d.G)G=merge(d.G)}
-  if(d)mute=!!d.mute;boot()};
+  if(d&&d.mute!=null)mute=!!d.mute;boot()};
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
 </script>
