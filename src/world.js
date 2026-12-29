@@ -1,6 +1,6 @@
 /* world.js: ร้าน โต๊ะ และตัวละคร */
 const SKN=['#ffd3ad','#f3bd92','#e0a075','#ffdcc0'],HAR=['#2c1a14','#4a2a1a','#1d1a20','#6b3b22'],SHT=['#f4f1ea','#8fb4d6','#f59ab0','#7fb08a','#f2c14e','#5b7fae','#e9e2d4','#c9a3d8'];
-const BODY=new THREE.SphereGeometry(1,13,9);
+const BODY=new THREE.SphereGeometry(1,16,11);
 const person=o=>{const keep=G3.sph;G3.sph=BODY;const r_=person_(o),P=r_.attributes.position;G3.sph=keep;for(let i=0;i<P.count;i++){const y=P.getY(i);if(y>.84){P.setXYZ(i,P.getX(i)*.83,.84+(y-.84)*.86,P.getZ(i)*.83)}}return r_};
 const person_=o=>{const b=new B,h=1.14,k=o.kong;
   b.add(G3.sph,o.pants,0,.42,0,.24,.17,.19).add(G3.sph,o.shirt,0,.62,0,k?.32:.25,.27,k?.27:.2).add(G3.cyl,o.skin,0,.84,0,.08,.12,.08);
@@ -31,26 +31,28 @@ const robotG=()=>{const b=new B;b.add(puff(.74,.24,.7,.1),'#f7f4ee',0,.17,0).add
   for(const y of[.42,.74,1.06])b.add(puff(.62,.05,.56,.02),'#e4e0d8',0,y,.03).add(G3.box,'#f2b63a',0,y+.02,.31,.56,.035,.02);
   b.add(puff(.68,.46,.32,.12),'#f7f4ee',0,1.55,-.08);for(const s of[-1,1])b.add(G3.cyl,'#c8161d',s*.35,1.55,-.08,.09,.06,.09,0,0,PI/2);b.add(G3.stem,'#9a9a9a',0,1.84,-.1,.02,.16,.02).add(G3.sph,'#f2b63a',0,1.94,-.1,.06);return b.geo()};
 const robotF=()=>{const e=new B;e.add(puff(.54,.31,.04,.02),'#1c1a24',0,1.55,.09);for(const s of[-1,1])e.add(G3.arc,'#7df3ff',s*.13,1.55,.12,.055,.055,.05).add(G3.sph,'#ff8fb0',s*.21,1.48,.115,.035,.02,.01);e.add(G3.arc,'#7df3ff',0,1.5,.12,.045,.04,.04,PI);return e.geo()};
+// เงาสัมผัสพื้นนุ่มๆ ใต้คนและของ
+let shM,shP;const shade=(w,d,y=.028)=>{if(!shM){shM=new THREE.MeshBasicMaterial({map:cv(128,128,x=>{const g=x.createRadialGradient(64,64,4,64,64,63);g.addColorStop(0,'rgba(30,14,8,.62)');g.addColorStop(.5,'rgba(30,14,8,.32)');g.addColorStop(1,'rgba(30,14,8,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}),transparent:true,depthWrite:false,toneMapped:false});shP=new THREE.PlaneGeometry(1,1);shP.rotateX(-PI/2)}const m=new THREE.Mesh(shP,shM);m.scale.set(w,1,d);m.position.y=y;m.renderOrder=1;return m};
 let matP;const mesh=(g,m=matP,s=true)=>{const x=new THREE.Mesh(g,m);x.castShadow=x.receiveShadow=s;return x};
-const actor=(poses,legs,scale=1)=>{const G=new THREE.Group(),body=mesh(poses.idle),L=mesh(legs),R=mesh(legs);L.position.set(.11,.33,0);R.position.set(-.11,.33,0);G.add(body,L,R);G.scale.setScalar(scale);return{G,body,L,R,poses,path:[],ph:rnd(6),sp:3,pose(k){body.geometry=poses[k]||poses.idle},sit(v,out){G.position.y=v&&this.kid?.14:0;L.visible=R.visible=!v||!!out;const q=v&&out;L.rotation.x=R.rotation.x=q?-1.45:0;L.position.y=R.position.y=q?.52:.33;body.position.y=v?.2:0;body.rotation.x=0}}};
+const actor=(poses,legs,scale=1)=>{const G=new THREE.Group(),body=mesh(poses.idle),L=mesh(legs),R=mesh(legs);L.position.set(.11,.33,0);R.position.set(-.11,.33,0);G.add(body,L,R);G.scale.setScalar(scale);G.add(shade(.95,.8));return{G,body,L,R,poses,path:[],ph:rnd(6),sp:3,pose(k){body.geometry=poses[k]||poses.idle},sit(v,out){G.position.y=v&&this.kid?.14:0;L.visible=R.visible=!v||!!out;const q=v&&out;L.rotation.x=R.rotation.x=q?-1.45:0;L.position.y=R.position.y=q?.52:.33;body.position.y=v?.2:0;body.rotation.x=0}}};
 const walk=(a,dt,sp=a.sp)=>{let d=sp*dt;const p=a.G.position;while(a.path.length&&d>0){const[x,z]=a.path[0],dx=x-p.x,dz=z-p.z,l=Math.hypot(dx,dz);if(l>.01){const w=Math.atan2(dx,dz);let q=w-a.G.rotation.y;q=Math.atan2(Math.sin(q),Math.cos(q));a.G.rotation.y+=q*Math.min(1,dt*12)}if(l<=d){p.x=x;p.z=z;d-=l;a.path.shift()}else{p.x+=dx/l*d;p.z+=dz/l*d;d=0}a.mv=1}
   if(!a.path.length&&a.mv&&d>0){a.mv=0;a.L.rotation.x=a.R.rotation.x=0;a.body.position.y=0;const f=a.cb;a.cb=null;f&&f()}
   else if(a.mv&&!a.glide){a.ph+=dt*11;a.L.rotation.x=Math.sin(a.ph)*.7;a.R.rotation.x=-a.L.rotation.x;const cr=a.ps=='carry',by=Math.abs(Math.sin(a.ph))*(cr?.025:.05);a.body.position.y=by;if(cr){a.body.rotation.x=-.05;a.tray.position.y=TP.carry[1]+by*.8;a.tray.rotation.z=Math.sin(a.ph)*.022;a.tray.rotation.x=Math.cos(a.ph*2)*.012}}};
 
 /* ขนาดร้านแต่ละขั้น */
 const LV=[{n:'ห้องแถวเล็ก',c:2,r:2},{n:'สองคูหา',c:3,r:2,cost:7000,lv:3},{n:'ร้านใหญ่หน้าตลาด',c:3,r:3,cost:22000,lv:6},{n:'ร้านในห้าง',c:4,r:3,cost:55000,lv:10},{n:'สาขาแม่สุกี้อากง',c:4,r:4,cost:120000,lv:15}];
-const dim=l=>{const{c,r}=LV[l],W=c*3+4.9,D=r*2.5+2.3,hw=W/2,hd=D/2,kl=D-2.9,kx=hw-.62;return{c,r,W,D,kl,kx,cx:-hw+2.7+c*3,lx:-hw+1.5,gap:hd-2.1,pz:hd-1.05,sx:kx+.4,bench:Math.floor((c*3+.95)/.62),al:[...Array(r)].map((_,i)=>-hd+2.4+i*2.5),bar:i=>-hd+.55+kl*(i+.5)/3,cz:-hd+.55+kl*.86,mx:-hw+2.7+c*3+1,cap:c*r,tab:i=>{const row=r-1-(i/c|0),x=-W/2+3.65+(i%c)*3,z=-D/2+1.15+row*2.5;return{x,z,a:z+1.25}}}};
+const dim=l=>{const{c,r}=LV[l],W=c*3+4.9,D=r*2.5+2.3,hw=W/2,hd=D/2,kl=D-2.9,kx=hw-.62;const A=3.3,cz=-hd+.55+kl*.86,zp=hd-2.2,k0=-hd+1.75,k1=zp-.6;return{A,zp,ps:[hw+.4,cz+.55],kz:[0,1,2].map(i=>k0+(k1-k0)*i/2),bk:i=>hw+.75+i*.92,trs:{},c,r,W,D,kl,kx,cx:-hw+2.7+c*3,lx:-hw+1.5,gap:hd-2.1,pz:hd-1.05,sx:kx+.4,bench:Math.floor((c*3+.95)/.62),al:[...Array(r)].map((_,i)=>-hd+2.4+i*2.5),bar:i=>-hd+.55+kl*(i+.5)/3,cz:-hd+.55+kl*.86,mx:-hw+2.7+c*3+1,cap:c*r,tab:i=>{const row=r-1-(i/c|0),x=-W/2+3.65+(i%c)*3,z=-D/2+1.15+row*2.5;return{x,z,a:z+1.25}}}};
 let WD,glassM,signMat,logoTex;
-const signTex=()=>cv(1024,224,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#e2282d');g.addColorStop(1,'#9c0c14');x.fillStyle=g;x.fillRect(0,0,w,h);x.font='600 142px Mitr,"Noto Sans Thai",sans-serif';x.textBaseline='middle';x.lineJoin='round';const a='ร้านสุกี้',b='อากง',W1=x.measureText(a).width,W2=x.measureText(b).width,X=282+(w-305-W1-W2)/2;for(const[t,p,c]of[[a,X,'#fff'],[b,X+W1,'#ffcf3a']]){x.lineWidth=22;x.strokeStyle='#5c0a0c';x.strokeText(t,p,h*.56);x.fillStyle=c;x.fillText(t,p,h*.56)}});
+const signTex=()=>cv(2048,448,(x,w,h)=>{x.scale(2,2);w/=2;h/=2;const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#e2282d');g.addColorStop(1,'#9c0c14');x.fillStyle=g;x.fillRect(0,0,w,h);x.font='600 142px Mitr,"Noto Sans Thai",sans-serif';x.textBaseline='middle';x.lineJoin='round';const a='ร้านสุกี้',b='อากง',W1=x.measureText(a).width,W2=x.measureText(b).width,X=282+(w-305-W1-W2)/2;for(const[t,p,c]of[[a,X,'#fff'],[b,X+W1,'#ffcf3a']]){x.lineWidth=22;x.strokeStyle='#5c0a0c';x.strokeText(t,p,h*.56);x.fillStyle=c;x.fillText(t,p,h*.56)}});
 const plant=(b,x,z,s=1,y=0)=>{b.add(puff(.62,.6,.62,.08),'#d9d4cb',x,y+.3*s,z,s);b.add(G3.disc,'#4a2c1a',x,y+.605*s,z,.24*s,.24*s,1,-PI/2);for(let i=0;i<13;i++)b.add(leaf,['#3f8a35','#57a543','#2f7430'][i%3],x+Math.sin(i*2.4)*.05,y+.6*s,z+Math.cos(i*2.4)*.05,.6*s,.9*s,(.75+i%3*.22)*s,.75+(i%4)*.12,i*2.4,0)};
-const board=(t,c)=>new THREE.SpriteMaterial({map:cv(256,72,(x,w,h)=>{x.fillStyle='#f2b63a';x.beginPath();x.moveTo(14,0);x.arcTo(w,0,w,h,14);x.arcTo(w,h,0,h,14);x.arcTo(0,h,0,0,14);x.arcTo(0,0,w,0,14);x.fill();x.fillStyle=c;x.fillRect(6,6,w-12,h-12);x.fillStyle='#fff';x.font='600 38px Mitr,"Noto Sans Thai",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+2)})});
+const board=(t,c)=>new THREE.SpriteMaterial({toneMapped:false,map:cv(768,216,(x,w,h)=>{x.scale(3,3);w/=3;h/=3;x.fillStyle='#f2b63a';x.beginPath();x.moveTo(14,0);x.arcTo(w,0,w,h,14);x.arcTo(w,h,0,h,14);x.arcTo(0,h,0,0,14);x.arcTo(0,0,w,0,14);x.fill();x.fillStyle=c;x.fillRect(6,6,w-12,h-12);x.fillStyle='#fff';x.font='600 38px Mitr,"Noto Sans Thai",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+2)})});
 const BARS=[['snack','ของกินเล่น','#c4631a'],['drink','บาร์น้ำ','#1f7a8c'],['sweet','บาร์ของหวาน','#c43f6b']],BM={};
 const sign3=(w,k,t,c,x,y,z,s=1.5)=>{const q=new THREE.Sprite(BM[k]=BM[k]||board(t,c));q.scale.set(s,s*72/256,1);q.position.set(x,y,z);w.add(q)};
 const buildWorld=(l,deco,day,own)=>{ // สร้างร้านใหม่ทุกครั้งที่ขยาย
   const d=dim(l),{W,D,cx}=d,w=new THREE.Group(),b=new B,e=new B,hw=W/2,hd=D/2;
-  const ft=cv(256,256,(x)=>{x.fillStyle='#d9ab8a';x.fillRect(0,0,256,256);for(const[i,j,c]of[[0,0,'#e9bfa6'],[1,0,'#e4b69c'],[0,1,'#e2b398'],[1,1,'#ecc4ad']]){x.fillStyle=c;x.fillRect(i*128+2,j*128+2,124,124);}});
-  ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(W/2,D/2);const fl=mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:ft,roughness:.28}));fl.rotation.x=-PI/2;fl.position.y=.01;fl.castShadow=false;w.add(fl);
-  Object.assign(d,buildCity(w,b,e,W,D));
+  const ft=cv(1024,1024,(x)=>{x.fillStyle='#8f7460';x.fillRect(0,0,1024,1024);for(const[i,j,c]of[[0,0,'#d9bfa4'],[1,0,'#d2b698'],[0,1,'#cfb194'],[1,1,'#dcc4ab']]){x.save();x.beginPath();x.rect(i*512+3,j*512+3,506,506);x.clip();x.fillStyle=c;x.fillRect(i*512,j*512,512,512);for(let k=0;k<26;k++){x.globalAlpha=.1;blob(x,i*512+rnd(512),j*512+rnd(512),rnd(40,120),k%2?'#b8977a':'#f0dfca',.6)}for(let k=0;k<700;k++){x.globalAlpha=rnd(.08,.3);x.fillStyle=k%3?'#a98468':'#fff6e8';x.fillRect(i*512+rnd(512),j*512+rnd(512),rnd(1,3),rnd(1,3))}for(let k=0;k<5;k++){x.globalAlpha=rnd(.1,.25);vein(x,i*512+rnd(512),j*512+rnd(512),rnd(6),1.2)}x.restore()}x.globalAlpha=1});
+  ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(W/2,D/2);const fl=mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:ft,roughness:.2}));fl.rotation.x=-PI/2;fl.position.y=.01;fl.castShadow=false;w.add(fl);
+  Object.assign(d,buildCity(w,b,e,W,D,d.A));
   b.add(G3.box,'#6b2a1c',0,.02,hd,W,.06,.14);
   // กำแพงหลัง
   b.add(G3.box,'#5a2f1e',0,.55,-hd-.1,W+.3,1.1,.2).add(G3.box,'#7c4128',0,1.13,-hd-.06,W+.3,.1,.3).add(G3.box,'#f0d6b4',0,2.2,-hd-.16,W+.3,2.1,.1).add(G3.box,'#5a2f1e',0,3.2,-hd-.06,W+.4,.24,.34);
@@ -60,7 +62,7 @@ const buildWorld=(l,deco,day,own)=>{ // สร้างร้านใหม่�
   for(let i=0;i<Math.round(W/.6);i++){const n=Math.round(W/.6),s=(W+.6)/n;b.add(G3.box,i%2?'#fff3e4':'#c8161d',-hw-.3+(i+.5)*s,3.42,-hd+.38,s,.07,1.1,.42)}
   const sw=Math.min(W-1.2,l?8.4:7.2),sh=sw*.219;b.add(puff(sw+.3,sh+.3,.3,.1),'#f2b63a',0,3.95+sh/2,-hd+.1);
   const sg=mesh(new THREE.PlaneGeometry(sw,sh),signMat,false);sg.position.set(0,3.95+sh/2,-hd+.27);w.add(sg);
-  const lgM=new THREE.MeshBasicMaterial({map:logoTex}),lr=sh*.78,lo=mesh(new THREE.CircleGeometry(lr,40),lgM,false);lo.position.set(-sw/2+lr*.6,3.98+sh/2,-hd+.42);w.add(lo);b.add(G3.cyl,'#d98a14',-sw/2+lr*.6,3.98+sh/2,-hd+.34,lr*1.05,.14,lr*1.05,PI/2);
+  const lgM=new THREE.MeshBasicMaterial({map:logoTex,toneMapped:false}),lr=sh*.78,lo=mesh(new THREE.CircleGeometry(lr,40),lgM,false);lo.position.set(-sw/2+lr*.6,3.98+sh/2,-hd+.42);w.add(lo);b.add(G3.cyl,'#d98a14',-sw/2+lr*.6,3.98+sh/2,-hd+.34,lr*1.05,.14,lr*1.05,PI/2);
   if(nb%2){const p=mesh(new THREE.CircleGeometry(.72,36),lgM,false);p.position.set(0,2.15,-hd+.02);w.add(p)}
   // โคมไฟ
   const lan=(x,y,z,s=1)=>{e.add(G3.sph,'#ff4a2a',x,y,z,.3*s,.27*s,.3*s).add(G3.sph,'#ff9a4a',x,y,z,.16*s,.275*s,.305*s);b.add(G3.cyl,'#f2b63a',x,y+.27*s,z,.14*s,.06,.14*s).add(G3.cyl,'#f2b63a',x,y-.27*s,z,.14*s,.06,.14*s).add(G3.stem,'#f2b63a',x,y-.44*s,z,.03,.3*s,.03).add(G3.stem,'#5a2f1e',x,y+.6*s,z,.012,.7*s,.012)};
@@ -70,13 +72,12 @@ const buildWorld=(l,deco,day,own)=>{ // สร้างร้านใหม่�
   for(const s of[-1,1])b.add(G3.box,'#9c1218',s*hw,.6,hd,.24,1.2,.24).add(G3.sph,'#f2b63a',s*hw,1.28,hd,.16);
   // เคาน์เตอร์บุฟเฟต์
   const kx=hw-.62,kl=d.kl,k0=-hd+.55+kl/2;b.add(G3.box,'#7c4a2e',kx,.45,k0,1.05,.9,kl).add(G3.box,'#d9d9d6',kx,.93,k0,1.2,.08,kl+.12);for(let i=0;i<kl/.5-.5;i++)b.add(G3.box,'#5a2f1e',kx-.54,.45,k0-kl/2+.3+i*.5,.03,.8,.05);
-  const n=day.length,cols=2,rows=Math.ceil(n/cols),gz=kl*.72/rows;day.forEach((k,i)=>{const x=kx+(i%2?.27:-.27),z=k0-kl/2+gz*((i/2|0)+.5);b.add(G3.box,'#b9bfc1',x,.98,z,.5,.03,Math.min(gz*.9,.62));const m=dishMesh(k,1);m.scale.setScalar(Math.min(.29,gz*.45));m.position.set(x,1,z);m.rotation.y=-PI/2;w.add(m)});
+  const n=day.length,cols=2,rows=Math.ceil(n/cols),gz=kl*.72/rows;day.forEach((k,i)=>{const x=kx+(i%2?.27:-.27),z=k0-kl/2+gz*((i/2|0)+.5);b.add(G3.box,'#b9bfc1',x,.98,z,.5,.03,Math.min(gz*.9,.62));const m=dishMesh(k,1);m.scale.setScalar(Math.min(.29,gz*.45));m.position.set(x,1,z);m.rotation.y=-PI/2;w.add(m);d.trs[k]=m});
   // ชั้นรอเสิร์ฟเหนือเขียง
   b.add(G3.box,'#a5673a',kx+.3,1.52,d.cz,.42,.04,kl*.25);for(const q of[-1,1])for(const x of[.12,.48])b.add(G3.box,'#5a2f1e',kx+x,1.27,d.cz+q*(kl*.125-.03),.035,.5,.035);
   // โต๊ะเขียงที่ผู้เล่นจัดอาหาร
   for(let i=0;i<4;i++)b.add(G3.box,'#f4dcb0',kx-.3+(i%2)*.42,1.043,d.cz+(i<2?-.23:.23),.39,.006,.41).add(G3.box,'#b9793f',kx-.3+(i%2)*.42,1.047,d.cz+(i<2?-.23:.23),.35,.006,.37);b.add(G3.box,'#c98a4e',kx,1,d.cz,.98,.08,kl*.25).add(G3.box,'#8a5a34',kx+.42,1.05,d.cz,.12,.03,kl*.2).add(G3.box,'#d9dee0',kx+.42,1.075,d.cz-.08,.07,.015,.3).add(G3.box,'#2c1a14',kx+.42,1.08,d.cz+.17,.05,.03,.2);
   for(let i=0;i<G.u.robot;i++)e.add(G3.cyl,'#7de8d8',cx-1-i*.85,.03,hd-1.8,.4,.02,.4),b.add(G3.cyl,'#4a4448',cx-1-i*.85,.035,hd-1.8,.35,.03,.35);
-  const gls=mesh(new THREE.BoxGeometry(.03,.5,kl),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.16,roughness:.05}),false);gls.position.set(kx+.55,1.25,k0);w.add(gls);
   // บาร์บริการตัวเอง 3 บาร์ ชิดซ้าย
   const bx=-hw+.6,sl=kl/3;d.bars=BARS.map(([k,t,c],i)=>{const z=d.bar(i),its=own.filter(q=>M[q][1]==k),ms=[];
     b.add(puff(.95,.9,sl-.08,.06),c,bx,.45,z).add(G3.box,'#fff6e6',bx,.93,z,1.05,.07,sl-.03).add(G3.box,'#fff6e6',bx+.49,.45,z,.02,.5,sl-.4);
@@ -90,7 +91,7 @@ const buildWorld=(l,deco,day,own)=>{ // สร้างร้านใหม่�
   sign3(w,'pay','จ่ายเงิน','#a80f16',kx-.35,2.1,d.pz,1.6);
   // ผนังกระจกรอบร้านและประตูเลื่อน
   const gm=glassM=glassM||new THREE.MeshStandardMaterial({map:cv(256,256,x=>{x.fillStyle='rgba(190,232,236,.3)';x.fillRect(0,0,256,256);x.fillStyle='rgba(255,255,255,.34)';for(const[q,t]of[[40,46],[104,16],[190,30]]){x.beginPath();x.moveTo(q,256);x.lineTo(q+t,256);x.lineTo(q+t+90,0);x.lineTo(q+90,0);x.fill()}}),transparent:true,roughness:.03,depthWrite:false,side:THREE.DoubleSide}),pane=(w1,h1,x,y,z,ry=0)=>{const m=mesh(new THREE.PlaneGeometry(w1,h1),gm,false);m.position.set(x,y,z);m.rotation.y=ry;m.renderOrder=3;w.add(m);return m},DH=2.35,dl=cx-.78,dr=cx+.78;
-  pane(dl+hw,DH,(dl-hw)/2,DH/2,hd);pane(hw-dr,DH,(dr+hw)/2,DH/2,hd);for(const s of[-1,1])pane(D,DH-.8,s*hw,.85+(DH-.8)/2,0,PI/2),b.add(G3.box,'#5a2f1e',s*hw,DH,0,.09,.09,D);
+  pane(dl+hw,DH,(dl-hw)/2,DH/2,hd);pane(hw-dr,DH,(dr+hw)/2,DH/2,hd);pane(D,DH-.8,-hw,.85+(DH-.8)/2,0,PI/2);for(const s of[-1,1])b.add(G3.box,'#5a2f1e',s*hw,DH,0,.09,.09,D);
   b.add(G3.box,'#9c1218',0,DH,hd,W,.13,.13);const nm=Math.max(2,Math.round((dl+hw)/2));for(let i=0;i<=nm;i++)b.add(G3.box,'#9c1218',-hw+i*(dl+hw)/nm,DH/2,hd,.08,DH,.08);b.add(G3.box,'#9c1218',dr,DH/2,hd,.08,DH,.08);
   for(let i=0;i<nm;i++)b.add(G3.box,'#fff',-hw+(i+.5)*(dl+hw)/nm,1.25,hd,(dl+hw)/nm-.3,.035,.01);
   d.door=[-1,1].map(s=>{const g=new THREE.Group,m=mesh(new THREE.PlaneGeometry(.76,DH-.1),gm,false),f=new B;m.renderOrder=4;for(const q of[-1,1])f.add(G3.box,'#e9ecec',q*.37,0,0,.04,DH-.1,.05).add(G3.box,'#e9ecec',0,q*(DH/2-.07),0,.76,.05,.05);f.add(G3.box,'#c8161d',-s*.29,-.05,.04,.035,.5,.04).add(G3.box,'#fff',0,.1,0,.6,.035,.01);g.add(m,mesh(f.geo()));g.position.set(cx+s*.38,DH/2,hd+.05*s);g.s=s;w.add(g);return g});
@@ -101,14 +102,18 @@ const buildWorld=(l,deco,day,own)=>{ // สร้างร้านใหม่�
   // ม้านั่งรอคิว
   const bl=d.bench*.62,b0=-hw+.35;b.add(puff(bl,.14,.5,.06),'#c8161d',b0+bl/2,.44,hd+.62).add(puff(bl,.42,.1,.045),'#b81820',b0+bl/2,.78,hd+.36);for(let i=0;i<=d.bench/3;i++)b.add(G3.box,'#5a2f1e',clamp(b0+.2+i*1.86,b0,b0+bl-.15),.19,hd+.62,.1,.38,.42);sign3(w,'wait','ที่นั่งรอ','#7a4a2c',b0+.7,1.3,hd+.62,1.5);
   // ต้นไม้และของตกแต่ง
-  plant(b,-hw-.55,hd-.4,1.15);plant(b,hw+.5,hd-.3,1.15);plant(b,-hw-.6,-hd+.6,1.3);if(deco.plant){plant(b,hw+.65,-hd+1.4,1.4);plant(b,-hw-.55,0,1.2);plant(b,-hw+.2,hd+2.7,.9);plant(b,hw+.7,hd+1.6,.9)}
+  plant(b,-hw-.55,hd-.4,1.15);plant(b,hw+d.A+.55,hd-.3,1.15);plant(b,-hw-.6,-hd+.6,1.3);if(deco.plant){plant(b,hw+d.A+.65,-hd+1.4,1.4);plant(b,-hw-.55,0,1.2);plant(b,-hw+.2,hd+2.7,.9);plant(b,hw+d.A+.7,hd+1.6,.9)}
   if(deco.fish){const x=cx,z=-hd+.42;b.add(G3.box,'#5a2f1e',x,.4,z,1.15,.8,.6).add(G3.box,'#2c1a14',x,1.62,z,1.15,.08,.6);const q=mesh(new THREE.BoxGeometry(1.1,.78,.55),new THREE.MeshStandardMaterial({color:0x4fc3e0,transparent:true,opacity:.5,roughness:.05}),false);q.position.set(x,1.2,z);w.add(q);for(const[a,c,y]of[[-.25,'#ff6a1a',1.3],[.2,'#ff3a1a',1.1],[.05,'#ffd23a',1.42]])b.add(G3.sph,c,x+a,y,z,.12,.07,.05).add(G3.cone,c,x+a-.14,y,z,.07,.1,.03,0,0,-PI/2)}
   if(deco.cat){const x=kx+.75,z=hd+1;b.add(G3.cyl,'#9c1218',x,.4,z,.42,.8,.42).add(G3.sph,'#fff8ec',x,1.08,z,.3,.32,.26).add(G3.sph,'#fff8ec',x,1.55,z,.27,.24,.24).add(G3.sph,'#fff8ec',x+.27,1.6,z+.05,.09,.26,.09).add(G3.edge,'#d5161d',x,1.36,z,.2,.2,1,PI/2).add(G3.sph,'#f2b63a',x,1.32,z+.23,.07).add(G3.sph,'#f2b63a',x-.1,1.02,z+.23,.1,.15,.05);for(const s of[-1,1])b.add(G3.cone,'#fff8ec',x+s*.16,1.8,z,.09,.16,.07).add(G3.sph,'#2a1712',x+s*.1,1.58,z+.22,.03,.04,.02).add(G3.sph,'#ff9d86',x+s*.16,1.5,z+.2,.04,.03,.02);b.add(G3.sph,'#e0463a',x,1.52,z+.24,.03)}
   if(deco.neon){const s2=sh/2;for(let i=0;i<Math.round(sw/.3);i++){const x=-sw/2+(i+.5)*.3;e.add(G3.lo,i%2?'#fff2b0':'#ffb52e',x,3.95+sh+.17,-hd+.28,.07).add(G3.lo,i%2?'#ffb52e':'#fff2b0',x,3.78,-hd+.28,.07)}}
+  const mt=new B;buildAnnex(w,b,e,mt,d,l);tableMat();w.add(mesh(mt.geo(),matM));
   w.add(mesh(b.geo()));w.add(mesh(e.geo(),new THREE.MeshBasicMaterial({vertexColors:true}),false));
+  // เงาสัมผัสใต้เคาน์เตอร์ บาร์ และครัว
+  for(const[x,z,a,c]of[[kx-.1,k0,2.1,kl+.9],[-hw+.75,k0,2,kl+.9],[kx-.35,d.pz,1.6,2.1],[hw+d.A-.5,-.6,1.7,D*.8],[hw+1.3,-hd+.6,2.6,1.6],[hw+d.A/2,hd-.35,d.A+.5,1.3]]){const q=shade(a,c,.024);q.position.x=x;q.position.z=z;w.add(q)}
   w.userData=d;return w};
 let tblG,topM,topG,wareG,messG,mtlG,bitG,matM;const NUMT={};
 // ชุดโต๊ะแบบร้านสุกี้บุฟเฟต์: หน้าหินอ่อน เตากระจกดำฝัง หม้อสเตนเลสสองช่อง ชามแดงดำ เครื่องปรุงครบ
+const tableMat=()=>{if(!matM){matM=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.88,roughness:.24,side:THREE.DoubleSide});matM.color.setRGB(.8,1.02,1.24)}};
 const POTR=.31,POTY=.79;
 const tableMesh=n=>{if(!tblG){
   const b=new B;b.add(puff(1.52,.075,1.27,.03),'#f3f1ee',0,.735,0).add(G3.box,'#26262a',0,.38,0,.16,.68,.16).add(puff(.86,.05,.7,.02),'#26262a',0,.03,0).add(G3.box,'#26262a',0,.69,0,1.1,.03,.12);
@@ -137,8 +142,8 @@ const tableMesh=n=>{if(!tblG){
   const m=new B,Q=new B;LC='#d5281f';lac(Q);const qg={flat:Q.geo()};const qa=qg.flat.attributes.color; // ถาดเปล่าใช้แล้ว
   const addTray=(x,z,r)=>{const P0=m.p.length/3;m.add(qg,'#fff',x,T0,z,.165,.165,.165,0,r);for(let i=0;i<qa.count;i++){m.c[(P0+i)*3]=qa.getX(i);m.c[(P0+i)*3+1]=qa.getY(i);m.c[(P0+i)*3+2]=qa.getZ(i)}m.add(G3.lo,'#6fb23a',x+.05,T0+.03,z,.04,.012,.03).add(G3.lo,'#e58c86',x-.06,T0+.03,z+.03,.03,.01,.02)};
   addTray(-.5,.02,0);addTray(.5,-.02,.12);addTray(-.2,.46,0);addTray(-.17,.47,.2);m.add(puff(.12,.03,.09,.012),'#fff',.2,T0+.02,.47,1,1,1,0,.5).add(puff(.09,.03,.07,.012),'#f4f1ec',.3,T0+.02,.5,1,1,1,0,1.4);messG=m.geo()}
-  matM=matM||new THREE.MeshStandardMaterial({vertexColors:true,metalness:.88,roughness:.2,side:THREE.DoubleSide});matM.color.setRGB(.8,1.02,1.24);
-  const G=new THREE.Group(),half=s=>{const r=mesh(new THREE.CircleGeometry(POTR*.885,20,s>0?-PI/2:PI/2,PI),new THREE.MeshStandardMaterial({color:lin('#5d6468'),roughness:.06}),false);r.rotation.x=-PI/2;r.position.set(s*.004,POTY+.132,0);r.receiveShadow=true;return r},br=half(-1),br2=half(1),ms=mesh(messG);ms.visible=false;const bits=mesh(bitG);bits.visible=false;const fd=new THREE.Group(),top=mesh(topG,topM,false);top.receiveShadow=true;
+  tableMat();
+  const G=new THREE.Group();G.add(shade(3,2.2,.022));const _g=0,half=s=>{const r=mesh(new THREE.CircleGeometry(POTR*.885,20,s>0?-PI/2:PI/2,PI),new THREE.MeshStandardMaterial({color:lin('#5d6468'),roughness:.06}),false);r.rotation.x=-PI/2;r.position.set(s*.004,POTY+.132,0);r.receiveShadow=true;return r},br=half(-1),br2=half(1),ms=mesh(messG);ms.visible=false;const bits=mesh(bitG);bits.visible=false;const fd=new THREE.Group(),top=mesh(topG,topM,false);top.receiveShadow=true;
   // ป้ายเลขโต๊ะ
   const nt=NUMT[n]=NUMT[n]||new THREE.MeshBasicMaterial({map:cv(96,96,x=>{x.fillStyle='#17161a';x.fillRect(0,0,96,96);x.fillStyle='#fff';x.font='600 62px Mitr,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n,48,52)})}),nb=mesh(G3.box,NUMT.b=NUMT.b||new THREE.MeshStandardMaterial({color:lin('#17161a'),roughness:.4})),np=mesh(new THREE.PlaneGeometry(.17,.17),nt,false);nb.scale.set(.18,.2,.03);nb.position.set(.36,.876,-.54);np.position.set(.36,.878,-.5235);np.renderOrder=1;
   G.add(mesh(tblG),top,mesh(wareG,matG),mesh(mtlG,matM),br,br2,ms,bits,fd,nb,np);return{G,br,br2,ms,fd,bits}};
