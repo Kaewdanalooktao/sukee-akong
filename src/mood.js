@@ -31,7 +31,7 @@ const dressUp=(w,b,e,d,l)=>{const{W,D,cx,A}=d,hw=W/2,hd=D/2,x1=hw+A;
 let ABM=null,NEOM=null;
 // กลีบดอกไม้ปลิว
 const petals=n=>{if(!PET){PET=[];const g=new THREE.CircleGeometry(.055,6);g.scale(1,.7,1);const m=new THREE.MeshBasicMaterial({color:lin('#ffc2d4'),side:THREE.DoubleSide});for(let i=0;i<34;i++){const p=new THREE.Mesh(g,m);p.k=i*.618%1;scene.add(p);PET.push(p)}PET.m=m}
-  const T0=n/1000;PET.forEach((p,i)=>{const t=(T0*.055+p.k)%1,s=i%2?1:-1,x0=i%2?D.W/2+D.A+2.6:-D.W/2-2.6;p.position.set(x0+Math.sin(t*9+i)*.8+t*4.2,3.2*(1-t)+.05,-D.D/2+1+(i*.37%1)*D.D*1.1+Math.sin(t*6+i*2)*.5);p.rotation.set(t*14+i,t*9,i)})};
+  const T0=n/1000;PET.forEach((p,i)=>{const t=(T0*.055+p.k)%1,s=i%2?1:-1,x0=i%2?D.W/2+D.A+D.B+2.6:-D.W/2-2.6;p.position.set(x0+Math.sin(t*9+i)*.8+t*4.2,3.2*(1-t)+.05,-D.D/2+1+(i*.37%1)*D.D*1.1+Math.sin(t*6+i*2)*.5);p.rotation.set(t*14+i,t*9,i)})};
 const LP=(a,b,t)=>a+(b-a)*t,LC2=(a,b,t)=>lin(a).lerp(lin(b),t);
 // k: 0 = แดดบ่าย, 1 = กลางคืน
 let hemi,PL=[],mk=-1;const mood=k=>{if(Math.abs(k-mk)<.004)return;mk=k;const s=k*k*(3-2*k),dusk=Math.max(0,1-Math.abs(k-.5)*2.4);
