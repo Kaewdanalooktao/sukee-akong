@@ -193,7 +193,7 @@ const CLOUD=(()=>{
   const key=()=>BASE_KEY+':'+user.id,meta=()=>key()+':meta';
   const linkErr=/error_(code|description)=/.test(location.hash+location.search);
   if(on&&window.supabase){sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey);sb.auth.onAuthStateChange(e=>{if(e=='PASSWORD_RECOVERY')recover=true})}
-  const TH={invalid_credentials:'อีเมลหรือรหัสผ่านไม่ถูกต้อง',email_not_confirmed:'ยังไม่ได้ยืนยันอีเมล เปิดลิงก์ในอีเมลก่อนนะครับ',user_already_exists:'อีเมลนี้มีบัญชีแล้ว ลองเข้าสู่ระบบ',email_exists:'อีเมลนี้มีบัญชีแล้ว ลองเข้าสู่ระบบ',weak_password:'รหัสผ่านเดาง่ายไป ลองยาวขึ้นหรือผสมตัวเลข',same_password:'ต้องเป็นรหัสผ่านใหม่ที่ไม่ซ้ำของเดิม',email_address_invalid:'รูปแบบอีเมลไม่ถูกต้อง',over_email_send_rate_limit:'ส่งอีเมลบ่อยเกินไป รอสักพักแล้วลองใหม่',over_request_rate_limit:'ลองหลายครั้งเกินไป รอสักครู่',signup_disabled:'ตอนนี้ปิดรับสมัครสมาชิก'};
+  const TH={invalid_credentials:'อีเมลหรือรหัสผ่านไม่ถูกต้อง',email_not_confirmed:'ยังไม่ได้ยืนยันอีเมล เปิดลิงก์ในอีเมลก่อนนะครับ',user_already_exists:'อีเมลนี้มีบัญชีแล้ว ลองเข้าสู่ระบบ',email_exists:'อีเมลนี้มีบัญชีแล้ว ลองเข้าสู่ระบบ',weak_password:'รหัสผ่านเดาง่ายไป ลองยาวขึ้นหรือผสมตัวเลข',same_password:'ต้องเป็นรหัสผ่านใหม่ที่ไม่ซ้ำของเดิม',email_address_invalid:'รูปแบบอีเมลไม่ถูกต้อง',over_email_send_rate_limit:'ส่งอีเมลบ่อยเกินไป รอสักพักแล้วลองใหม่',over_request_rate_limit:'ลองหลายครั้งเกินไป รอสักครู่',email_address_not_authorized:'ระบบยังส่งอีเมลให้ที่อยู่นี้ไม่ได้ แจ้งผู้ดูแลเกมนะครับ',signup_disabled:'ตอนนี้ปิดรับสมัครสมาชิก'};
   const why=e=>TH[e&&e.code]||(e&&(e.name=='AuthRetryableFetchError'||/fetch|network/i.test(e.message||''))?'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่':'ทำรายการไม่สำเร็จ ลองใหม่อีกครั้ง');
 
   /* หน้าล็อกอิน */
