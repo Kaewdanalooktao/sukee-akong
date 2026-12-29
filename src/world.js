@@ -50,7 +50,7 @@ const buildWorld=(l,deco,day,own)=>{ // สร้างร้านใหม่�
   const d=dim(l),{W,D,cx}=d,w=new THREE.Group(),b=new B,e=new B,hw=W/2,hd=D/2;
   const ft=cv(256,256,(x)=>{x.fillStyle='#d9ab8a';x.fillRect(0,0,256,256);for(const[i,j,c]of[[0,0,'#e9bfa6'],[1,0,'#e4b69c'],[0,1,'#e2b398'],[1,1,'#ecc4ad']]){x.fillStyle=c;x.fillRect(i*128+2,j*128+2,124,124);}});
   ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(W/2,D/2);const fl=mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:ft,roughness:.28}));fl.rotation.x=-PI/2;fl.position.y=.01;fl.castShadow=false;w.add(fl);
-  d.tex=buildNature(w,b,W,D);
+  Object.assign(d,buildCity(w,b,e,W,D));
   b.add(G3.box,'#6b2a1c',0,.02,hd,W,.06,.14);
   // กำแพงหลัง
   b.add(G3.box,'#5a2f1e',0,.55,-hd-.1,W+.3,1.1,.2).add(G3.box,'#7c4128',0,1.13,-hd-.06,W+.3,.1,.3).add(G3.box,'#f0d6b4',0,2.2,-hd-.16,W+.3,2.1,.1).add(G3.box,'#5a2f1e',0,3.2,-hd-.06,W+.4,.24,.34);

@@ -13,7 +13,7 @@
 | `src/cloud.js` | ล็อกอินและบันทึกบนคลาวด์ |
 | `src/game.js` | ระบบเกมและหน้าจอ |
 | `src/world.js`, `src/food.js`, `src/jobs.js` | ร้าน ตัวละคร อาหาร อาชีพลูกค้า |
-| `src/nature.js` | ฉากทุ่งหญ้า ต้นไม้ ทางดิน โขดหิน |
+| `src/city.js`, `src/nature.js` | ย่านในเมือง ลานจอดรถ รถ และต้นไม้ |
 | `supabase/migrations/` | ตารางฐานข้อมูลและสิทธิ์การเข้าถึง |
 
 แก้ไฟล์ใน `src/` แล้วรัน `python3 build.py`
