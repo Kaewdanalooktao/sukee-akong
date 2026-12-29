@@ -18,13 +18,17 @@
 
 แก้ไฟล์ใน `src/` แล้วรัน `python3 build.py`
 
-## ตั้งค่าฐานข้อมูลและล็อกอิน
+## ฐานข้อมูลและล็อกอิน
 
-1. สร้างโปรเจกต์ Supabase แล้วรัน SQL ใน `supabase/migrations/` ที่ SQL Editor
-2. ใส่ Project URL และ Publishable key ใน `config.js` ห้ามใส่ secret หรือ service_role key
-3. ที่ Authentication > URL Configuration ใส่ที่อยู่เว็บเกมทั้งใน Site URL และ Redirect URLs
-4. ที่ Authentication > Emails ตั้ง SMTP ของตัวเอง เพื่อให้อีเมลยืนยันส่งถึงผู้เล่นทั่วไป
-5. ล็อกอินด้วย Google: สร้าง OAuth client ใน Google Cloud, ใส่ Client ID และ Secret ที่ Authentication > Providers > Google แล้วเปลี่ยน `google: true` ใน `config.js`
+ผู้เล่นสมัครและล็อกอินด้วย username กับ password ไม่ต้องใช้อีเมล
+
+- `config.js` ใส่ Project URL และ Publishable key ห้ามใส่ secret หรือ service_role key
+- `supabase/migrations/` ตาราง `game_saves` (เซฟเกม) และ `signup_attempts` (จำกัดการสมัคร 30 ครั้งต่อชั่วโมงต่อเครือข่าย)
+- `supabase/functions/signup/` สร้างบัญชี ต้อง deploy โดยปิด verify JWT เพราะเรียกก่อนล็อกอิน
+
+Supabase Auth ต้องมีอีเมลเสมอ ระบบจึงเก็บ username เป็น `username@players.invalid` ซึ่งส่งอีเมลไม่ได้ ผู้เล่นที่ลืมรหัสผ่านต้องให้ผู้ดูแลตั้งใหม่ใน Supabase
+
+ถ้าย้ายไปโปรเจกต์ใหม่: รัน SQL ตามลำดับ, deploy ฟังก์ชัน `signup` แล้วแก้ `config.js`
 
 ถ้า `config.js` ว่าง เกมเล่นได้โดยไม่ล็อกอิน และเก็บข้อมูลไว้ในเครื่อง
 
@@ -34,7 +38,7 @@ Settings > Pages > Deploy from a branch > `main` / root
 
 ## ข้อมูลที่เก็บ
 
-ตาราง `game_saves` เก็บเซฟเกม 1 แถวต่อบัญชี แต่ละคนอ่านและแก้ได้เฉพาะของตัวเอง (RLS) ส่วนอีเมลและรหัสผ่าน Supabase Auth ดูแล
+ตาราง `game_saves` เก็บเซฟเกม 1 แถวต่อบัญชี แต่ละคนอ่านและแก้ได้เฉพาะของตัวเอง (RLS) ส่วนรหัสผ่าน Supabase Auth เก็บแบบเข้ารหัสทางเดียว
 ผู้เล่นแก้ตัวเลขในเซฟของตัวเองได้ ถ้าจะทำตารางอันดับ ต้องตรวจคะแนนฝั่งเซิร์ฟเวอร์ก่อน
 
 ทดสอบสิทธิ์ฐานข้อมูล: `npm i --no-save @electric-sql/pglite && node tests/rls.mjs`
