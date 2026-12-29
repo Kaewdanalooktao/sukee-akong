@@ -55,7 +55,7 @@ b{font-weight:600}h1,h2,h3{margin:0;font-weight:600;line-height:1.2}svg,img{disp
 #me img{width:54px;height:54px;margin-left:-2px;border-radius:50%;border:3px solid #fff}
 #me small{font-size:13px;font-weight:500;display:block;line-height:1.2}
 .bar{height:9px;border-radius:9px;background:#0006;overflow:hidden}.bar i{display:block;height:100%;transform-origin:left;background:linear-gradient(#ffd84d,#f2a516);border-radius:9px}
-#gear{margin-left:auto;width:46px;height:46px;border-radius:50%;background:#3a1c12e8;border:3px solid var(--gold);display:grid;place-items:center}
+#r1{margin-left:auto}#app:not(.tall) #gear{margin-left:auto}#gear{width:46px;height:46px;border-radius:50%;background:#3a1c12e8;border:3px solid var(--gold);display:grid;place-items:center}
 #gear svg{width:28px}
 #mis{position:absolute;left:10px;top:122px;width:196px;background:var(--cream);border-radius:14px;box-shadow:0 5px 14px #0005;overflow:hidden;font-size:14px;line-height:1.3}
 #mis h2{background:linear-gradient(#d9252b,#a80f16);color:#fff;font-size:16px;padding:6px 12px}
@@ -64,16 +64,19 @@ b{font-weight:600}h1,h2,h3{margin:0;font-weight:600;line-height:1.2}svg,img{disp
 #mis p.ok i{background:#38a34a;border-color:#38a34a;box-shadow:inset 0 0 0 3px #38a34a,inset 0 0 0 9px #fff}
 #mis small{font-size:13px;color:#7a5a45;display:block}
 #mis p{align-content:start}
-@media(max-width:699px){#mis{right:10px;width:auto;top:120px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#mis h2{display:none}#mis p{border:0;padding:7px 8px;gap:5px}#mis p+p{border-left:1px solid #eed8b4}}
+.nar #mis{right:10px;width:auto;top:120px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.nar #mis h2{display:none}.nar #mis p{border:0;padding:7px 8px;gap:5px}.nar #mis p+p{border-left:1px solid #eed8b4}
 #cus{font-size:15px;padding:0 14px;height:38px;border-radius:12px;background:var(--cream);color:var(--ink);border-color:#d9b47c;}
-@media(min-width:900px){#mis{top:78px;width:240px}}
-@media(max-height:480px){#mis{top:72px}}
+.wide #mis{top:78px;width:240px}
+.shrt:not(.nar) #mis{top:66px;width:206px;font-size:13px}.shrt #mis h2{font-size:14px;padding:3px 10px}.shrt #mis p{padding:3px 10px}.shrt #top{top:6px;gap:6px}.shrt .pill{height:36px;font-size:15px}.shrt .pill svg{width:26px;height:26px}.shrt #me{height:46px}.shrt #me img{width:46px;height:46px}
+.rotb{display:none!important}.tall .rotb{display:grid!important}
+#top .rotb{width:46px;height:46px;border-radius:50%;background:#3a1c12e8;border:3px solid var(--gold);place-items:center}#top .rotb svg{width:26px}
 </style>
 <div id="top">
   <div class="pill" id="me"><img id="ava" alt=""><div style="width:104px"><small id="hRank"></small><small id="hLv"></small><div class="bar"><i id="hXp"></i></div></div></div>
   <div class="pill"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#d98a14"/><circle cx="16" cy="15" r="13" fill="#ffc936"/><circle cx="16" cy="15" r="9" fill="none" stroke="#d98a14" stroke-width="1.500"/><path d="M16 8l2 5 5 .4-4 3.300 1.300 5-4.300-2.800-4.300 2.800 1.300-5-4-3.300 5-.4z" fill="#fff2b0"/></svg><span id="hCoin"></span></div>
   <div class="pill"><svg viewBox="0 0 32 32"><path d="M8 6h16l6 8-14 14L2 14z" fill="#ff4f9a"/><path d="M8 6l3 8-9 0zM24 6l-3 8h9z" fill="#ff8fc0"/><path d="M11 14h10l-5 14z" fill="#e02a7c"/><path d="M8 6h16l-3 8H11z" fill="#ffb9d8"/></svg><span id="hGem"></span></div>
   <div class="pill" id="cus"></div>
+  <button class="rotb" id="r1"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22"><rect x="2.500" y="10.500" width="19" height="10.500" rx="2"/><path d="M6 6.500a7 7 0 0 1 9.500-3M15.800.8l.4 3.200-3.200.6"/></svg></button>
   <button id="gear" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="#fff"><path d="M10 1h4l.7 3 2 .9 2.700-1.700 2.800 2.800-1.700 2.700.9 2 3 .7v4l-3 .7-.9 2 1.700 2.700-2.800 2.800-2.700-1.700-2 .9-.7 3h-4l-.7-3-2-.9-2.700 1.700-2.800-2.800 1.700-2.700-.9-2-3-.7v-4l3-.7.9-2L1.800 6l2.800-2.800 2.700 1.700 2-.9zM12 8a4 4 0 100 8 4 4 0 000-8z" transform="scale(.92) translate(1 1)"/></svg></button>
 </div>
 <section id="mis"></section>
@@ -88,7 +91,8 @@ b{font-weight:600}h1,h2,h3{margin:0;font-weight:600;line-height:1.2}svg,img{disp
 .rb:active,#go:active{transform:translateY(3px)}
 #go{width:min(100%,330px);height:74px;border-radius:26px;background:linear-gradient(#ff5b4d,#d5161d 45%,#a80c14);border:4px solid #ffcf62;color:#fff;font-size:30px;font-weight:600;box-shadow:0 6px 0 #8f5a12,0 12px 20px #0007,inset 0 3px 0 #ffffff66;display:flex;gap:14px;align-items:center;justify-content:center;text-shadow:0 2px 0 #7c0a10}
 #go svg{width:32px}
-@media(min-width:760px){#home{justify-content:flex-start;gap:14px}#go{margin-left:auto}}
+.mid #home,.side #home{justify-content:flex-start;gap:12px;flex-wrap:nowrap}.mid #go,.side #go{margin-left:auto}
+.shrt .rb{width:68px;font-size:13px}.shrt .rb i{width:54px;height:54px;border-width:3px}.shrt .rb svg{width:34px;height:34px}.shrt .rb img{width:46px;height:46px}.shrt #home{bottom:10px;gap:6px}.shrt #go{height:58px;width:auto;padding:0 20px;font-size:22px;border-radius:20px}.shrt #go svg{width:24px}
 </style>
 <nav id="home">
   <button class="rb" data-p="shop"><i><svg viewBox="0 0 48 48"><path d="M7 20h34v22H7z" fill="#fff3dc"/><path d="M12 26h11v16H12z" fill="#5aa7c9"/><path d="M27 26h10v9H27z" fill="#8fd0e8"/><path d="M4 20l4-13h32l4 13z" fill="#e22a2a"/><path d="M12 7h7l-2 13h-8zM29 7h7l5 13h-8z" fill="#fff"/><path d="M4 20q4 7 8 0 4 7 8 0 4 7 8 0 4 7 8 0 4 7 8 0z" fill="#b8141c"/></svg></i><span>ร้านค้า</span></button>
@@ -101,7 +105,7 @@ b{font-weight:600}h1,h2,h3{margin:0;font-weight:600;line-height:1.2}svg,img{disp
 <style>
 #play{position:absolute;inset:0;pointer-events:none}
 #play>*{pointer-events:auto}
-#dayb{position:absolute;left:10px;right:10px;top:10px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:#3a1c12e8;border:2px solid var(--gold);border-radius:18px;color:#fff;padding:6px 8px 6px 14px;max-width:720px;margin:auto}
+#dayb{position:absolute;left:10px;right:10px;top:10px;display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;background:#3a1c12e8;border:2px solid var(--gold);border-radius:18px;color:#fff;padding:6px 8px 6px 14px;max-width:720px;margin:auto}
 #dayb small{font-size:13px;white-space:nowrap}#dayb b{font-size:18px;display:block;line-height:1.2;white-space:nowrap}
 #dayb button{width:44px;height:44px;border-radius:12px;background:#7a4a2c;display:grid;place-items:center}
 #dock{position:absolute;left:0;right:0;bottom:0;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:linear-gradient(#6b3a22,#3a1c12);border-top:4px solid var(--gold)}
@@ -125,10 +129,20 @@ b{font-weight:600}h1,h2,h3{margin:0;font-weight:600;line-height:1.2}svg,img{disp
 #items img{height:56px;margin:-5px auto 1px}
 #msg{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);background:#3a1c12e0;color:#fff;border-radius:12px;padding:4px 14px;font-size:15px;width:max-content;max-width:92%;text-align:center}
 #msg:empty{display:none}
-@media(max-height:480px){#items img{height:40px}#row{margin-bottom:4px!important}#slots button{height:36px}#srv{height:52px}#kong{height:44px}}
+/* แนวนอนบนมือถือ: แผงจัดอาหารอยู่ขวา ร้านอยู่ซ้าย */
+.side #dock{left:auto;top:0;width:min(38%,320px);display:flex;flex-direction:column;gap:7px;padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) 8px;border-top:0;border-left:4px solid var(--gold);background:linear-gradient(90deg,#6b3a22,#3a1c12)}
+.side #dock>div{margin:0;max-width:none}
+.side #row{display:grid;grid-template-columns:1fr auto;gap:7px;margin:0!important}.side #bd{grid-column:1/-1;padding:2px 6px 5px}
+.side #slots button{flex:1 1 0;width:auto;height:44px}.side #slots img{width:auto;height:44px;margin:-2px auto 0}
+.side #srv{height:44px}.side #kong{height:44px;min-width:74px}
+.side #items{flex:1;min-height:0;grid-auto-rows:minmax(50px,1fr);overflow:auto}
+.side #items button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 1px 2px}
+.side #items img{height:auto;flex:1 1 0;min-height:0;max-width:100%;object-fit:contain;margin:0}
+.side #dayb{right:calc(min(38%,320px) + 10px);top:8px;padding:3px 4px 3px 12px;margin:0;max-width:460px}.side #dayb b{font-size:15px}.side #dayb button{height:40px}
+.side #dock #msg{left:auto;right:calc(100% + 14px);bottom:10px;transform:none;max-width:420px}
 </style>
 <section id="play" hidden>
-  <div id="dayb"><div><b id="dDay"></b><small id="dT"></small></div><div><small id="dS"></small><div class="bar"><i id="dBar"></i></div></div><button id="pz" aria-label="พักเกม"><svg width="20" viewBox="0 0 24 24" fill="#fff"><rect x="4" y="3" width="6" height="18" rx="2"/><rect x="14" y="3" width="6" height="18" rx="2"/></svg></button></div>
+  <div id="dayb"><div><b id="dDay"></b><small id="dT"></small></div><div><small id="dS"></small><div class="bar"><i id="dBar"></i></div></div><button class="rotb" id="r2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22"><rect x="2.500" y="10.500" width="19" height="10.500" rx="2"/><path d="M6 6.500a7 7 0 0 1 9.500-3M15.800.8l.4 3.200-3.200.6"/></svg></button><button id="pz" aria-label="พักเกม"><svg width="20" viewBox="0 0 24 24" fill="#fff"><rect x="4" y="3" width="6" height="18" rx="2"/><rect x="14" y="3" width="6" height="18" rx="2"/></svg></button></div>
   <div id="dock"><div id="msg" role="status"></div><div id="row"><div id="bd"><div id="slt"></div><div id="slots" aria-label="ช่องจัดอาหาร"></div></div><button id="srv" disabled>เสิร์ฟ</button><button id="kong"><i id="kc"></i>แจก<br>เกี๊ยว</button></div><div id="items"></div></div>
 </section>
 
@@ -599,6 +613,7 @@ const JOB={
  coder:{n:'โปรแกรมเมอร์',t:'นั่งนาน ชอบเส้นกับลูกชิ้น',pm:1.3,tp:1.05,slow:1.25,fav:'etc',o:{shirt:'#7d8794',pants:'#2f3440',long:1},x:b=>{specs(b);b.add(G3.sph,'#6b7480',0,.8,-.14,.24,.13,.16);for(const s of[-1,1])b.add(G3.cyl,'#26242c',s*.39,HH,0,.11,.08,.11,0,0,PI/2).add(G3.stem,'#fff',s*.05,.7,.2,.008,.12,.008);b.add(G3.arc,'#26242c',0,HH+.02,0,.42,.42,.16);b.add(puff(.24,.1,.06,.03),'#6b7480',0,.52,.19)}}
 };
 /* game.js: ระบบเกม */
+const VP={w:innerWidth,h:innerHeight,rot:false,side:false};
 const $=i=>document.getElementById(i),F=n=>Math.round(n).toLocaleString('en-US'),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // รหัส: [ชื่อ, หมวด, บวกราคาต่อหัว, ค่าปลดล็อก, เลเวล, คำบรรยาย, สีน้ำซุป]
 const M={
@@ -783,20 +798,20 @@ const hud=()=>{$('hRank').textContent=RK.filter(r=>G.lv>=r[0]).pop()[1];$('hLv')
 let sK='';const drawSlots=()=>{const t=curT(),r=t?t.inc.slice():[],L=t?t.need.map(k=>{const i=r.indexOf(k);if(i>=0)r.splice(i,1);return[k,i>=0]}):[],ok=t&&L.every(x=>x[1]),k=t?t.i+L.join():'';if(k==sK&&$('slots').children.length)return;sK=k;
   $('slt').textContent=t?`โต๊ะ ${t.i+1} ${JOB[t.g.job].n}${ok?' ครบแล้ว!':` เหลืออีก ${L.filter(x=>!x[1]).length} ช่อง`}`:'รอลูกค้าสั่งอาหาร';
   $('slots').innerHTML=[0,1,2,3].map(i=>L[i]?`<button data-k="${L[i][0]}" class="${L[i][1]?'in':'gh'}" aria-label="${M[L[i][0]][0]} ${L[i][1]?'จัดแล้ว แตะเพื่อเอาออก':'ยังว่าง'}">${im(L[i][0])}</button>`:'<button class="x" tabindex="-1" aria-label="ไม่ใช้ช่องนี้"></button>').join('');$('srv').disabled=!ok;$('srv').classList.toggle('on',!!ok);drawItems()};
-const drawItems=()=>{const t=curT(),w=new Set(G.day<3&&t?lack(t):[]),n=G.set.length,k=[...w].join()+innerWidth;if(k==kI)return;kI=k;$('items').style.gridTemplateColumns=`repeat(${innerWidth>720?n:n<7?3:n<9?4:5},minmax(0,1fr))`;$('items').innerHTML=G.set.map(d=>`<button data-k="${d}" class="${w.has(d)?'hint':''}">${im(d)}${M[d][0]}</button>`).join('')};
-const pv=new V(),proj=(x,y,z)=>{pv.set(x,y,z).project(camera);return[(pv.x+1)/2*innerWidth,(1-pv.y)/2*innerHeight]};
+const drawItems=()=>{const t=curT(),w=new Set(G.day<3&&t?lack(t):[]),n=G.set.length,k=[...w].join()+VP.w+VP.side;if(k==kI)return;kI=k;$('items').style.gridTemplateColumns=`repeat(${VP.side?n<7?3:4:VP.w>720?n:n<7?3:n<9?4:5},minmax(0,1fr))`;$('items').innerHTML=G.set.map(d=>`<button data-k="${d}" class="${w.has(d)?'hint':''}">${im(d)}${d=='beef'?'เนื้อวัว':M[d][0]}</button>`).join('')};
+const pv=new V(),proj=(x,y,z)=>{pv.set(x,y,z).project(camera);return[(pv.x+1)/2*VP.w,(1-pv.y)/2*VP.h]};
 const pop=(t,s,sm)=>{const[x,y]=proj(t.x,1.9,t.z),e=document.createElement('div');e.className='pop'+(sm?' s':'');e.textContent=s;e.style.left=x+'px';e.style.top=y+'px';$('bub').append(e);setTimeout(()=>e.remove(),1300)};
 const XB=[{y:2.3,f:()=>{const m=S.meas;return m&&m.on?[m.t<.6?'กำลังวัด...':`${m.a.kid} ซม. ${kidT(m.a.kid)}`,'bb sm lo']:['','bb']},at:()=>[D.mx,D.D/2+.5],r:()=>1,go:()=>{}},{y:2.35,f:()=>{const n=S.pay.filter(q=>q.here).length;return n>1?[`รอจ่าย ${n} คิว<u><i></i></u>`,'bb sm']:['','bb']},at:()=>[D.kx-.2,D.pz],r:()=>S.pay[0]?S.pay[0].p/S.pay[0].mx:1,go:()=>tapPay()},...[0,1,2].map(b=>({y:2.1,f:()=>{const g=S.bc[b]||S.J.some(j=>j.t=='fill'&&j.i==b);return S.st[b]<=stMax()*.5||g&&S.prep?[g?(S.prep?'กำลังจัดอาหาร':'กำลังมาเติม'):'เติม'+BARS[b][1]+'<u><i></i></u>','bb sm'+(g?'':' lo')]:['','bb']},at:()=>[-D.W/2+.7,D.bar(b)],r:()=>S.st[b]/stMax(),go:()=>tapBar(b)}))];
 const bubble=(t,h,c,x0,y0,z0,r,lab,big)=>{if(!t.el){t.el=document.createElement('button');t.el.onclick=t.go;$('bub').append(t.el);t.key=null}
    if(h+c!=t.key){t.key=h+c;t.el.className=c;t.el.innerHTML=h;t.el.setAttribute('aria-label',lab||t.el.textContent);t.bar=t.el.querySelector('u i');t.bw=0}
    t.el.style.display=h?'':'none';if(!h)return;
    const[x,y]=proj(x0,y0,z0),[x2]=proj(x0+1,y0,z0),px=x2-x;if(!t.bw||t.px!=(px|0)){t.px=px|0;t.el.style.setProperty('--s',clamp(px*(big?.98:1.05),26,58)+'px');t.el.style.maxWidth=!c.includes('sm')&&!c.includes('pay')?clamp(px*2.6,92,220)+'px':'none';t.bw=t.el.offsetWidth;t.bh=t.el.offsetHeight}
-   t.el.style.transform=`translate(${clamp(x-t.bw/2,2,innerWidth-t.bw-2)}px,${y-t.bh}px)`;t.el.style.zIndex=(z0*10|0)+200;if(t.bar){r=clamp(r,0,1);t.bar.style.transform=`scaleX(${r})`;t.bar.style.background=r>.5?'#38a34a':r>.25?'#f2a516':'#d5161d'}};
+   t.el.style.transform=`translate(${clamp(x-t.bw/2,2,VP.w-t.bw-2)}px,${y-t.bh}px)`;t.el.style.zIndex=(z0*10|0)+200;if(t.bar){r=clamp(r,0,1);t.bar.style.transform=`scaleX(${r})`;t.bar.style.background=r>.5?'#38a34a':r>.25?'#f2a516':'#d5161d'}};
 const bubbles=()=>{T.forEach(t=>{t.go=t.go||(()=>tapT(t.i));let h='',c='bb';if(run){if(t.st=='order'){if(!t.sent){const r=t.inc.slice();h=`<em>${t.i+1} ${JOB[t.g.job].s||JOB[t.g.job].n}</em>`+t.need.map(k=>{const i=r.indexOf(k);if(i>=0)r.splice(i,1);return`<s class="${i>=0?'ok':''}">${im(k)}</s>`}).join('')+'<u><i></i></u>';if(S.cur===t.i)c+=' full'}else{h=(S.ready.some(j=>j.i==t.i)?'รอผู้ช่วยมารับ':'กำลังไปเสิร์ฟ')+'<u><i></i></u>';c+=' sm'}}else if(t.st=='dirty'){h=S.J.some(j=>j.t=='clean'&&j.i==t.i)||t.claim?'กำลังไปเก็บ':'เก็บจาน';c+=' sm'}}
    bubble(t,h,c,t.x,1.75,t.z,t.p/t.mx,`โต๊ะ ${t.i+1} ${t.st=='order'?JOB[t.g.job].n+' สั่ง '+t.need.map(k=>M[k][0]).join(' '):'เก็บจาน'}`,t.need.length>2)});
   XB.forEach(q=>{const[h,c]=run?q.f():['','bb'],[x,z]=q.at();bubble(q,h,c,x,q.y,z,run?q.r():1)})};
 const say=document.createElement('div');say.id='say';say.innerHTML='ยินดีต้อนรับ<br>จ้าาา!';$('app').insertBefore(say,$('top'));
-const drawPlay=()=>{const m=missions(),g=m[1][1];$('dDay').textContent='วันที่ '+G.day;$('dT').textContent=S.prep?'เตรียมเปิดร้าน':S.t>0?`เหลือ ${Math.ceil(S.t)} วินาที`:'ปิดรับลูกค้า';$('dS').textContent=`ยอดขาย ${F(S.sale)} / ${F(g)}${innerWidth<430?'':`   ลูกค้า ${S.ppl} คน`}`;$('dBar').style.transform=`scaleX(${clamp(S.sale/g,0,1)})`;$('kc').style.transform=`scaleX(${S.k/40})`;drawItems()};
+const drawPlay=()=>{const m=missions(),g=m[1][1];$('dDay').textContent='วันที่ '+G.day;$('dT').textContent=S.prep?'เตรียมเปิดร้าน':S.t>0?`เหลือ ${Math.ceil(S.t)} วินาที`:'ปิดรับลูกค้า';$('dS').textContent=`ยอดขาย ${F(S.sale)} / ${F(g)}${VP.w<430?'':`   ลูกค้า ${S.ppl} คน`}`;$('dBar').style.transform=`scaleX(${clamp(S.sale/g,0,1)})`;$('kc').style.transform=`scaleX(${S.k/40})`;drawItems()};
 
 /* ---------- แผงต่างๆ ---------- */
 const panel=(t,h,close)=>{const o=$('ov');o.innerHTML=`<div class="sheet"><header><h2>${t}</h2><span>${F(G.coin)} บาท</span><button id="shx" aria-label="ปิด">×</button></header><div class="bd">${h}</div></div>`;o.hidden=false;$('shx').onclick=close||(()=>{o.hidden=true})};
@@ -829,18 +844,27 @@ const pause=()=>{if(!run)return;run=false;const res=()=>{$('ov').hidden=true;run
 $('pz').onclick=pause;document.addEventListener('visibilitychange',()=>document.hidden&&pause());
 
 /* ---------- กล้องและการแตะ ---------- */
+const pt=e=>VP.rot?[e.clientY,window.innerWidth-e.clientX]:[e.clientX,e.clientY];
 const PT=new Map;let mvd=0,pd=0;const cv0=$('gl');
-cv0.addEventListener('pointerdown',e=>{PT.set(e.pointerId,[e.clientX,e.clientY]);if(PT.size==1)mvd=0;pd=0;try{cv0.setPointerCapture(e.pointerId)}catch(_){}});
-cv0.addEventListener('pointermove',e=>{const p=PT.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];PT.set(e.pointerId,[e.clientX,e.clientY]);mvd+=Math.abs(dx)+Math.abs(dy);if(PT.size==2){const[a,b]=[...PT.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)cam.zm=clamp(cam.zm*pd/q,.4,1.3);pd=q}else if(PT.size==1&&mvd>8){const u=2*cam.d*Math.tan(camera.fov*PI/360)/innerHeight;cam.px=clamp(cam.px-dx*u,-D.W/2,D.W/2);cam.pz=clamp(cam.pz-dy*u*1.4,-D.D/2,D.D/2)}});
-const pu=e=>{if(PT.delete(e.pointerId)&&e.type=='pointerup'&&mvd<9&&run){const r=new THREE.Raycaster;r.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);const q=r.ray.intersectPlane(new THREE.Plane(new V(0,1,0),-.8),new V);const t=q&&T.find(t=>Math.abs(q.x-t.x)<1.4&&Math.abs(q.z-t.z)<1.05);if(t)tapT(t.i);else if(q&&q.x<-D.W/2+1.3){const b=[0,1,2].find(b=>Math.abs(q.z-D.bar(b))<D.kl/6);if(b!=null)tapBar(b)}else if(q&&Math.abs(q.x-D.cx)<1.1&&Math.abs(q.z-D.D/2)<.8){DR.req=2.5;snd(988,1318)}else if(q&&q.x>D.cx+.4&&Math.abs(q.z-D.pz)<1.2)tapPay()}pd=0};
+cv0.addEventListener('pointerdown',e=>{PT.set(e.pointerId,pt(e));if(PT.size==1)mvd=0;pd=0;try{cv0.setPointerCapture(e.pointerId)}catch(_){}});
+cv0.addEventListener('pointermove',e=>{const p=PT.get(e.pointerId);if(!p)return;const c=pt(e),dx=c[0]-p[0],dy=c[1]-p[1];PT.set(e.pointerId,c);mvd+=Math.abs(dx)+Math.abs(dy);if(PT.size==2){const[a,b]=[...PT.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)cam.zm=clamp(cam.zm*pd/q,.4,1.3);pd=q}else if(PT.size==1&&mvd>8){const u=2*cam.d*Math.tan(camera.fov*PI/360)/VP.h;cam.px=clamp(cam.px-dx*u,-D.W/2,D.W/2);cam.pz=clamp(cam.pz-dy*u*1.4,-D.D/2,D.D/2)}});
+const pu=e=>{if(PT.delete(e.pointerId)&&e.type=='pointerup'&&mvd<9&&run){const r=new THREE.Raycaster,c=pt(e);r.setFromCamera({x:c[0]/VP.w*2-1,y:1-c[1]/VP.h*2},camera);const q=r.ray.intersectPlane(new THREE.Plane(new V(0,1,0),-.8),new V);const t=q&&T.find(t=>Math.abs(q.x-t.x)<1.4&&Math.abs(q.z-t.z)<1.05);if(t)tapT(t.i);else if(q&&q.x<-D.W/2+1.3){const b=[0,1,2].find(b=>Math.abs(q.z-D.bar(b))<D.kl/6);if(b!=null)tapBar(b)}else if(q&&Math.abs(q.x-D.cx)<1.1&&Math.abs(q.z-D.D/2)<.8){DR.req=2.5;snd(988,1318)}else if(q&&q.x>D.cx+.4&&Math.abs(q.z-D.pz)<1.2)tapPay()}pd=0};
 cv0.addEventListener('pointerup',pu);cv0.addEventListener('pointercancel',pu);cv0.addEventListener('wheel',e=>{e.preventDefault();cam.zm=clamp(cam.zm*(1+Math.sign(e.deltaY)*.08),.4,1.3)},{passive:false});
-const aim=(dt,snap)=>{const w=innerWidth,h=innerHeight,as=w/h,tv=Math.tan(camera.fov*PI/360);let x,y,z,d,e;
-  if(S){const dk=$('dock').offsetHeight,vh=Math.max(.35,(h-dk-60)/h);e=.86;d=Math.max((D.W+.8)/2/(tv*as),(D.D*.78+(h<480?1.2:as<.8?4.6:7))/2/(tv*vh))*cam.zm*(as<.8?1.06:1)+1;x=0;y=.6;const mid=(dk-60)/2/h*2*d*tv;z=mid/Math.sin(e)*1.02+(as<.8?1.7:h<480?.4:1.5);x+=cam.px;z+=cam.pz}
-  else{e=as<.8?.42:.36;const sw=Math.min(D.W-1.2,8.4);const vw=as<.8?Math.min(D.W+.6,8.6):D.W+5.5;d=Math.max(vw/2/(tv*as),9)*cam.zm;x=as<.8?0:-.2;y=as<.8?2.35:h<480?2.9:2;z=D.D/2-2.4;d+=2.4;if(as<.8)y+=-.2;x+=cam.px;z+=cam.pz}
+const aim=(dt,snap)=>{const sd=S&&VP.side?$('dock').offsetWidth:0,w=VP.w-sd,h=VP.h,as=w/h,tv=Math.tan(camera.fov*PI/360);let x,y,z,d,e;
+  if(S){const dk=VP.side?0:$('dock').offsetHeight,vh=Math.max(.35,(h-dk-60)/h);e=.86;d=Math.max((D.W+.8)/2/(tv*as),(D.D*.78+(VP.side?5.6:as<.8?4.6:7))/2/(tv*vh))*cam.zm*(as<.8?1.06:1)+1;x=0;y=.6;const mid=(dk-60)/2/h*2*d*tv;z=mid/Math.sin(e)*1.02+(as<.8?1.7:VP.side?.9:1.5);x+=cam.px+sd/h*d*tv;z+=cam.pz}
+  else{e=as<.8?.42:.36;const sw=Math.min(D.W-1.2,8.4);const vw=as<.8?Math.min(D.W+.6,8.6):D.W+5.5;d=Math.max(vw/2/(tv*as),9)*cam.zm;x=as<.8?0:-.2;y=as<.8?2.35:h<480?2.9:2;z=D.D/2-2.4;d+=2.4;if(h<480){d*=1.16;y-=.35}if(as<.8)y+=-.2;x+=cam.px;z+=cam.pz}
   if(cam.boom>0){cam.boom-=dt*.35;d*=1+.6*Math.sin(Math.max(0,cam.boom)*PI);e+=.25*Math.sin(Math.max(0,cam.boom)*PI)}
   const k=snap?1:1-Math.exp(-dt*5);for(const[a,b]of[['x',x],['y',y],['z',z],['d',d],['e',e]])cam[a]+=(b-cam[a])*k;
   camera.position.set(cam.x+cam.d*.07,cam.y+Math.sin(cam.e)*cam.d,cam.z+Math.cos(cam.e)*cam.d);camera.lookAt(cam.x,cam.y,cam.z);scene.fog.near=cam.d+D.D/2+4;scene.fog.far=cam.d+D.D/2+26};
-const size=()=>{R3.setPixelRatio(lowq?1:Math.min(devicePixelRatio||1,1.75));R3.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();T.forEach(t=>t.bw=0)};
+// มุมมองหน้าจอ: rot = หมุนภาพเป็นแนวนอนในเครื่องที่ล็อกแนวตั้ง, side = แผงจัดอาหารอยู่ด้านขวา
+let wantRot=false;try{wantRot=localStorage.getItem('sukee-rot')=='1'}catch(e){}
+const view=()=>{const W=window.innerWidth,H=window.innerHeight,tall=H>W,rot=wantRot&&tall,a=$('app');Object.assign(VP,{rot,w:rot?H:W,h:rot?W:H});VP.side=VP.w/VP.h>1.25&&VP.h<=620;
+  for(const[k,v]of Object.entries({rot,side:VP.side,tall,nar:VP.w<700,mid:VP.w>=760,wide:VP.w>=900,shrt:VP.h<=480}))a.classList.toggle(k,v);
+  a.style.cssText=rot?`inset:auto;left:0;top:0;width:${H}px;height:${W}px;transform-origin:0 0;transform:translateX(${W}px) rotate(90deg)`:'';
+  document.querySelectorAll('.rotb').forEach(b=>b.setAttribute('aria-label',rot?'กลับเป็นแนวตั้ง':'เล่นแนวนอน'))};
+const flip=()=>{wantRot=!wantRot;try{localStorage.setItem('sukee-rot',wantRot?'1':'0')}catch(e){}size();if(S)drawItems();aim(0,1)};
+document.querySelectorAll('.rotb').forEach(b=>b.onclick=flip);
+const size=()=>{view();R3.setPixelRatio(lowq?1:Math.min(devicePixelRatio||1,1.75));R3.setSize(VP.w,VP.h,false);camera.aspect=VP.w/VP.h;camera.updateProjectionMatrix();T.forEach(t=>t.bw=0)};
 
 /* ไอน้ำ */
 let SM=[];const steam=n=>{let c=0;T.forEach(t=>{if(!t.steam)return;for(let i=0;i<3;i++){let s=SM[c];if(!s){s=new THREE.Sprite(SM.m);SM.push(s);scene.add(s)}const q=(n/2300+i/3+t.i*.17)%1;s.visible=true;s.position.set(t.x+Math.sin(q*5+i*2)*.12,.95+q*.95,t.z);s.scale.setScalar(Math.sin(q*PI)*.62);c++}});for(;c<SM.length;c++)SM[c].visible=false};
@@ -856,7 +880,7 @@ const loop=n=>{const raw=last?(n-last)/1000:0,dt=Math.min(.1,raw);last=n;if(docu
   if(raw>.034&&raw<1){if(++slow>90&&lowq<2){lowq++;slow=0;size();if(lowq>1){sun.castShadow=false}}}else slow=Math.max(0,slow-2);
   tick(dt);
   guests.forEach((a,i)=>{if(!a.L.visible)a.body.rotation.x=.06+Math.sin(n/420+a.ph)*.05});
-  if(!S){kong.body.rotation.z=Math.sin(n/500)*.05;kong.body.position.y=Math.abs(Math.sin(n/500))*.04;const p=kong.G.position,[x,y]=proj(p.x+.5,2.75,p.z);say.style.transform=`translate(${clamp(x,4,innerWidth-150)}px,${y-30}px)`}else kong.body.rotation.z=0;
+  if(!S){kong.body.rotation.z=Math.sin(n/500)*.05;kong.body.position.y=Math.abs(Math.sin(n/500))*.04;const p=kong.G.position,[x,y]=proj(p.x+.5,2.75,p.z);say.style.transform=`translate(${clamp(x,4,VP.w-150)}px,${y-30}px)`}else kong.body.rotation.z=0;
   steam(n);aim(dt);R3.render(scene,camera);bubbles();if(S&&(hu+=dt)>.15){hu=0;drawPlay()}requestAnimationFrame(loop)};
 
 /* ---------- เริ่ม ---------- */

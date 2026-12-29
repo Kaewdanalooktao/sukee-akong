@@ -1,4 +1,5 @@
 /* game.js: ระบบเกม */
+const VP={w:innerWidth,h:innerHeight,rot:false,side:false};
 const $=i=>document.getElementById(i),F=n=>Math.round(n).toLocaleString('en-US'),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // รหัส: [ชื่อ, หมวด, บวกราคาต่อหัว, ค่าปลดล็อก, เลเวล, คำบรรยาย, สีน้ำซุป]
 const M={
@@ -183,20 +184,20 @@ const hud=()=>{$('hRank').textContent=RK.filter(r=>G.lv>=r[0]).pop()[1];$('hLv')
 let sK='';const drawSlots=()=>{const t=curT(),r=t?t.inc.slice():[],L=t?t.need.map(k=>{const i=r.indexOf(k);if(i>=0)r.splice(i,1);return[k,i>=0]}):[],ok=t&&L.every(x=>x[1]),k=t?t.i+L.join():'';if(k==sK&&$('slots').children.length)return;sK=k;
   $('slt').textContent=t?`โต๊ะ ${t.i+1} ${JOB[t.g.job].n}${ok?' ครบแล้ว!':` เหลืออีก ${L.filter(x=>!x[1]).length} ช่อง`}`:'รอลูกค้าสั่งอาหาร';
   $('slots').innerHTML=[0,1,2,3].map(i=>L[i]?`<button data-k="${L[i][0]}" class="${L[i][1]?'in':'gh'}" aria-label="${M[L[i][0]][0]} ${L[i][1]?'จัดแล้ว แตะเพื่อเอาออก':'ยังว่าง'}">${im(L[i][0])}</button>`:'<button class="x" tabindex="-1" aria-label="ไม่ใช้ช่องนี้"></button>').join('');$('srv').disabled=!ok;$('srv').classList.toggle('on',!!ok);drawItems()};
-const drawItems=()=>{const t=curT(),w=new Set(G.day<3&&t?lack(t):[]),n=G.set.length,k=[...w].join()+innerWidth;if(k==kI)return;kI=k;$('items').style.gridTemplateColumns=`repeat(${innerWidth>720?n:n<7?3:n<9?4:5},minmax(0,1fr))`;$('items').innerHTML=G.set.map(d=>`<button data-k="${d}" class="${w.has(d)?'hint':''}">${im(d)}${M[d][0]}</button>`).join('')};
-const pv=new V(),proj=(x,y,z)=>{pv.set(x,y,z).project(camera);return[(pv.x+1)/2*innerWidth,(1-pv.y)/2*innerHeight]};
+const drawItems=()=>{const t=curT(),w=new Set(G.day<3&&t?lack(t):[]),n=G.set.length,k=[...w].join()+VP.w+VP.side;if(k==kI)return;kI=k;$('items').style.gridTemplateColumns=`repeat(${VP.side?n<7?3:4:VP.w>720?n:n<7?3:n<9?4:5},minmax(0,1fr))`;$('items').innerHTML=G.set.map(d=>`<button data-k="${d}" class="${w.has(d)?'hint':''}">${im(d)}${d=='beef'?'เนื้อวัว':M[d][0]}</button>`).join('')};
+const pv=new V(),proj=(x,y,z)=>{pv.set(x,y,z).project(camera);return[(pv.x+1)/2*VP.w,(1-pv.y)/2*VP.h]};
 const pop=(t,s,sm)=>{const[x,y]=proj(t.x,1.9,t.z),e=document.createElement('div');e.className='pop'+(sm?' s':'');e.textContent=s;e.style.left=x+'px';e.style.top=y+'px';$('bub').append(e);setTimeout(()=>e.remove(),1300)};
 const XB=[{y:2.3,f:()=>{const m=S.meas;return m&&m.on?[m.t<.6?'กำลังวัด...':`${m.a.kid} ซม. ${kidT(m.a.kid)}`,'bb sm lo']:['','bb']},at:()=>[D.mx,D.D/2+.5],r:()=>1,go:()=>{}},{y:2.35,f:()=>{const n=S.pay.filter(q=>q.here).length;return n>1?[`รอจ่าย ${n} คิว<u><i></i></u>`,'bb sm']:['','bb']},at:()=>[D.kx-.2,D.pz],r:()=>S.pay[0]?S.pay[0].p/S.pay[0].mx:1,go:()=>tapPay()},...[0,1,2].map(b=>({y:2.1,f:()=>{const g=S.bc[b]||S.J.some(j=>j.t=='fill'&&j.i==b);return S.st[b]<=stMax()*.5||g&&S.prep?[g?(S.prep?'กำลังจัดอาหาร':'กำลังมาเติม'):'เติม'+BARS[b][1]+'<u><i></i></u>','bb sm'+(g?'':' lo')]:['','bb']},at:()=>[-D.W/2+.7,D.bar(b)],r:()=>S.st[b]/stMax(),go:()=>tapBar(b)}))];
 const bubble=(t,h,c,x0,y0,z0,r,lab,big)=>{if(!t.el){t.el=document.createElement('button');t.el.onclick=t.go;$('bub').append(t.el);t.key=null}
    if(h+c!=t.key){t.key=h+c;t.el.className=c;t.el.innerHTML=h;t.el.setAttribute('aria-label',lab||t.el.textContent);t.bar=t.el.querySelector('u i');t.bw=0}
    t.el.style.display=h?'':'none';if(!h)return;
    const[x,y]=proj(x0,y0,z0),[x2]=proj(x0+1,y0,z0),px=x2-x;if(!t.bw||t.px!=(px|0)){t.px=px|0;t.el.style.setProperty('--s',clamp(px*(big?.98:1.05),26,58)+'px');t.el.style.maxWidth=!c.includes('sm')&&!c.includes('pay')?clamp(px*2.6,92,220)+'px':'none';t.bw=t.el.offsetWidth;t.bh=t.el.offsetHeight}
-   t.el.style.transform=`translate(${clamp(x-t.bw/2,2,innerWidth-t.bw-2)}px,${y-t.bh}px)`;t.el.style.zIndex=(z0*10|0)+200;if(t.bar){r=clamp(r,0,1);t.bar.style.transform=`scaleX(${r})`;t.bar.style.background=r>.5?'#38a34a':r>.25?'#f2a516':'#d5161d'}};
+   t.el.style.transform=`translate(${clamp(x-t.bw/2,2,VP.w-t.bw-2)}px,${y-t.bh}px)`;t.el.style.zIndex=(z0*10|0)+200;if(t.bar){r=clamp(r,0,1);t.bar.style.transform=`scaleX(${r})`;t.bar.style.background=r>.5?'#38a34a':r>.25?'#f2a516':'#d5161d'}};
 const bubbles=()=>{T.forEach(t=>{t.go=t.go||(()=>tapT(t.i));let h='',c='bb';if(run){if(t.st=='order'){if(!t.sent){const r=t.inc.slice();h=`<em>${t.i+1} ${JOB[t.g.job].s||JOB[t.g.job].n}</em>`+t.need.map(k=>{const i=r.indexOf(k);if(i>=0)r.splice(i,1);return`<s class="${i>=0?'ok':''}">${im(k)}</s>`}).join('')+'<u><i></i></u>';if(S.cur===t.i)c+=' full'}else{h=(S.ready.some(j=>j.i==t.i)?'รอผู้ช่วยมารับ':'กำลังไปเสิร์ฟ')+'<u><i></i></u>';c+=' sm'}}else if(t.st=='dirty'){h=S.J.some(j=>j.t=='clean'&&j.i==t.i)||t.claim?'กำลังไปเก็บ':'เก็บจาน';c+=' sm'}}
    bubble(t,h,c,t.x,1.75,t.z,t.p/t.mx,`โต๊ะ ${t.i+1} ${t.st=='order'?JOB[t.g.job].n+' สั่ง '+t.need.map(k=>M[k][0]).join(' '):'เก็บจาน'}`,t.need.length>2)});
   XB.forEach(q=>{const[h,c]=run?q.f():['','bb'],[x,z]=q.at();bubble(q,h,c,x,q.y,z,run?q.r():1)})};
 const say=document.createElement('div');say.id='say';say.innerHTML='ยินดีต้อนรับ<br>จ้าาา!';$('app').insertBefore(say,$('top'));
-const drawPlay=()=>{const m=missions(),g=m[1][1];$('dDay').textContent='วันที่ '+G.day;$('dT').textContent=S.prep?'เตรียมเปิดร้าน':S.t>0?`เหลือ ${Math.ceil(S.t)} วินาที`:'ปิดรับลูกค้า';$('dS').textContent=`ยอดขาย ${F(S.sale)} / ${F(g)}${innerWidth<430?'':`   ลูกค้า ${S.ppl} คน`}`;$('dBar').style.transform=`scaleX(${clamp(S.sale/g,0,1)})`;$('kc').style.transform=`scaleX(${S.k/40})`;drawItems()};
+const drawPlay=()=>{const m=missions(),g=m[1][1];$('dDay').textContent='วันที่ '+G.day;$('dT').textContent=S.prep?'เตรียมเปิดร้าน':S.t>0?`เหลือ ${Math.ceil(S.t)} วินาที`:'ปิดรับลูกค้า';$('dS').textContent=`ยอดขาย ${F(S.sale)} / ${F(g)}${VP.w<430?'':`   ลูกค้า ${S.ppl} คน`}`;$('dBar').style.transform=`scaleX(${clamp(S.sale/g,0,1)})`;$('kc').style.transform=`scaleX(${S.k/40})`;drawItems()};
 
 /* ---------- แผงต่างๆ ---------- */
 const panel=(t,h,close)=>{const o=$('ov');o.innerHTML=`<div class="sheet"><header><h2>${t}</h2><span>${F(G.coin)} บาท</span><button id="shx" aria-label="ปิด">×</button></header><div class="bd">${h}</div></div>`;o.hidden=false;$('shx').onclick=close||(()=>{o.hidden=true})};
@@ -229,18 +230,27 @@ const pause=()=>{if(!run)return;run=false;const res=()=>{$('ov').hidden=true;run
 $('pz').onclick=pause;document.addEventListener('visibilitychange',()=>document.hidden&&pause());
 
 /* ---------- กล้องและการแตะ ---------- */
+const pt=e=>VP.rot?[e.clientY,window.innerWidth-e.clientX]:[e.clientX,e.clientY];
 const PT=new Map;let mvd=0,pd=0;const cv0=$('gl');
-cv0.addEventListener('pointerdown',e=>{PT.set(e.pointerId,[e.clientX,e.clientY]);if(PT.size==1)mvd=0;pd=0;try{cv0.setPointerCapture(e.pointerId)}catch(_){}});
-cv0.addEventListener('pointermove',e=>{const p=PT.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];PT.set(e.pointerId,[e.clientX,e.clientY]);mvd+=Math.abs(dx)+Math.abs(dy);if(PT.size==2){const[a,b]=[...PT.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)cam.zm=clamp(cam.zm*pd/q,.4,1.3);pd=q}else if(PT.size==1&&mvd>8){const u=2*cam.d*Math.tan(camera.fov*PI/360)/innerHeight;cam.px=clamp(cam.px-dx*u,-D.W/2,D.W/2);cam.pz=clamp(cam.pz-dy*u*1.4,-D.D/2,D.D/2)}});
-const pu=e=>{if(PT.delete(e.pointerId)&&e.type=='pointerup'&&mvd<9&&run){const r=new THREE.Raycaster;r.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);const q=r.ray.intersectPlane(new THREE.Plane(new V(0,1,0),-.8),new V);const t=q&&T.find(t=>Math.abs(q.x-t.x)<1.4&&Math.abs(q.z-t.z)<1.05);if(t)tapT(t.i);else if(q&&q.x<-D.W/2+1.3){const b=[0,1,2].find(b=>Math.abs(q.z-D.bar(b))<D.kl/6);if(b!=null)tapBar(b)}else if(q&&Math.abs(q.x-D.cx)<1.1&&Math.abs(q.z-D.D/2)<.8){DR.req=2.5;snd(988,1318)}else if(q&&q.x>D.cx+.4&&Math.abs(q.z-D.pz)<1.2)tapPay()}pd=0};
+cv0.addEventListener('pointerdown',e=>{PT.set(e.pointerId,pt(e));if(PT.size==1)mvd=0;pd=0;try{cv0.setPointerCapture(e.pointerId)}catch(_){}});
+cv0.addEventListener('pointermove',e=>{const p=PT.get(e.pointerId);if(!p)return;const c=pt(e),dx=c[0]-p[0],dy=c[1]-p[1];PT.set(e.pointerId,c);mvd+=Math.abs(dx)+Math.abs(dy);if(PT.size==2){const[a,b]=[...PT.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)cam.zm=clamp(cam.zm*pd/q,.4,1.3);pd=q}else if(PT.size==1&&mvd>8){const u=2*cam.d*Math.tan(camera.fov*PI/360)/VP.h;cam.px=clamp(cam.px-dx*u,-D.W/2,D.W/2);cam.pz=clamp(cam.pz-dy*u*1.4,-D.D/2,D.D/2)}});
+const pu=e=>{if(PT.delete(e.pointerId)&&e.type=='pointerup'&&mvd<9&&run){const r=new THREE.Raycaster,c=pt(e);r.setFromCamera({x:c[0]/VP.w*2-1,y:1-c[1]/VP.h*2},camera);const q=r.ray.intersectPlane(new THREE.Plane(new V(0,1,0),-.8),new V);const t=q&&T.find(t=>Math.abs(q.x-t.x)<1.4&&Math.abs(q.z-t.z)<1.05);if(t)tapT(t.i);else if(q&&q.x<-D.W/2+1.3){const b=[0,1,2].find(b=>Math.abs(q.z-D.bar(b))<D.kl/6);if(b!=null)tapBar(b)}else if(q&&Math.abs(q.x-D.cx)<1.1&&Math.abs(q.z-D.D/2)<.8){DR.req=2.5;snd(988,1318)}else if(q&&q.x>D.cx+.4&&Math.abs(q.z-D.pz)<1.2)tapPay()}pd=0};
 cv0.addEventListener('pointerup',pu);cv0.addEventListener('pointercancel',pu);cv0.addEventListener('wheel',e=>{e.preventDefault();cam.zm=clamp(cam.zm*(1+Math.sign(e.deltaY)*.08),.4,1.3)},{passive:false});
-const aim=(dt,snap)=>{const w=innerWidth,h=innerHeight,as=w/h,tv=Math.tan(camera.fov*PI/360);let x,y,z,d,e;
-  if(S){const dk=$('dock').offsetHeight,vh=Math.max(.35,(h-dk-60)/h);e=.86;d=Math.max((D.W+.8)/2/(tv*as),(D.D*.78+(h<480?1.2:as<.8?4.6:7))/2/(tv*vh))*cam.zm*(as<.8?1.06:1)+1;x=0;y=.6;const mid=(dk-60)/2/h*2*d*tv;z=mid/Math.sin(e)*1.02+(as<.8?1.7:h<480?.4:1.5);x+=cam.px;z+=cam.pz}
-  else{e=as<.8?.42:.36;const sw=Math.min(D.W-1.2,8.4);const vw=as<.8?Math.min(D.W+.6,8.6):D.W+5.5;d=Math.max(vw/2/(tv*as),9)*cam.zm;x=as<.8?0:-.2;y=as<.8?2.35:h<480?2.9:2;z=D.D/2-2.4;d+=2.4;if(as<.8)y+=-.2;x+=cam.px;z+=cam.pz}
+const aim=(dt,snap)=>{const sd=S&&VP.side?$('dock').offsetWidth:0,w=VP.w-sd,h=VP.h,as=w/h,tv=Math.tan(camera.fov*PI/360);let x,y,z,d,e;
+  if(S){const dk=VP.side?0:$('dock').offsetHeight,vh=Math.max(.35,(h-dk-60)/h);e=.86;d=Math.max((D.W+.8)/2/(tv*as),(D.D*.78+(VP.side?5.6:as<.8?4.6:7))/2/(tv*vh))*cam.zm*(as<.8?1.06:1)+1;x=0;y=.6;const mid=(dk-60)/2/h*2*d*tv;z=mid/Math.sin(e)*1.02+(as<.8?1.7:VP.side?.9:1.5);x+=cam.px+sd/h*d*tv;z+=cam.pz}
+  else{e=as<.8?.42:.36;const sw=Math.min(D.W-1.2,8.4);const vw=as<.8?Math.min(D.W+.6,8.6):D.W+5.5;d=Math.max(vw/2/(tv*as),9)*cam.zm;x=as<.8?0:-.2;y=as<.8?2.35:h<480?2.9:2;z=D.D/2-2.4;d+=2.4;if(h<480){d*=1.16;y-=.35}if(as<.8)y+=-.2;x+=cam.px;z+=cam.pz}
   if(cam.boom>0){cam.boom-=dt*.35;d*=1+.6*Math.sin(Math.max(0,cam.boom)*PI);e+=.25*Math.sin(Math.max(0,cam.boom)*PI)}
   const k=snap?1:1-Math.exp(-dt*5);for(const[a,b]of[['x',x],['y',y],['z',z],['d',d],['e',e]])cam[a]+=(b-cam[a])*k;
   camera.position.set(cam.x+cam.d*.07,cam.y+Math.sin(cam.e)*cam.d,cam.z+Math.cos(cam.e)*cam.d);camera.lookAt(cam.x,cam.y,cam.z);scene.fog.near=cam.d+D.D/2+4;scene.fog.far=cam.d+D.D/2+26};
-const size=()=>{R3.setPixelRatio(lowq?1:Math.min(devicePixelRatio||1,1.75));R3.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();T.forEach(t=>t.bw=0)};
+// มุมมองหน้าจอ: rot = หมุนภาพเป็นแนวนอนในเครื่องที่ล็อกแนวตั้ง, side = แผงจัดอาหารอยู่ด้านขวา
+let wantRot=false;try{wantRot=localStorage.getItem('sukee-rot')=='1'}catch(e){}
+const view=()=>{const W=window.innerWidth,H=window.innerHeight,tall=H>W,rot=wantRot&&tall,a=$('app');Object.assign(VP,{rot,w:rot?H:W,h:rot?W:H});VP.side=VP.w/VP.h>1.25&&VP.h<=620;
+  for(const[k,v]of Object.entries({rot,side:VP.side,tall,nar:VP.w<700,mid:VP.w>=760,wide:VP.w>=900,shrt:VP.h<=480}))a.classList.toggle(k,v);
+  a.style.cssText=rot?`inset:auto;left:0;top:0;width:${H}px;height:${W}px;transform-origin:0 0;transform:translateX(${W}px) rotate(90deg)`:'';
+  document.querySelectorAll('.rotb').forEach(b=>b.setAttribute('aria-label',rot?'กลับเป็นแนวตั้ง':'เล่นแนวนอน'))};
+const flip=()=>{wantRot=!wantRot;try{localStorage.setItem('sukee-rot',wantRot?'1':'0')}catch(e){}size();if(S)drawItems();aim(0,1)};
+document.querySelectorAll('.rotb').forEach(b=>b.onclick=flip);
+const size=()=>{view();R3.setPixelRatio(lowq?1:Math.min(devicePixelRatio||1,1.75));R3.setSize(VP.w,VP.h,false);camera.aspect=VP.w/VP.h;camera.updateProjectionMatrix();T.forEach(t=>t.bw=0)};
 
 /* ไอน้ำ */
 let SM=[];const steam=n=>{let c=0;T.forEach(t=>{if(!t.steam)return;for(let i=0;i<3;i++){let s=SM[c];if(!s){s=new THREE.Sprite(SM.m);SM.push(s);scene.add(s)}const q=(n/2300+i/3+t.i*.17)%1;s.visible=true;s.position.set(t.x+Math.sin(q*5+i*2)*.12,.95+q*.95,t.z);s.scale.setScalar(Math.sin(q*PI)*.62);c++}});for(;c<SM.length;c++)SM[c].visible=false};
@@ -256,7 +266,7 @@ const loop=n=>{const raw=last?(n-last)/1000:0,dt=Math.min(.1,raw);last=n;if(docu
   if(raw>.034&&raw<1){if(++slow>90&&lowq<2){lowq++;slow=0;size();if(lowq>1){sun.castShadow=false}}}else slow=Math.max(0,slow-2);
   tick(dt);
   guests.forEach((a,i)=>{if(!a.L.visible)a.body.rotation.x=.06+Math.sin(n/420+a.ph)*.05});
-  if(!S){kong.body.rotation.z=Math.sin(n/500)*.05;kong.body.position.y=Math.abs(Math.sin(n/500))*.04;const p=kong.G.position,[x,y]=proj(p.x+.5,2.75,p.z);say.style.transform=`translate(${clamp(x,4,innerWidth-150)}px,${y-30}px)`}else kong.body.rotation.z=0;
+  if(!S){kong.body.rotation.z=Math.sin(n/500)*.05;kong.body.position.y=Math.abs(Math.sin(n/500))*.04;const p=kong.G.position,[x,y]=proj(p.x+.5,2.75,p.z);say.style.transform=`translate(${clamp(x,4,VP.w-150)}px,${y-30}px)`}else kong.body.rotation.z=0;
   steam(n);aim(dt);R3.render(scene,camera);bubbles();if(S&&(hu+=dt)>.15){hu=0;drawPlay()}requestAnimationFrame(loop)};
 
 /* ---------- เริ่ม ---------- */

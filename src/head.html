@@ -55,7 +55,7 @@ b{font-weight:600}h1,h2,h3{margin:0;font-weight:600;line-height:1.2}svg,img{disp
 #me img{width:54px;height:54px;margin-left:-2px;border-radius:50%;border:3px solid #fff}
 #me small{font-size:13px;font-weight:500;display:block;line-height:1.2}
 .bar{height:9px;border-radius:9px;background:#0006;overflow:hidden}.bar i{display:block;height:100%;transform-origin:left;background:linear-gradient(#ffd84d,#f2a516);border-radius:9px}
-#gear{margin-left:auto;width:46px;height:46px;border-radius:50%;background:#3a1c12e8;border:3px solid var(--gold);display:grid;place-items:center}
+#r1{margin-left:auto}#app:not(.tall) #gear{margin-left:auto}#gear{width:46px;height:46px;border-radius:50%;background:#3a1c12e8;border:3px solid var(--gold);display:grid;place-items:center}
 #gear svg{width:28px}
 #mis{position:absolute;left:10px;top:122px;width:196px;background:var(--cream);border-radius:14px;box-shadow:0 5px 14px #0005;overflow:hidden;font-size:14px;line-height:1.3}
 #mis h2{background:linear-gradient(#d9252b,#a80f16);color:#fff;font-size:16px;padding:6px 12px}
@@ -64,16 +64,19 @@ b{font-weight:600}h1,h2,h3{margin:0;font-weight:600;line-height:1.2}svg,img{disp
 #mis p.ok i{background:#38a34a;border-color:#38a34a;box-shadow:inset 0 0 0 3px #38a34a,inset 0 0 0 9px #fff}
 #mis small{font-size:13px;color:#7a5a45;display:block}
 #mis p{align-content:start}
-@media(max-width:699px){#mis{right:10px;width:auto;top:120px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#mis h2{display:none}#mis p{border:0;padding:7px 8px;gap:5px}#mis p+p{border-left:1px solid #eed8b4}}
+.nar #mis{right:10px;width:auto;top:120px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.nar #mis h2{display:none}.nar #mis p{border:0;padding:7px 8px;gap:5px}.nar #mis p+p{border-left:1px solid #eed8b4}
 #cus{font-size:15px;padding:0 14px;height:38px;border-radius:12px;background:var(--cream);color:var(--ink);border-color:#d9b47c;}
-@media(min-width:900px){#mis{top:78px;width:240px}}
-@media(max-height:480px){#mis{top:72px}}
+.wide #mis{top:78px;width:240px}
+.shrt:not(.nar) #mis{top:66px;width:206px;font-size:13px}.shrt #mis h2{font-size:14px;padding:3px 10px}.shrt #mis p{padding:3px 10px}.shrt #top{top:6px;gap:6px}.shrt .pill{height:36px;font-size:15px}.shrt .pill svg{width:26px;height:26px}.shrt #me{height:46px}.shrt #me img{width:46px;height:46px}
+.rotb{display:none!important}.tall .rotb{display:grid!important}
+#top .rotb{width:46px;height:46px;border-radius:50%;background:#3a1c12e8;border:3px solid var(--gold);place-items:center}#top .rotb svg{width:26px}
 </style>
 <div id="top">
   <div class="pill" id="me"><img id="ava" alt=""><div style="width:104px"><small id="hRank"></small><small id="hLv"></small><div class="bar"><i id="hXp"></i></div></div></div>
   <div class="pill"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#d98a14"/><circle cx="16" cy="15" r="13" fill="#ffc936"/><circle cx="16" cy="15" r="9" fill="none" stroke="#d98a14" stroke-width="1.500"/><path d="M16 8l2 5 5 .4-4 3.300 1.300 5-4.300-2.800-4.300 2.800 1.300-5-4-3.300 5-.4z" fill="#fff2b0"/></svg><span id="hCoin"></span></div>
   <div class="pill"><svg viewBox="0 0 32 32"><path d="M8 6h16l6 8-14 14L2 14z" fill="#ff4f9a"/><path d="M8 6l3 8-9 0zM24 6l-3 8h9z" fill="#ff8fc0"/><path d="M11 14h10l-5 14z" fill="#e02a7c"/><path d="M8 6h16l-3 8H11z" fill="#ffb9d8"/></svg><span id="hGem"></span></div>
   <div class="pill" id="cus"></div>
+  <button class="rotb" id="r1"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22"><rect x="2.500" y="10.500" width="19" height="10.500" rx="2"/><path d="M6 6.500a7 7 0 0 1 9.500-3M15.800.8l.4 3.200-3.200.6"/></svg></button>
   <button id="gear" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="#fff"><path d="M10 1h4l.7 3 2 .9 2.700-1.700 2.800 2.800-1.700 2.700.9 2 3 .7v4l-3 .7-.9 2 1.700 2.700-2.800 2.800-2.700-1.700-2 .9-.7 3h-4l-.7-3-2-.9-2.700 1.700-2.800-2.800 1.700-2.700-.9-2-3-.7v-4l3-.7.9-2L1.800 6l2.800-2.800 2.700 1.700 2-.9zM12 8a4 4 0 100 8 4 4 0 000-8z" transform="scale(.92) translate(1 1)"/></svg></button>
 </div>
 <section id="mis"></section>
@@ -88,7 +91,8 @@ b{font-weight:600}h1,h2,h3{margin:0;font-weight:600;line-height:1.2}svg,img{disp
 .rb:active,#go:active{transform:translateY(3px)}
 #go{width:min(100%,330px);height:74px;border-radius:26px;background:linear-gradient(#ff5b4d,#d5161d 45%,#a80c14);border:4px solid #ffcf62;color:#fff;font-size:30px;font-weight:600;box-shadow:0 6px 0 #8f5a12,0 12px 20px #0007,inset 0 3px 0 #ffffff66;display:flex;gap:14px;align-items:center;justify-content:center;text-shadow:0 2px 0 #7c0a10}
 #go svg{width:32px}
-@media(min-width:760px){#home{justify-content:flex-start;gap:14px}#go{margin-left:auto}}
+.mid #home,.side #home{justify-content:flex-start;gap:12px;flex-wrap:nowrap}.mid #go,.side #go{margin-left:auto}
+.shrt .rb{width:68px;font-size:13px}.shrt .rb i{width:54px;height:54px;border-width:3px}.shrt .rb svg{width:34px;height:34px}.shrt .rb img{width:46px;height:46px}.shrt #home{bottom:10px;gap:6px}.shrt #go{height:58px;width:auto;padding:0 20px;font-size:22px;border-radius:20px}.shrt #go svg{width:24px}
 </style>
 <nav id="home">
   <button class="rb" data-p="shop"><i><svg viewBox="0 0 48 48"><path d="M7 20h34v22H7z" fill="#fff3dc"/><path d="M12 26h11v16H12z" fill="#5aa7c9"/><path d="M27 26h10v9H27z" fill="#8fd0e8"/><path d="M4 20l4-13h32l4 13z" fill="#e22a2a"/><path d="M12 7h7l-2 13h-8zM29 7h7l5 13h-8z" fill="#fff"/><path d="M4 20q4 7 8 0 4 7 8 0 4 7 8 0 4 7 8 0 4 7 8 0z" fill="#b8141c"/></svg></i><span>ร้านค้า</span></button>
@@ -101,7 +105,7 @@ b{font-weight:600}h1,h2,h3{margin:0;font-weight:600;line-height:1.2}svg,img{disp
 <style>
 #play{position:absolute;inset:0;pointer-events:none}
 #play>*{pointer-events:auto}
-#dayb{position:absolute;left:10px;right:10px;top:10px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:#3a1c12e8;border:2px solid var(--gold);border-radius:18px;color:#fff;padding:6px 8px 6px 14px;max-width:720px;margin:auto}
+#dayb{position:absolute;left:10px;right:10px;top:10px;display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;background:#3a1c12e8;border:2px solid var(--gold);border-radius:18px;color:#fff;padding:6px 8px 6px 14px;max-width:720px;margin:auto}
 #dayb small{font-size:13px;white-space:nowrap}#dayb b{font-size:18px;display:block;line-height:1.2;white-space:nowrap}
 #dayb button{width:44px;height:44px;border-radius:12px;background:#7a4a2c;display:grid;place-items:center}
 #dock{position:absolute;left:0;right:0;bottom:0;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:linear-gradient(#6b3a22,#3a1c12);border-top:4px solid var(--gold)}
@@ -125,10 +129,20 @@ b{font-weight:600}h1,h2,h3{margin:0;font-weight:600;line-height:1.2}svg,img{disp
 #items img{height:56px;margin:-5px auto 1px}
 #msg{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);background:#3a1c12e0;color:#fff;border-radius:12px;padding:4px 14px;font-size:15px;width:max-content;max-width:92%;text-align:center}
 #msg:empty{display:none}
-@media(max-height:480px){#items img{height:40px}#row{margin-bottom:4px!important}#slots button{height:36px}#srv{height:52px}#kong{height:44px}}
+/* แนวนอนบนมือถือ: แผงจัดอาหารอยู่ขวา ร้านอยู่ซ้าย */
+.side #dock{left:auto;top:0;width:min(38%,320px);display:flex;flex-direction:column;gap:7px;padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) 8px;border-top:0;border-left:4px solid var(--gold);background:linear-gradient(90deg,#6b3a22,#3a1c12)}
+.side #dock>div{margin:0;max-width:none}
+.side #row{display:grid;grid-template-columns:1fr auto;gap:7px;margin:0!important}.side #bd{grid-column:1/-1;padding:2px 6px 5px}
+.side #slots button{flex:1 1 0;width:auto;height:44px}.side #slots img{width:auto;height:44px;margin:-2px auto 0}
+.side #srv{height:44px}.side #kong{height:44px;min-width:74px}
+.side #items{flex:1;min-height:0;grid-auto-rows:minmax(50px,1fr);overflow:auto}
+.side #items button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 1px 2px}
+.side #items img{height:auto;flex:1 1 0;min-height:0;max-width:100%;object-fit:contain;margin:0}
+.side #dayb{right:calc(min(38%,320px) + 10px);top:8px;padding:3px 4px 3px 12px;margin:0;max-width:460px}.side #dayb b{font-size:15px}.side #dayb button{height:40px}
+.side #dock #msg{left:auto;right:calc(100% + 14px);bottom:10px;transform:none;max-width:420px}
 </style>
 <section id="play" hidden>
-  <div id="dayb"><div><b id="dDay"></b><small id="dT"></small></div><div><small id="dS"></small><div class="bar"><i id="dBar"></i></div></div><button id="pz" aria-label="พักเกม"><svg width="20" viewBox="0 0 24 24" fill="#fff"><rect x="4" y="3" width="6" height="18" rx="2"/><rect x="14" y="3" width="6" height="18" rx="2"/></svg></button></div>
+  <div id="dayb"><div><b id="dDay"></b><small id="dT"></small></div><div><small id="dS"></small><div class="bar"><i id="dBar"></i></div></div><button class="rotb" id="r2"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="22"><rect x="2.500" y="10.500" width="19" height="10.500" rx="2"/><path d="M6 6.500a7 7 0 0 1 9.500-3M15.800.8l.4 3.200-3.200.6"/></svg></button><button id="pz" aria-label="พักเกม"><svg width="20" viewBox="0 0 24 24" fill="#fff"><rect x="4" y="3" width="6" height="18" rx="2"/><rect x="14" y="3" width="6" height="18" rx="2"/></svg></button></div>
   <div id="dock"><div id="msg" role="status"></div><div id="row"><div id="bd"><div id="slt"></div><div id="slots" aria-label="ช่องจัดอาหาร"></div></div><button id="srv" disabled>เสิร์ฟ</button><button id="kong"><i id="kc"></i>แจก<br>เกี๊ยว</button></div><div id="items"></div></div>
 </section>
 
