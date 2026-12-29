@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ร้านสุกี้อากง</title>
+<meta name="claude:search" content="เกมบริหารร้านสุกี้ชาบูบุฟเฟต์แบบ 3D ชื่อร้านสุกี้อากง ผู้เล่นรับลูกค้า รับบทอากง กดอาหารลงช่องให้ครบตามออเดอร์แล้วเสิร์ฟ เก็บเงิน ขยายร้านจากห้องแถวเล็กถึงสาขาใหญ่ จัดบาร์ของกินเล่น น้ำ และของหวานให้ลูกค้าหยิบเอง มีประตูเลื่อนกระจก จุดวัดส่วนสูงเด็ก หุ่นยนต์ช่วยเสิร์ฟ จ้างพนักงาน และต้อนรับลูกค้า 18 อาชีพ และปลดล็อกอาหาร 44 อย่าง ภาพร้านไม้สีแดงอบอุ่นยามเย็น A 3D Thai hotpot restaurant tycoon and time-management game, similar to diner dash and restaurant simulators.">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#c8161d;--dk:#3a1c12;--gold:#e9a93a;--cream:#fff3dc;--ink:#3a1c12}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#5a2a1c;color:var(--ink);font:16px/1.4 Mitr,"Noto Sans Thai",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button>*{pointer-events:none}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+b{font-weight:600}h1,h2,h3{margin:0;font-weight:600;line-height:1.2}svg,img{display:block}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app">
+<style>
+#app{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#e9a27c,#7c4334 60%,#4c2219);user-select:none;-webkit-user-select:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#bub{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bb{position:absolute;left:0;top:0;pointer-events:auto;background:var(--cream);border:2px solid #c98b45;border-radius:14px;box-shadow:0 3px 8px #0005;display:flex;flex-wrap:wrap;justify-content:center;padding:2px;will-change:transform}
+.bb::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--cream);border-bottom:0}
+.bb img{width:var(--s,34px);height:var(--s,34px)}
+.bb u{position:absolute;left:6px;right:6px;bottom:-3px;height:6px;border-radius:6px;background:#3a1c1266;overflow:hidden}
+.bb u i{display:block;height:100%;transform-origin:left;background:#38a34a}
+.bb.pay{background:linear-gradient(#ffd75e,#f5a81c);padding:3px 10px 5px;font-weight:600;font-size:15px;white-space:nowrap;animation:hop .7s infinite alternate}
+.bb.pay::after{border-top-color:#f5a81c}
+@keyframes hop{to{margin-top:-5px}}
+.bb em{flex:0 0 100%;font-style:normal;font-size:13px;font-weight:600;line-height:1.35;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 4px}
+.bb s{text-decoration:none;position:relative;border-radius:8px}.bb s.ok{background:#bfe8b8}.bb s.ok::after{content:"";position:absolute;right:2px;bottom:4px;width:7px;height:12px;border:solid #1f8a35;border-width:0 3px 3px 0;transform:rotate(40deg)}
+.bb.ck{background:#fff0c4;z-index:999}.bb.ck s:not(.ok) img{opacity:.35}.bb.ck s.now{background:#ffd75e}.bb.ck s.now img{opacity:.8}
+.bb.full{background:#ffd75e;box-shadow:0 0 0 3px #fff,0 3px 10px #0006}.bb.full::after{border-top-color:#ffd75e}
+.jb .ph{height:128px}.jb img{width:128px;height:128px;margin:0}.jb.lk img{filter:brightness(0);opacity:.35}
+.bb.lo{background:#ffd75e}.bb.lo::after{border-top-color:#ffd75e}
+.bb.sm{font-size:14px;padding:2px 9px 5px;white-space:nowrap}
+.pop{position:absolute;font-weight:600;font-size:20px;color:#fff;text-shadow:0 2px 0 var(--dk),0 0 6px var(--dk);animation:pp 1.3s forwards;pointer-events:none;white-space:nowrap}
+.pop.s{font-size:14px;font-weight:500}
+@keyframes pp{from{transform:translate(-50%,0)}70%{opacity:1}to{transform:translate(-50%,-60px);opacity:0}}
+#say{position:absolute;left:0;top:0;background:var(--cream);border:3px solid #8a5a34;border-radius:22px;padding:8px 16px;font-weight:600;font-size:18px;text-align:center;line-height:1.25;white-space:nowrap}
+</style>
+<canvas id="gl" aria-label="ร้านสุกี้ 3D ลากเพื่อเลื่อนมุมมอง"></canvas>
+<div id="bub"></div>
+
+<style>
+#top{position:absolute;left:10px;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+#top>*{pointer-events:auto}
+.pill{display:flex;align-items:center;gap:7px;height:42px;background:#3a1c12e8;color:#fff;border:2px solid var(--gold);border-radius:24px;padding:0 14px 0 4px;font-weight:600;font-size:17px;white-space:nowrap}
+.pill svg{width:32px;height:32px}
+#me{height:54px;padding:0 16px 0 0;border-radius:30px;gap:8px}
+#me img{width:54px;height:54px;margin-left:-2px;border-radius:50%;border:3px solid #fff}
+#me small{font-size:13px;font-weight:500;display:block;line-height:1.2}
+.bar{height:9px;border-radius:9px;background:#0006;overflow:hidden}.bar i{display:block;height:100%;transform-origin:left;background:linear-gradient(#ffd84d,#f2a516);border-radius:9px}
+#gear{margin-left:auto;width:46px;height:46px;border-radius:50%;background:#3a1c12e8;border:3px solid var(--gold);display:grid;place-items:center}
+#gear svg{width:28px}
+#mis{position:absolute;left:10px;top:122px;width:196px;background:var(--cream);border-radius:14px;box-shadow:0 5px 14px #0005;overflow:hidden;font-size:14px;line-height:1.3}
+#mis h2{background:linear-gradient(#d9252b,#a80f16);color:#fff;font-size:16px;padding:6px 12px}
+#mis p{margin:0;padding:6px 10px;display:grid;grid-template-columns:20px 1fr;gap:7px;border-top:1px solid #eed8b4}
+#mis p i{width:18px;height:18px;border-radius:50%;border:2.500px solid #b39a80;margin-top:1px}
+#mis p.ok i{background:#38a34a;border-color:#38a34a;box-shadow:inset 0 0 0 3px #38a34a,inset 0 0 0 9px #fff}
+#mis small{font-size:13px;color:#7a5a45;display:block}
+#mis p{align-content:start}
+@media(max-width:699px){#mis{right:10px;width:auto;top:120px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#mis h2{display:none}#mis p{border:0;padding:7px 8px;gap:5px}#mis p+p{border-left:1px solid #eed8b4}}
+#cus{font-size:15px;padding:0 14px;height:38px;border-radius:12px;background:var(--cream);color:var(--ink);border-color:#d9b47c;}
+@media(min-width:900px){#mis{top:78px;width:240px}}
+@media(max-height:480px){#mis{top:72px}}
+</style>
+<div id="top">
+  <div class="pill" id="me"><img id="ava" alt=""><div style="width:104px"><small id="hRank"></small><small id="hLv"></small><div class="bar"><i id="hXp"></i></div></div></div>
+  <div class="pill"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#d98a14"/><circle cx="16" cy="15" r="13" fill="#ffc936"/><circle cx="16" cy="15" r="9" fill="none" stroke="#d98a14" stroke-width="1.500"/><path d="M16 8l2 5 5 .4-4 3.300 1.300 5-4.300-2.800-4.300 2.800 1.300-5-4-3.300 5-.4z" fill="#fff2b0"/></svg><span id="hCoin"></span></div>
+  <div class="pill"><svg viewBox="0 0 32 32"><path d="M8 6h16l6 8-14 14L2 14z" fill="#ff4f9a"/><path d="M8 6l3 8-9 0zM24 6l-3 8h9z" fill="#ff8fc0"/><path d="M11 14h10l-5 14z" fill="#e02a7c"/><path d="M8 6h16l-3 8H11z" fill="#ffb9d8"/></svg><span id="hGem"></span></div>
+  <div class="pill" id="cus"></div>
+  <button id="gear" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="#fff"><path d="M10 1h4l.7 3 2 .9 2.700-1.700 2.800 2.800-1.700 2.700.9 2 3 .7v4l-3 .7-.9 2 1.700 2.700-2.800 2.800-2.700-1.700-2 .9-.7 3h-4l-.7-3-2-.9-2.700 1.700-2.800-2.800 1.700-2.700-.9-2-3-.7v-4l3-.7.9-2L1.800 6l2.800-2.800 2.700 1.700 2-.9zM12 8a4 4 0 100 8 4 4 0 000-8z" transform="scale(.92) translate(1 1)"/></svg></button>
+</div>
+<section id="mis"></section>
+
+<style>
+#home{position:absolute;left:10px;right:10px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:12px 10px;justify-content:center;align-items:end;pointer-events:none}
+#home>*{pointer-events:auto}
+.rb{width:80px;text-align:center;font-weight:600;font-size:14px;color:#fff}
+.rb i{display:grid;place-items:center;width:70px;height:70px;margin:auto;border-radius:50%;background:radial-gradient(#7a4a2c,#3a1c12);border:4px solid var(--gold);box-shadow:0 4px 0 #8a5a1c,0 8px 14px #0006}
+.rb svg,.rb img{width:46px;height:46px}.rb img{width:62px;height:62px}
+.rb span{display:block;margin:-12px auto 0;position:relative;background:var(--dk);border-radius:12px;padding:1px 4px;white-space:nowrap}
+.rb:active,#go:active{transform:translateY(3px)}
+#go{width:min(100%,330px);height:74px;border-radius:26px;background:linear-gradient(#ff5b4d,#d5161d 45%,#a80c14);border:4px solid #ffcf62;color:#fff;font-size:30px;font-weight:600;box-shadow:0 6px 0 #8f5a12,0 12px 20px #0007,inset 0 3px 0 #ffffff66;display:flex;gap:14px;align-items:center;justify-content:center;text-shadow:0 2px 0 #7c0a10}
+#go svg{width:32px}
+@media(min-width:760px){#home{justify-content:flex-start;gap:14px}#go{margin-left:auto}}
+</style>
+<nav id="home">
+  <button class="rb" data-p="shop"><i><svg viewBox="0 0 48 48"><path d="M7 20h34v22H7z" fill="#fff3dc"/><path d="M12 26h11v16H12z" fill="#5aa7c9"/><path d="M27 26h10v9H27z" fill="#8fd0e8"/><path d="M4 20l4-13h32l4 13z" fill="#e22a2a"/><path d="M12 7h7l-2 13h-8zM29 7h7l5 13h-8z" fill="#fff"/><path d="M4 20q4 7 8 0 4 7 8 0 4 7 8 0 4 7 8 0 4 7 8 0z" fill="#b8141c"/></svg></i><span>ร้านค้า</span></button>
+  <button class="rb" data-p="up"><i><svg viewBox="0 0 48 48"><path d="M24 4l17 19H31v20H17V23H7z" fill="#e8262c" stroke="#ffd2b0" stroke-width="2"/></svg></i><span>ขยายร้าน</span></button>
+  <button class="rb" data-p="menu"><i><img id="mIc" alt=""></i><span>เมนูอาหาร</span></button>
+  <button class="rb" data-p="stat"><i><svg viewBox="0 0 48 48"><rect x="9" y="8" width="30" height="36" rx="4" fill="#fff"/><rect x="17" y="4" width="14" height="9" rx="3" fill="#4a86c5"/><path d="M16 37V28h4v9zM23 37V22h4v15zM30 37V17h4v20z" fill="#e8262c"/></svg></i><span>สถิติ</span></button>
+  <button id="go"><svg viewBox="0 0 24 24" fill="#fff"><path d="M5 2l17 10L5 22z"/></svg><span>เปิดร้าน</span></button>
+</nav>
+
+<style>
+#play{position:absolute;inset:0;pointer-events:none}
+#play>*{pointer-events:auto}
+#dayb{position:absolute;left:10px;right:10px;top:10px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:#3a1c12e8;border:2px solid var(--gold);border-radius:18px;color:#fff;padding:6px 8px 6px 14px;max-width:720px;margin:auto}
+#dayb small{font-size:13px;white-space:nowrap}#dayb b{font-size:18px;display:block;line-height:1.2;white-space:nowrap}
+#dayb button{width:44px;height:44px;border-radius:12px;background:#7a4a2c;display:grid;place-items:center}
+#dock{position:absolute;left:0;right:0;bottom:0;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:linear-gradient(#6b3a22,#3a1c12);border-top:4px solid var(--gold)}
+#dock>div{max-width:980px;margin:auto}
+#row{display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:6px!important}
+#bd{flex:0 1 auto;background:linear-gradient(#d99a5c,#b9743a);border-radius:14px;padding:3px 6px 6px;border:2px solid #7c4420}
+#slt{font-size:14px;font-weight:600;text-align:center;white-space:nowrap;line-height:1.4;color:#3a1c12}
+#slots{display:flex;gap:5px}#slots.no{animation:no .3s}@keyframes no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#slots button{width:50px;height:46px;border-radius:9px;background:#f4dcb0;border:2px dashed #8a5a34;flex:0 1 50px;overflow:hidden}
+#slots .x{opacity:.35;cursor:default}#slots .in{background:#bfe8b8;border:2px solid #1f8a35}#slots .gh img{opacity:.32}
+#slots img{width:100%;margin-top:-1px}
+#srv{flex:none;min-width:74px;height:62px;border-radius:14px;padding:0 10px;font-size:18px;font-weight:600;background:#7a5a48;color:#d9c3b0;cursor:default}
+#srv.on{background:linear-gradient(#ff5b4d,#b80f17);color:#fff;box-shadow:0 4px 0 #6d090e;cursor:pointer;animation:gl .6s infinite alternate}
+@keyframes gl{to{box-shadow:0 4px 0 #6d090e,0 0 0 4px #ffd75e}}
+#kong{flex:none;height:52px;border-radius:14px;padding:0 10px;background:linear-gradient(#ffd75e,#f0a11a);font-weight:600;font-size:14px;line-height:1.15;position:relative;overflow:hidden}
+#kong i{position:absolute;inset:0;background:#3a1c1299;transform-origin:right}
+#items{display:grid;gap:6px}
+#items button{background:var(--cream);border-radius:12px;font-size:13px;font-weight:500;line-height:1.2;padding:0 1px 4px;box-shadow:0 3px 0 #a9772f;overflow:hidden;white-space:nowrap}
+#items button:active{transform:translateY(2px);box-shadow:none}
+#items button.hint{background:#ffd75e}
+#items img{height:56px;margin:-5px auto 1px}
+#msg{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);background:#3a1c12e0;color:#fff;border-radius:12px;padding:4px 14px;font-size:15px;width:max-content;max-width:92%;text-align:center}
+#msg:empty{display:none}
+@media(max-height:480px){#items img{height:40px}#row{margin-bottom:4px!important}#slots button{height:36px}#srv{height:52px}#kong{height:44px}}
+</style>
+<section id="play" hidden>
+  <div id="dayb"><div><b id="dDay"></b><small id="dT"></small></div><div><small id="dS"></small><div class="bar"><i id="dBar"></i></div></div><button id="pz" aria-label="พักเกม"><svg width="20" viewBox="0 0 24 24" fill="#fff"><rect x="4" y="3" width="6" height="18" rx="2"/><rect x="14" y="3" width="6" height="18" rx="2"/></svg></button></div>
+  <div id="dock"><div id="msg" role="status"></div><div id="row"><div id="bd"><div id="slt"></div><div id="slots" aria-label="ช่องจัดอาหาร"></div></div><button id="srv" disabled>เสิร์ฟ</button><button id="kong"><i id="kc"></i>แจก<br>เกี๊ยว</button></div><div id="items"></div></div>
+</section>
+
+<style>
+#ov{position:absolute;inset:0;background:#2a0f08b8;display:flex;padding:12px}
+.sheet{margin:auto;width:min(100%,680px);max-height:100%;display:flex;flex-direction:column;background:var(--cream);border-radius:20px;border:4px solid var(--gold);overflow:hidden;box-shadow:0 14px 40px #0008}
+.sheet header{display:flex;align-items:center;gap:10px;background:linear-gradient(#d9252b,#a80f16);color:#fff;padding:8px 8px 8px 16px;flex:none}
+.sheet header h2{flex:1;font-size:22px}.sheet header span{font-weight:600}
+.sheet header button{width:44px;height:44px;border-radius:12px;background:#7c0a10;font-size:24px;line-height:1}
+.bd{overflow:auto;padding:14px;overscroll-behavior:contain}
+.bd h3{font-size:18px;margin:12px 0 8px}.bd h3:first-child{margin-top:0}
+.up{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;background:#fff;border-radius:14px;margin-bottom:8px}
+.up small{font-size:14px;color:#7a5a45;display:block;line-height:1.35}
+.buy{min-width:98px;min-height:46px;border-radius:12px;background:linear-gradient(#ffd75e,#f0a11a);font-weight:600;padding:0 10px;box-shadow:0 3px 0 #a9772f;white-space:nowrap}
+.buy:disabled{background:#e8dccb;color:#806a58;box-shadow:none;cursor:default}
+.buy.red{background:linear-gradient(#f0463f,#b80f17);color:#fff;box-shadow:0 3px 0 #6d090e}
+.buy.w{width:100%;font-size:20px;min-height:54px}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:10px}
+.dc{background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;padding-bottom:8px;position:relative;text-align:center}
+.dc .ph{background:radial-gradient(circle at 50% 40%,#ffe6b8,#f3b775);height:112px;display:grid;place-items:center}
+.dc img{width:124px;height:124px;margin-top:-4px}
+.dc.lk .ph{background:radial-gradient(circle at 50% 40%,#efe3d2,#cdb79c)}
+.dc b{font-size:16px;margin-top:5px}.dc small{font-size:13px;color:#7a5a45;line-height:1.3;padding:0 8px;flex:1}
+.dc button{margin:7px 8px 0;min-height:44px;min-width:0;font-size:15px}
+.dc.on{box-shadow:0 0 0 3px #38a34a}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+.tabs button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;background:#f0dcb8;font-weight:500}
+.tabs .on{background:var(--dk);color:#fff}
+.big{font-size:44px;font-weight:600;color:var(--red);line-height:1.1}
+.sum{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:8px 0 14px}.sum b{text-align:right}
+.hs{display:flex;align-items:flex-end;gap:5px;height:130px}.hs div{flex:1 1 0;max-width:52px;text-align:center;font-size:13px;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.hs i{display:block;background:linear-gradient(#f0463f,#b80f17);border-radius:6px 6px 0 0;min-height:3px}
+#load{position:absolute;inset:0;background:linear-gradient(#a80f16,#7c0a10);display:grid;place-content:center;justify-items:center;gap:14px;color:#fff;text-align:center;padding:20px}
+#load img{width:170px;border-radius:50%}#load h1{font-size:40px}#load .bar{width:220px}
+</style>
+<div id="ov" hidden></div>
+<style>
+#auth{position:absolute;inset:0;z-index:5;overflow:auto;display:flex;padding:16px;background:linear-gradient(#c8161d,#7c0a10)}
+.ac{margin:auto;width:min(100%,400px);background:var(--cream);border:4px solid var(--gold);border-radius:22px;padding:18px;display:grid;gap:8px;text-align:left}
+.ac img{width:104px;border-radius:50%;margin:-58px auto 0;border:4px solid var(--gold)}.ac h1{font-size:30px;text-align:center;color:var(--red)}.ac h2{font-size:22px}
+.ac p{margin:0;font-size:15px}.ac p:empty{display:none}#aX{color:#a80f16;font-weight:500}
+.ac label{font-weight:500;font-size:15px}.ac input{font:inherit;font-size:16px;width:100%;height:48px;border:2px solid #c98b45;border-radius:12px;padding:0 12px;background:#fff;color:var(--ink)}
+.ac input:focus{outline:3px solid var(--gold);outline-offset:1px}
+.tb2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#f0dcb8;border-radius:14px;padding:4px}.tb2 button{min-height:44px;border-radius:11px;font-weight:500}.tb2 [aria-pressed=true]{background:var(--dk);color:#fff}
+.gg{display:flex;gap:10px;align-items:center;justify-content:center;min-height:50px;border-radius:12px;background:#fff;border:2px solid #c9b79c;font-weight:500}
+.ln{min-height:44px;text-decoration:underline;justify-self:center;padding:0 12px}
+</style>
+<div id="load"><img id="lg" alt="อากงยกนิ้วโป้ง"><h1>ร้านสุกี้อากง</h1><div class="bar"><i id="lb" style="transform:scaleX(.03)"></i></div><span id="lt">กำลังต้มน้ำซุป</span></div>
+<div id="auth" hidden></div>
+</main>
+
+<script src="config.js"></script>
+<script>if(window.SUKEE_CONFIG&&SUKEE_CONFIG.supabaseUrl)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"><\/script>')</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const LOGO='data:image/webp;base64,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';
+/* cloud.js: ล็อกอินและบันทึกเกมบน Supabase */
+const CLOUD=(()=>{
+  const cfg=window.SUKEE_CONFIG||{},on=!!(cfg.supabaseUrl&&cfg.supabaseKey),BASE_KEY='sukee-akong-2',here=location.origin+location.pathname,el=i=>document.getElementById(i);
+  let sb=null,user=null,rev=0,dirty=null,timer=0,busy=null,stopped=false,recover=false,state='saved',onConflict=()=>{};
+  const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+  const key=()=>BASE_KEY+':'+user.id,meta=()=>key()+':meta';
+  const linkErr=/error_(code|description)=/.test(location.hash+location.search);
+  if(on&&window.supabase){sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey);sb.auth.onAuthStateChange(e=>{if(e=='PASSWORD_RECOVERY')recover=true})}
+  const TH={invalid_credentials:'อีเมลหรือรหัสผ่านไม่ถูกต้อง',email_not_confirmed:'ยังไม่ได้ยืนยันอีเมล เปิดลิงก์ในอีเมลก่อนนะครับ',user_already_exists:'อีเมลนี้มีบัญชีแล้ว ลองเข้าสู่ระบบ',email_exists:'อีเมลนี้มีบัญชีแล้ว ลองเข้าสู่ระบบ',weak_password:'รหัสผ่านเดาง่ายไป ลองยาวขึ้นหรือผสมตัวเลข',same_password:'ต้องเป็นรหัสผ่านใหม่ที่ไม่ซ้ำของเดิม',email_address_invalid:'รูปแบบอีเมลไม่ถูกต้อง',over_email_send_rate_limit:'ส่งอีเมลบ่อยเกินไป รอสักพักแล้วลองใหม่',over_request_rate_limit:'ลองหลายครั้งเกินไป รอสักครู่',signup_disabled:'ตอนนี้ปิดรับสมัครสมาชิก'};
+  const why=e=>TH[e&&e.code]||(e&&(e.name=='AuthRetryableFetchError'||/fetch|network/i.test(e.message||''))?'เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่':'ทำรายการไม่สำเร็จ ลองใหม่อีกครั้ง');
+
+  /* หน้าล็อกอิน */
+  const form=(mode,note='',mail='')=>new Promise(done=>{
+    const N={in:['เข้าสู่ระบบ','เข้าร้าน'],up:['สมัครสมาชิก','สร้างบัญชี'],forgot:['ลืมรหัสผ่าน','ส่งลิงก์ตั้งรหัสใหม่'],reset:['ตั้งรหัสผ่านใหม่','บันทึกรหัสผ่าน']};
+    const draw=(m,n='',em='')=>{mode=m;const pw=m!='forgot',ma=m!='reset';
+      el('auth').innerHTML=`<form class="ac" novalidate><img src="${LOGO}" alt=""><h1>ร้านสุกี้อากง</h1>${m=='in'||m=='up'?`<div class="tb2"><button type="button" data-m="in" aria-pressed="${m=='in'}">เข้าสู่ระบบ</button><button type="button" data-m="up" aria-pressed="${m=='up'}">สมัครสมาชิก</button></div>`:`<h2>${N[m][0]}</h2>`}
+      <p id="aN" role="status"></p>${ma?'<label for="aE">อีเมล</label><input id="aE" type="email" autocomplete="email" inputmode="email" required>':''}${pw?`<label for="aP">รหัสผ่าน${m=='in'?'':' (อย่างน้อย 8 ตัว)'}</label><input id="aP" type="password" autocomplete="${m=='in'?'current-password':'new-password'}" required>`:''}
+      <p id="aX" role="alert"></p><button class="buy red w" id="aG">${N[m][1]}</button>
+      ${cfg.google&&(m=='in'||m=='up')?'<button type="button" class="gg" id="aO"><svg viewBox="0 0 48 48" width="22"><path fill="#4285F4" d="M45 24.500c0-1.600-.1-2.800-.4-4H24v7.500h12c-.2 2-1.500 5-4.500 7l6.900 5.300C42.500 36.600 45 31 45 24.500z"/><path fill="#34A853" d="M24 46c6 0 11-2 14.500-5.300L31.500 35.300C29.700 36.600 27.200 37.500 24 37.500c-5.800 0-10.700-3.800-12.500-9.100l-7.100 5.500C8 41 15.400 46 24 46z"/><path fill="#FBBC05" d="M11.500 28.400c-.5-1.400-.7-2.900-.7-4.400s.3-3 .7-4.400l-7.100-5.500C2.900 17 2 20.400 2 24s.9 7 2.400 9.900z"/><path fill="#EA4335" d="M24 10.500c4.100 0 6.900 1.800 8.500 3.300l6.200-6C35 4.200 30 2 24 2 15.400 2 8 7 4.400 14.100l7.100 5.500C13.300 14.300 18.200 10.500 24 10.500z"/></svg>เข้าด้วยบัญชี Google</button>':''}
+      ${m=='in'?'<button type="button" class="ln" data-m="forgot">ลืมรหัสผ่าน</button>':m=='forgot'?'<button type="button" class="ln" data-m="in">กลับไปเข้าสู่ระบบ</button>':''}</form>`;
+      el('aN').textContent=n;if(ma)el('aE').value=em;
+      el('auth').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>draw(b.dataset.m,'',el('aE').value));
+      if(el('aO'))el('aO').onclick=async()=>{const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:here}});if(error)el('aX').textContent=why(error)};
+      el('auth').firstElementChild.onsubmit=async e=>{e.preventDefault();const E=ma?el('aE').value.trim():'',P=pw?el('aP').value:'',err=t=>el('aX').textContent=t;err('');
+        if(ma&&!/^\S+@\S+\.\S+$/.test(E))return err('กรอกอีเมลให้ถูกต้อง');if(pw&&!P)return err('กรอกรหัสผ่าน');if(pw&&m!='in'&&P.length<8)return err('รหัสผ่านต้องยาวอย่างน้อย 8 ตัว');
+        const b=el('aG');b.disabled=true;b.textContent='รอสักครู่';let r;
+        try{r=m=='in'?await sb.auth.signInWithPassword({email:E,password:P}):m=='up'?await sb.auth.signUp({email:E,password:P,options:{emailRedirectTo:here}}):m=='forgot'?await sb.auth.resetPasswordForEmail(E,{redirectTo:here}):await sb.auth.updateUser({password:P})}catch(x){r={error:x}}
+        if(r.error){b.disabled=false;b.textContent=N[m][1];return err(why(r.error))}
+        if(m=='forgot')return draw('in','ถ้าอีเมลนี้มีบัญชี เราส่งลิงก์ตั้งรหัสใหม่ให้แล้ว',E);
+        if(m=='up'&&!r.data.session)return draw('in','เปิดลิงก์ยืนยันในอีเมล แล้วกลับมาเข้าสู่ระบบ ถ้าไม่พบให้ดูในถังขยะ หรืออีเมลนี้อาจมีบัญชีอยู่แล้ว',E);
+        done(r.data.user)}};
+    draw(mode,note,mail)});
+  const stop=(t,b='ลองใหม่')=>new Promise(r=>{el('auth').hidden=false;el('auth').innerHTML=`<div class="ac"><h2>เข้าร้านไม่ได้</h2><p id="aN"></p><button class="buy red w" id="aG">${b}</button></div>`;el('aN').textContent=t;el('aG').onclick=r});
+
+  /* คืนค่าเซฟของผู้เล่นคนนี้ ถ้าโหลดไม่ได้จะไม่เริ่มเกม กันเซฟเปล่าทับของเดิม */
+  const login=async()=>{
+    if(!sb){await stop('โหลดระบบล็อกอินไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่');location.reload();return new Promise(()=>{})}
+    const{data}=await sb.auth.getSession();user=data.session&&data.session.user;await new Promise(r=>setTimeout(r,0));
+    if(!user||recover){el('auth').hidden=false;user=await form(recover?'reset':'in',linkErr?'ลิงก์หมดอายุหรือถูกใช้ไปแล้ว ขอลิงก์ใหม่ได้':'')||user}
+    if(location.hash)history.replaceState(null,'',here);
+    for(;;){const{data:row,error}=await sb.from('game_saves').select('data,rev').eq('user_id',user.id).maybeSingle();
+      if(error){await stop('โหลดข้อมูลร้านจากคลาวด์ไม่ได้ ลองใหม่อีกครั้ง');continue}
+      el('auth').hidden=true;el('auth').innerHTML='';const loc=ls.get(key()),mt=ls.get(meta())||{};
+      if(row){rev=row.rev;if(mt.dirty&&mt.rev===rev&&loc){queue(loc);return loc}fresh=true;return row.data}
+      rev=0;return loc||ls.get(BASE_KEY)}};
+
+  /* บันทึก: เก็บในเครื่องทันที แล้วส่งขึ้นคลาวด์ตามหลัง */
+  let base='',fresh=false; // fresh = เซฟในมือตรงกับบนคลาวด์แล้ว
+  const canon=g=>JSON.stringify(g,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort((a,b)=>a[0]<b[0]?-1:1)):v);
+  const queue=g=>{if(!user||stopped)return;const c=canon(g);if(c==base)return;base=c;dirty=JSON.parse(JSON.stringify(g));state='wait';ls.set(key(),dirty);ls.set(meta(),{rev,dirty:true});clearTimeout(timer);timer=setTimeout(push,900)};
+  const push=()=>busy||(busy=(async()=>{clearTimeout(timer);while(dirty&&!stopped){const d=dirty;dirty=null;let r;
+      try{r=rev?await sb.from('game_saves').update({data:d,rev:rev+1}).eq('user_id',user.id).eq('rev',rev).select('rev'):await sb.from('game_saves').insert({user_id:user.id,data:d,rev:1}).select('rev')}catch(e){r={error:e}}
+      if(r.error&&r.error.code!='23505'){dirty=dirty||d;state='off';timer=setTimeout(push,15000);return false}
+      if(r.error||!r.data.length){stopped=true;state='conflict';ls.set(meta(),{rev,dirty:false});onConflict();return false}
+      if(!rev)ls.del(BASE_KEY);rev=r.data[0].rev;state=dirty?'wait':'saved';ls.set(meta(),{rev,dirty:!!dirty})}return true})().finally(()=>busy=null));
+  addEventListener('online',()=>dirty&&push());document.addEventListener('visibilitychange',()=>document.hidden&&dirty&&push());
+  const logout=async()=>{if(busy)await busy;if(dirty&&!await push()&&!stopped)return false;ls.del(key());ls.del(meta());await sb.auth.signOut({scope:'local'});location.reload();return true};
+  return{on,login,loaded:g=>{if(fresh)base=canon(g)},queue,logout,key:()=>on&&user?key():BASE_KEY,email:()=>user?user.email||'บัญชี Google':'',status:()=>({saved:'บันทึกบนคลาวด์แล้ว',wait:'กำลังบันทึก',off:'ออฟไลน์ จะบันทึกให้เมื่อเน็ตกลับมา',conflict:'มีการเล่นจากเครื่องอื่น'})[state],conflict:f=>onConflict=f};
+})();
+/* food.js: ตัวรวมโมเดล 3D และอาหารทั้ง 30 อย่าง */
+const V=THREE.Vector3,rnd=(a=1,b)=>b==null?Math.random()*a:a+Math.random()*(b-a),PI=Math.PI;
+const lin=c=>new THREE.Color(c).convertSRGBToLinear();
+const _m=new THREE.Matrix4(),_n=new THREE.Matrix3(),_e=new THREE.Euler(),_q=new THREE.Quaternion(),_v=new V();
+class B{ // รวมชิ้นส่วนหลายชิ้นเป็น mesh เดียว ใช้สีรายจุด
+  constructor(){this.p=[];this.n=[];this.c=[];this.u=[]}
+  add(g,col,x=0,y=0,z=0,sx=1,sy=sx,sz=sx,rx=0,ry=0,rz=0){
+    const h=g.flat||(g.flat=g.index?g.toNonIndexed():g),P=h.attributes.position,N=h.attributes.normal,U=h.attributes.uv,c=lin(col);
+    _m.compose(new V(x,y,z),_q.setFromEuler(_e.set(rx,ry,rz)),new V(sx,sy,sz));_n.getNormalMatrix(_m);
+    for(let i=0;i<P.count;i++){_v.fromBufferAttribute(P,i).applyMatrix4(_m);this.p.push(_v.x,_v.y,_v.z);_v.fromBufferAttribute(N,i).applyMatrix3(_n).normalize();this.n.push(_v.x,_v.y,_v.z);this.c.push(c.r,c.g,c.b);U?this.u.push(U.getX(i),U.getY(i)):this.u.push(0,0)}
+    return this}
+  geo(){const g=new THREE.BufferGeometry(),f=(k,a,s)=>g.setAttribute(k,new THREE.Float32BufferAttribute(a,s));f('position',this.p,3);f('normal',this.n,3);f('color',this.c,3);f('uv',this.u,2);return g}
+}
+const G3={box:new THREE.BoxGeometry(1,1,1),sph:new THREE.SphereGeometry(1,16,11),lo:new THREE.SphereGeometry(1,7,5),cyl:new THREE.CylinderGeometry(1,1,1,20),stem:new THREE.CylinderGeometry(1,1,1,7),cone:new THREE.ConeGeometry(1,1,12),disc:new THREE.CircleGeometry(1,32),hemi:new THREE.SphereGeometry(1,18,8,0,PI*2,0,PI/2),
+  arc:new THREE.TorusGeometry(1,.23,6,12,PI),ring:new THREE.TorusGeometry(1,.34,8,20),thin:new THREE.TorusGeometry(1,.045,5,26,PI*1.6),edge:new THREE.TorusGeometry(1,.05,6,32)};
+const puffCache={};
+const puff=(w,h,d,r)=>{const k=[w,h,d,r]+'';if(puffCache[k])return puffCache[k];const g=new THREE.BoxGeometry(2,2,2,4,4,4),P=g.attributes.position,N=g.attributes.normal,s=[w/2-r,h/2-r,d/2-r];
+  for(let i=0;i<P.count;i++){_v.fromBufferAttribute(P,i);const a=_v.toArray(),n=_v.clone().normalize();P.setXYZ(i,Math.sign(a[0])*s[0]+n.x*r,Math.sign(a[1])*s[1]+n.y*r,Math.sign(a[2])*s[2]+n.z*r);N.setXYZ(i,n.x,n.y,n.z)}return puffCache[k]=g};
+const lathe=(a,s=36)=>new THREE.LatheGeometry(a.map(p=>new THREE.Vector2(p[0],p[1])),s);
+const sheet=(w,h,a,b,f)=>{const g=new THREE.PlaneGeometry(w,h,a,b),P=g.attributes.position;for(let i=0;i<P.count;i++){const r=f(P.getX(i)/w+.5,P.getY(i)/h+.5);P.setXYZ(i,r[0],r[1],r[2])}g.computeVertexNormals();return g};
+const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};
+
+/* พื้นผิวเนื้อ ผัก น้ำซุป */
+const streak=(x,w,h,n,col,lw,al)=>{x.strokeStyle=col;x.lineCap='round';for(let i=0;i<n;i++){x.globalAlpha=al*rnd(.4,1);x.lineWidth=rnd(.5,lw);x.beginPath();let a=rnd(w),b=rnd(h);x.moveTo(a,b);for(let j=0;j<4;j++){const a2=a+rnd(8,30),b2=b+rnd(-13,13);x.quadraticCurveTo(a+rnd(14),b+rnd(-10,10),a2,b2);a=a2;b=b2}x.stroke()}x.globalAlpha=1};
+const meatTex=(o)=>cv(256,128,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);o.g.forEach((c,i)=>g.addColorStop(i/(o.g.length-1),c));x.fillStyle=g;x.fillRect(0,0,w,h);streak(x,w,h,60,o.dk,5,.16);streak(x,w,h,o.n,o.f,o.lw,.85);
+  (o.bands||[]).forEach(([y,t,c])=>{x.fillStyle=c;x.beginPath();x.moveTo(0,y*h);for(let i=0;i<=w;i+=16)x.lineTo(i,(y+Math.sin(i/23+y*9)*.03)*h);for(let i=w;i>=0;i-=16)x.lineTo(i,(y+t+Math.sin(i/17+y*5)*.035)*h);x.fill()})});
+// ลายมันแทรก: ก้อนไขมันขอบไม่เรียบ + เส้นไขมันแตกแขนง
+const blob=(x,X,Y,r,c,sq=1)=>{x.fillStyle=c;x.beginPath();const n=16,o=rnd(7);for(let i=0;i<=n;i++){const a=i/n*PI*2,q=r*(.72+.2*Math.sin(a*3+o)+.13*Math.sin(a*7+o*2)+rnd(-.09,.09));x.lineTo(X+Math.cos(a)*q,Y+Math.sin(a)*q*sq)}x.fill()};
+const vein=(x,X,Y,a,l,w,c,d=0)=>{x.strokeStyle=c;x.lineCap='round';for(let i=0;i<l;i++){x.lineWidth=Math.max(.5,w*(1-i/l*.7));x.beginPath();x.moveTo(X,Y);a+=rnd(-.55,.55);X+=Math.cos(a)*7;Y+=Math.sin(a)*7;x.lineTo(X,Y);x.stroke();if(d<2&&rnd()<.2)vein(x,X,Y,a+rnd(.6,1.3)*(rnd()<.5?-1:1),l*.5|0,w*.65,c,d+1)}};
+const marble=o=>cv(256,256,(x,w,h)=>{x.fillStyle=o.b;x.fillRect(0,0,w,h);for(let i=0;i<70;i++){x.globalAlpha=.13;blob(x,rnd(w),rnd(h),rnd(8,34),i%2?o.d:o.l)}
+  x.globalAlpha=.94;for(let i=0;i<(o.n||0);i++){const X=rnd(30,226),Y=rnd(30,226),r=rnd(12,o.r);blob(x,X,Y,r,o.f,rnd(.5,1));for(let k=0;k<3;k++)vein(x,X,Y,rnd(7),6,4,o.f,1)}
+  (o.bands||[]).forEach(([y,t])=>{x.fillStyle=o.f;x.beginPath();x.moveTo(0,y*h);for(let i=0;i<=w;i+=6)x.lineTo(i,(y+Math.sin(i/31+y*9)*.022+rnd(-.008,.008))*h);for(let i=w;i>=0;i-=6)x.lineTo(i,(y+t+Math.sin(i/24+y*5)*.026+rnd(-.008,.008))*h);x.fill()});
+  x.globalAlpha=.85;for(let i=0;i<o.v;i++)vein(x,rnd(w),rnd(h),rnd(7),rnd(4,11)|0,o.vw,o.f);if(o.rim){x.globalAlpha=.95;x.lineWidth=13;x.strokeStyle=o.f;x.beginPath();x.arc(128,128,122,.3,2.5);x.stroke();x.beginPath();x.arc(128,128,123,3.4,4.6);x.stroke()}x.globalAlpha=1});
+const leafTex=(e,m,r)=>cv(128,128,(x,w,h)=>{const g=x.createRadialGradient(64,120,8,64,80,95);g.addColorStop(0,r);g.addColorStop(.35,m);g.addColorStop(1,e);x.fillStyle=g;x.fillRect(0,0,w,h);x.strokeStyle=r;x.globalAlpha=.75;for(let i=0;i<7;i++)for(const s of[-1,1]){x.lineWidth=3-i*.3;x.beginPath();x.moveTo(64,118-i*15);x.quadraticCurveTo(64+s*25,100-i*15,64+s*56,72-i*15);x.stroke()}x.globalAlpha=1;x.lineWidth=9;x.beginPath();x.moveTo(64,128);x.lineTo(64,14);x.stroke()});
+const soupTex=(a,b,oil,n=60)=>cv(256,256,(x,w)=>{const g=x.createRadialGradient(110,100,10,128,128,130);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,w,w);for(let i=0;i<n;i++){const r=rnd(1.5,9),X=rnd(w),Y=rnd(w);x.globalAlpha=rnd(.2,.55);x.fillStyle=oil;x.beginPath();x.arc(X,Y,r,0,7);x.fill();x.globalAlpha=.5;x.strokeStyle='#fff';x.lineWidth=.8;x.beginPath();x.arc(X,Y,r*.8,3.4,4.8);x.stroke()}x.globalAlpha=1});
+
+const PL_=([[0,0],[.55,0],[.6,.04],[.8,.09],[1.02,.17],[1.04,.2],[1,.21],[.78,.14],[.58,.09],[0,.085]]);let PLATE=lathe(PL_);
+const BW_=([[0,0],[.45,0],[.48,.08],[.7,.16],[.95,.42],[1.04,.68],[1.03,.72],[.98,.7],[.9,.46],[.66,.26],[0,.2]]);let BOWL=lathe(BW_);
+// ชุดชิ้นส่วนละเอียดน้อย ใช้กับอาหารจานเล็กในฉากเพื่อให้มือถือลื่น
+const HI={...G3,P:PLATE,W:BOWL},LO={...G3,sph:new THREE.SphereGeometry(1,9,6),lo:new THREE.SphereGeometry(1,5,3),cyl:new THREE.CylinderGeometry(1,1,1,10),stem:new THREE.CylinderGeometry(1,1,1,4,1,true),hemi:new THREE.SphereGeometry(1,10,4,0,PI*2,0,PI/2),ring:new THREE.TorusGeometry(1,.34,4,9),thin:new THREE.TorusGeometry(1,.05,3,9,PI*1.6),edge:new THREE.TorusGeometry(1,.05,4,18),P:lathe(PL_,16),W:lathe(BW_,16)};
+const detail=o=>{Object.assign(G3,o);PLATE=o.P;BOWL=o.W};
+/* dish(k) → Group: b = ผิวด้าน, g = ผิวเงา, t = มีลาย */
+const slice=sheet(1,1,14,5,(u,v)=>{const t=u*PI*1.12-.15,r=.23+.02*Math.sin(v*9);return[-Math.cos(t)*r*1.15,Math.sin(t)*r+.02*Math.sin(v*14+u*5),(v-.5)*.82+.03*Math.sin(u*11)]});
+const flat=sheet(1,1,12,4,(u,v)=>[(u-.5)*.95,.05*Math.sin(u*7+v*2)+.03*Math.cos(v*6),(v-.5)*.46+.02*Math.sin(u*13)]);
+const leaf=sheet(1,1,10,10,(u,v)=>{const w=Math.pow(Math.sin(Math.min(1,v*.93+.07)*PI),.55)*.44,s=(u-.5)*2;return[s*w,.17*s*s+.045*Math.sin(v*21+s*2)*Math.abs(s)+v*v*.28,-(v-.35)*1.15]});
+const stalk=(b,c,n)=>{for(let i=0;i<n;i++)b.add(G3.stem,c,rnd(-.18,.18),.2+rnd(.16),0,.035,1.25,.035,PI/2,rnd(-.12,.12),0)};
+const spring=(b,n,y=.7,R=.8)=>{for(let i=0;i<n;i++){const a=rnd(PI*2),r=Math.sqrt(rnd())*R;b.add(G3.ring,rnd()<.5?'#6fae3a':'#a9d46a',Math.cos(a)*r,y,Math.sin(a)*r,.04,.04,.05,PI/2+rnd(-.4,.4),0,0)}};
+const chili=(b,c,x,y,z,s=.3)=>{const a=rnd(PI*2);b.add(G3.sph,c,x,y,z,s,.055,.065,0,a,rnd(-.1,.1));b.add(G3.stem,'#4c7a24',x+Math.cos(a)*s,y+.02,z-Math.sin(a)*s,.018,.1,.018,0,a,PI/2)};
+const meats=(t,g=slice)=>{for(let r=0;r<2;r++)for(let i=0;i<5;i++)t.add(g,'#fff',-.6+i*.29,.17+(i%2)*.01,-.33+r*.62,1,1,.86,0,rnd(-.12,.12)+(r?.1:-.1),-.3)};
+const garnish=(b,g)=>{b.add(leaf,'#4e9a35',.55,.16,-.62,.5,.6,.5,0,-.8,0);b.add(leaf,'#62ad42',.78,.17,-.42,.42,.6,.42,0,-1.5,0);g.add(G3.sph,'#e02b20',.66,.27,-.44,.1)};
+const broth=(b,t,y=.6)=>{b.add(BOWL,'#24201f');b.add(G3.edge,'#c79a45',0,.71,0,1.02,1.02,.6,PI/2);t.add(G3.disc,'#fff',0,y,0,.94,.94,1,-PI/2)};
+const nest=(b,cols)=>{for(let i=0;i<46;i++){const a=rnd(PI*2),r=rnd(.36);b.add(G3.thin,cols[i%cols.length],Math.cos(a)*r,.2+rnd(.3)*(1-r),Math.sin(a)*r,rnd(.24,.46),rnd(.24,.46),.62,PI/2+rnd(-.35,.35),rnd(-.35,.35),rnd(7))}};
+const T_=(f)=>{let t;return()=>t||(t=f())};
+const TX={
+ pork:T_(()=>marble({b:'#c45a5e',d:'#a63c42',l:'#dd8583',f:'#fff0ea',n:5,r:32,v:16,vw:3,rim:1})),
+ beef:T_(()=>marble({b:'#a02129',d:'#74101a',l:'#bf3f42',f:'#ffe9e2',v:78,vw:3.4,n:5,r:15})),
+ bacon:T_(()=>marble({b:'#c8484c',d:'#a52c34',l:'#de7472',f:'#fff3ec',v:14,vw:1.8,bands:[[-.03,.2],[.42,.17],[.86,.2]]})),
+ chicken:T_(()=>marble({b:'#eaa89c',d:'#d98c82',l:'#f5c6bb',f:'#fff3ea',v:12,vw:2})),
+ liver:T_(()=>marble({b:'#7a2630',d:'#511018',l:'#96404a',f:'#b06a70',v:8,vw:1.4})),
+ salmon:T_(()=>cv(256,128,(x,w,h)=>{x.fillStyle='#ff7f45';x.fillRect(0,0,w,h);streak(x,w,h,40,'#e85a22',5,.25);x.strokeStyle='#ffd9bd';for(let i=-3;i<14;i++){x.lineWidth=rnd(3,6);x.beginPath();x.moveTo(i*24,0);x.quadraticCurveTo(i*24+34,h/2,i*24+4,h);x.stroke()}})),
+ leaf:T_(()=>leafTex('#3f8f2c','#8cc653','#f3f8d8')),dark:T_(()=>leafTex('#1f6a25','#358a30','#a7cf7a')),
+ clear:T_(()=>soupTex('#f7d77c','#dba53c','#fff0b0')),black:T_(()=>soupTex('#5b2c16','#2b1009','#a5602c')),tomyum:T_(()=>soupTex('#ff8a3c','#dc4414','#ff3f1a',90)),mala:T_(()=>soupTex('#d5271a','#7d0b0b','#ff5a2a',120)),bone:T_(()=>soupTex('#fffaf0','#efe0c4','#f6e7bf')),kimchi:T_(()=>soupTex('#ff6a3a','#c9301a','#ffa04a',70)),coco:T_(()=>soupTex('#ffffff','#f7eee0','#ffffff',12)),tea:T_(()=>soupTex('#f59a4a','#d8702a','#ffc890',20))
+};
+const glass=(b,g,c,top)=>{b.add(PLATE,'#c98a4e');g.add(lathe([[0,.1],[.34,.1],[.38,.16],[.47,1.2]],24),c);g.add(G3.disc,top,0,1.17,0,.455,.455,1,-PI/2);b.add(G3.edge,'#ffffff',0,1.24,0,.48,.48,.6,PI/2);for(const[x,z]of[[-.16,-.1],[.16,.05],[.02,.2]])g.add(puff(.24,.24,.24,.05),'#f2f8fa',x,1.19,z,1,1,1,rnd(),rnd());b.add(G3.stem,'#fff',.2,1.3,-.1,.035,1,.035,0,0,-.22)};
+const TC='#74131f',lac=(g,X=1.02,Z=.88)=>{const H=.24,c=.24,w=.07;g.add(G3.box,'#5e0e19',0,.05,0,2*X-.1,.06,2*Z-.1);const wall=(x,z,l,ry,h=H)=>g.add(G3.box,TC,x,.03+h/2,z,l,h,w,0,ry);
+  for(const s of[-1,1]){wall(s*X,0,2*(Z-c),PI/2);const L=2*(X-c),n=L*.36,e=(L-n)/2;wall(-n/2-e/2,s*Z,e,0);wall(n/2+e/2,s*Z,e,0);wall(0,s*Z,n+.02,0,H*.5);for(const q of[-1,1])wall(q*(X-c/2),s*(Z-c/2),c*1.5,q*s*PI/4)}};
+const round=(()=>{const g=sheet(1,1,26,4,(u,v)=>{const a=u*PI*2,r=v*(.48+.025*Math.sin(a*3+1)+.015*Math.sin(a*5));return[Math.cos(a)*r,.012*Math.sin(a*2+v*4)+.012*v*Math.sin(a*5),Math.sin(a)*r]}),P=g.attributes.position,U=g.attributes.uv,N=g.attributes.normal;for(let i=0;i<P.count;i++){U.setXY(i,P.getX(i)+.5,P.getZ(i)+.5);if(N.getY(i)<0)N.setXYZ(i,-N.getX(i),-N.getY(i),-N.getZ(i))}return g})();
+const strip=sheet(1,1,24,5,(u,v)=>[(u-.5)*1.62,.02*Math.sin(u*9+v*2)+.016*Math.sin(u*21),(v-.5)*-.44+.012*Math.sin(u*13)]);
+// สไลซ์แผ่นบางวางซ้อนเป็นแถว
+const lay=(t,geo,cols,rows,dx,dz,sx,sz,ry,tilt=.16)=>{for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)t.add(geo,rnd()<.5?'#ffffff':'#f6ecea',(c-(cols-1)/2)*dx+rnd(-.015,.015),.14+c*.012+r*.014,(r-(rows-1)/2)*dz+rnd(-.015,.015),sx,1,sz,tilt*.5,ry+rnd(-.12,.12),-tilt)};
+const DISH={
+ fries:(b,g)=>{b.add(PLATE,'#f7f7f4');b.add(lathe([[.3,0],[.36,0],[.46,.62],[.42,.62],[.3,.05]],18),'#d5161d',0,.08,0);for(let i=0;i<34;i++){const a=rnd(PI*2),r=rnd(.34);b.add(G3.box,['#ffcf4a','#f5b52e','#ffdc72'][i%3],Math.cos(a)*r,.66+rnd(.2),Math.sin(a)*r,.075,rnd(.5,.8),.075,rnd(-.3,.3),rnd(3),rnd(-.3,.3))}for(let i=0;i<5;i++)b.add(G3.box,'#f5b52e',rnd(-.6,.6),.24,.55+rnd(.15),.075,.075,.5,0,rnd(3));g.add(G3.sph,'#c4161c',.62,.22,.1,.17,.07,.17)},
+ fchick:(b,g)=>{b.add(PLATE,'#27262a');for(const[x,z,y,a]of[[-.4,.15,0,.3],[.1,.35,0,1.6],[.42,-.05,0,2.6],[-.1,-.35,0,.9],[.02,.02,.27,2]]){const c=Math.cos(a),s=Math.sin(a);b.add(G3.sph,'#c9792a',x,.34+y,z,.3,.22,.24,0,-a);for(let i=0;i<16;i++)b.add(G3.lo,['#e29a3c','#b9651f','#d88a30'][i%3],x+rnd(-.25,.25),.4+y+rnd(-.08,.12),z+rnd(-.2,.2),rnd(.05,.1));b.add(G3.stem,'#fff1da',x+c*.4,.34+y,z+s*.4,.045,.3,.045,0,-a,PI/2).add(G3.lo,'#fff1da',x+c*.55,.34+y,z+s*.55,.07)}garnish(b,g)},
+ spring:(b,g)=>{b.add(PLATE,'#f7f7f4');for(let i=0;i<4;i++)g.add(G3.cyl,i%2?'#d98d35':'#e5a048',-.4+i*.26,.26,0,.13,.95,.13,PI/2,0,rnd(-.06,.06));for(let i=0;i<3;i++)g.add(G3.cyl,'#dc9438',-.27+i*.26,.47,0,.13,.95,.13,PI/2,0,rnd(-.08,.08));for(let i=0;i<20;i++)b.add(G3.lo,'#b8691f',rnd(-.5,.4),.41+rnd(.15),rnd(-.4,.4),.022);b.add(G3.cyl,'#fff',.68,.24,.32,.2,.16,.2);g.add(G3.cyl,'#d8481c',.68,.32,.32,.16,.02,.16);b.add(leaf,'#4e9a35',.62,.16,-.4,.5,.6,.5,0,-1)},
+ siu:(b,g)=>{b.add(G3.cyl,'#c9955a',0,.12,0,1,.24,1);b.add(G3.cyl,'#e6c08a',0,.22,0,.9,.05,.9);b.add(G3.edge,'#a8743c',0,.24,0,.96,.96,1.4,PI/2);for(let i=0;i<7;i++){const a=i*PI/3,r=i<6?.55:0,x=Math.cos(a)*r,z=Math.sin(a)*r;b.add(G3.cyl,'#ffdf73',x,.38,z,.21,.3,.21);b.add(G3.ring,'#ffd252',x,.52,z,.17,.17,.12,PI/2);b.add(G3.sph,'#e79c84',x,.53,z,.17,.09,.17);g.add(G3.sph,'#ff7a1e',x,.62,z,.055)}},
+ bao:(b,g)=>{b.add(G3.cyl,'#c9955a',0,.12,0,1,.24,1);b.add(G3.cyl,'#e6c08a',0,.22,0,.9,.05,.9);b.add(G3.edge,'#a8743c',0,.24,0,.96,.96,1.4,PI/2);for(const[x,z]of[[-.38,.28],[.4,.26],[0,-.4]]){b.add(G3.sph,'#fffaf0',x,.42,z,.37,.27,.37);for(let i=0;i<8;i++){const a=i*PI/4;b.add(G3.sph,'#fff4e2',x+Math.cos(a)*.13,.63,z+Math.sin(a)*.13,.11,.05,.045,0,-a)}b.add(G3.lo,'#d5161d',x,.69,z,.045)}},
+ wonton:(b,g)=>{b.add(PLATE,'#27262a');for(let i=0;i<9;i++){const a=i*.78,r=i<6?.5:.18,x=Math.cos(a)*r,z=Math.sin(a)*r,y=i<6?.27:.45;g.add(G3.sph,'#e3a043',x,y,z,.16,.13,.16);for(let k=0;k<3;k++)g.add(G3.cone,k%2?'#f0b659':'#d48c30',x+Math.cos(k*2.1+i)*.14,y+.1,z+Math.sin(k*2.1+i)*.14,.12,.3,.03,rnd(-.6,.6),k*2,rnd(-.7,.7))}garnish(b,g)},
+ oliang:(b,g)=>glass(b,g,'#38190d','#7a4526'),kek:(b,g)=>{glass(b,g,'#f0b93a','#ffd873');for(let i=0;i<8;i++)b.add(G3.sph,'#fff',Math.cos(i*PI/4)*.12-.1,1.27,Math.sin(i*PI/4)*.12+.1,.09,.03,.04,0,-i*PI/4);b.add(G3.lo,'#f2a516',-.1,1.3,.1,.06)},
+ red:(b,g)=>{glass(b,g,'#e0122a','#ff5a6a');g.add(G3.sph,'#b80f17',-.12,1.33,.12,.1)},matcha:(b,g)=>{glass(b,g,'#8fbf5a','#b9db8a');b.add(G3.sph,'#fffaf0',0,1.27,0,.36,.13,.36);for(let i=0;i<14;i++)b.add(G3.lo,'#5f9a35',rnd(-.22,.22),1.39,rnd(-.22,.22),.025)},
+ jelly:(b,g)=>{b.add(BOWL,'#f7f7f4');b.add(G3.disc,'#5a3420',0,.56,0,.92,.92,1,-PI/2);for(let i=0;i<20;i++){const a=i*2.4,r=.18*Math.sqrt(i);g.add(puff(.27,.27,.27,.04),'#241410',Math.cos(a)*r*.9,.62+rnd(.12),Math.sin(a)*r*.9,1,1,1,rnd(),rnd(3),rnd())}for(let i=0;i<7;i++)g.add(puff(.26,.26,.26,.05),'#eef6fa',rnd(-.45,.45),.8,rnd(-.45,.45),1,1,1,rnd(),rnd(),rnd());for(let i=0;i<24;i++)b.add(G3.lo,'#c07a35',rnd(-.35,.35),.93,rnd(-.35,.35),.03)},
+ mango:(b,g)=>{b.add(PLATE,'#27262a');for(let i=0;i<7;i++)g.add(G3.sph,i%2?'#ffb71e':'#ffc83a',-.52+i*.13,.26,.27-(i%2)*.02,.09,.13,.38,0,.25);for(let i=0;i<90;i++){const a=rnd(PI*2),q=rnd(PI/2);b.add(G3.lo,i%4?'#fffdf4':'#f3ecd8',.3+Math.cos(a)*Math.cos(q)*.36,.17+Math.sin(q)*.27,-.27+Math.sin(a)*Math.cos(q)*.32,.045,.03,.075,0,rnd(3))}b.add(G3.sph,'#fffdf4',.3,.17,-.27,.35,.25,.31);for(let i=0;i<12;i++)b.add(G3.lo,'#d9a441',.3+rnd(-.2,.2),.45,-.27+rnd(-.18,.18),.022);b.add(leaf,'#4e9a35',-.45,.18,-.5,.5,.5,.5,0,.8)},
+ shave:(b,g)=>{b.add(BOWL,'#f7f7f4');b.add(G3.cone,'#fbfdff',0,1.02,0,.78,1,.78);for(let i=0;i<60;i++){const a=rnd(PI*2),h=rnd();b.add(G3.lo,h>.42?'#ff5a72':'#ffffff',Math.cos(a)*(1-h)*.78,.55+h*.92,Math.sin(a)*(1-h)*.78,rnd(.07,.12))}for(let i=0;i<12;i++)g.add(G3.sph,['#7cc24a','#ffc825','#a8262c'][i%3],Math.cos(i*.52)*.72,.72,Math.sin(i*.52)*.72,.1);b.add(G3.sph,'#fffaf0',0,1.45,0,.2,.12,.2);g.add(G3.sph,'#d5141e',0,1.6,0,.09)},
+ melon:(b,g)=>{b.add(PLATE,'#f7f7f4');const H=new THREE.CylinderGeometry(1,1,1,18,1,false,-PI/2,PI);[[-.3,-.3,-.15],[.32,-.25,.2],[-.28,.3,-.1],[.34,.36,.15]].forEach(([x,z,a])=>{b.add(H,'#2f7d2c',x,.3,z,.5,.1,.5,.45,a).add(H,'#e9f3c8',x,.3,z,.45,.12,.45,.45,a);g.add(H,'#f0303a',x,.3,z,.4,.14,.4,.45,a);for(let k=0;k<6;k++){const q=.35+k*.48,r=k%2?.27:.17;b.add(G3.lo,'#1d0d0a',x+Math.cos(q)*r,.375-Math.sin(q)*r*.43,z+.03+Math.sin(q)*r*.9,.02,.02,.035)}})},
+ clear:(b,g,t)=>{broth(b,t);for(const[x,z]of[[-.4,.2],[.35,-.35],[.1,.45]])b.add(G3.cyl,'#f7f3e2',x,.62,z,.19,.12,.19,rnd(.2),0,rnd(.2));spring(b,16,.63);for(let i=0;i<7;i++)g.add(G3.sph,'#e0381f',rnd(-.6,.6),.63,rnd(-.6,.6),.05,.035,.035)},
+ black:(b,g,t)=>{broth(b,t);for(const[x,z]of[[.35,.25],[-.38,-.3]])for(let i=0;i<8;i++)b.add(G3.sph,'#7a4320',x+Math.cos(i*PI/4)*.13,.63,z+Math.sin(i*PI/4)*.13,.1,.035,.035,0,-i*PI/4);for(const[x,z]of[[-.35,.3],[.3,-.35]]){g.add(G3.hemi,'#6b3b1f',x,.6,z,.24,.15,.24);b.add(G3.box,'#e9cfa8',x,.75,z,.3,.015,.04);b.add(G3.box,'#e9cfa8',x,.75,z,.04,.015,.3)}spring(b,10,.63)},
+ tomyum:(b,g,t)=>{broth(b,t);shrimp(b,g,-.25,.62,.1,.62,.4);shrimp(b,g,.35,.62,-.25,.55,2.6);chili(g,'#d4161b',.3,.65,.4,.22);chili(g,'#2f8f2b',-.3,.65,-.5,.2);for(let i=0;i<3;i++)b.add(leaf,'#3f8a35',rnd(-.5,.5),.61,rnd(-.6,.6),.32,.2,.38,0,rnd(7),0);for(const[x,z]of[[.05,-.6],[.62,.12]]){b.add(G3.hemi,'#efe0cb',x,.6,z,.15,.13,.15)}},
+ mala:(b,g,t)=>{broth(b,t);for(let i=0;i<9;i++)chili(g,i%2?'#a80f12':'#d92318',rnd(-.55,.55),.64,rnd(-.55,.55),.21);for(let i=0;i<26;i++)b.add(G3.lo,'#5d2414',rnd(-.62,.62),.63,rnd(-.62,.62),.028);spring(b,8,.63)},
+ bone:(b,g,t)=>{broth(b,t);for(const[x,z,a]of[[-.18,.05,.5],[.3,.3,-.6]]){b.add(G3.stem,'#f2e3c9',x,.68,z,.09,.6,.09,PI/2,0,a);b.add(puff(.5,.3,.42,.12),'#b97a55',x,.66,z,1,1,1,0,a)}spring(b,20,.63);for(let i=0;i<5;i++)g.add(G3.sph,'#d9381e',rnd(-.6,.6),.62,rnd(-.6,.6),.05,.03,.035)},
+ kimchi:(b,g,t)=>{broth(b,t);for(let i=0;i<5;i++)b.add(leaf,['#f08a4b','#e8602e','#ffc58a'][i%3],rnd(-.45,.45),.6,rnd(-.45,.45),.55,.5,.5,0,rnd(7),0);for(const[x,z]of[[.35,.3],[-.35,.35],[.1,-.45]])b.add(puff(.32,.2,.32,.05),'#fff6e2',x,.66,z,1,1,1,0,rnd(3));spring(b,12,.68)},
+ pork:(b,g,t)=>{lac(g);lay(t,round,4,3,.44,.47,.62,.6,0)},
+ beef:(b,g,t)=>{lac(g);lay(t,round,5,2,.36,.72,.62,.86,.35,.24)},
+ bacon:(b,g,t)=>{lac(g);for(let i=0;i<6;i++)t.add(strip,'#fff',rnd(-.03,.03),.15+i*.014,-.56+i*.225,1.08,1,.86,.1,rnd(-.025,.025))},
+ chicken:(b,g,t)=>{lac(g);lay(t,round,4,2,.44,.72,.7,.8,.3,.2);b.add(leaf,'#4e9a35',.72,.14,-.6,.4,.5,.4,0,-.8)},
+ liver:(b,g,t)=>{lac(g);lay(t,round,5,2,.35,.7,.56,.8,-.3,.22)},
+ salmon:(b,g,t)=>{lac(g);for(let r=0;r<2;r++)for(let i=0;i<5;i++)t.add(flat,'#fff',-.5+i*.25,.24,-.28+r*.56,.85,1,1.1,0,PI/2+.25,.35);b.add(G3.cyl,'#ffe45c',.7,.3,-.5,.2,.05,.2,1.1);b.add(leaf,'#4e9a35',.5,.16,-.7,.5,.5,.5,0,-.6)},
+ bounce:(b,g)=>{lac(g);for(let i=0;i<8;i++){const a=i*PI/3.5,r=i<7?.48:0;g.add(G3.sph,i%2?'#f3b3a5':'#eea596',Math.cos(a)*r,i<7?.27:.46,Math.sin(a)*r,.25,.2,.25,0,rnd(3))}for(let i=0;i<34;i++){const a=rnd(PI*2),r=rnd(.6);b.add(G3.lo,rnd()<.5?'#4e9a35':'#fff1d8',Math.cos(a)*r,.47+.12*(1-r),Math.sin(a)*r,.035,.02,.03)}garnish(b,g)},
+ shrimp:(b,g)=>{lac(g);for(let i=0;i<6;i++){const a=i*PI/3;shrimp(b,g,Math.cos(a)*.47,.28,Math.sin(a)*.47,.98,-a+1.2)}b.add(G3.cyl,'#e8f28a',0,.3,0,.18,.05,.18,.5);b.add(G3.edge,'#6fb23a',0,.3,0,.18,.18,.4,PI/2+.5)},
+ squid:(b,g)=>{lac(g);for(let i=0;i<13;i++){const a=rnd(PI*2),r=rnd(.5);g.add(G3.ring,i%3?'#fbf3ee':'#f3dfe2',Math.cos(a)*r,.2+rnd(.2),Math.sin(a)*r,rnd(.17,.24),rnd(.17,.24),.24,PI/2+rnd(-.5,.5),rnd(-.5,.5))}for(let k=0;k<7;k++)b.add(G3.cone,'#c4849a',-.55+rnd(.2),.25,.35+rnd(.2),.05,.42,.05,1.3,k*.4-1);garnish(b,g)},
+ mussel:(b,g)=>{lac(g);for(let i=0;i<8;i++){const a=i*PI/4,r=i%2?.55:.45,x=Math.cos(a)*r,z=Math.sin(a)*r;g.add(G3.hemi,'#1f2b3d',x,.29,z,.2,.15,.34,PI,-a+PI/2);b.add(G3.disc,'#c9d3e0',x,.295,z,.185,.32,1,-PI/2,0,a+PI/2);g.add(G3.sph,'#f28c3a',x,.31,z,.12,.07,.22,0,-a+PI/2)}spring(b,8,.35,.6)},
+ crab:(b,g)=>{lac(g);const p=[[-.36,0],[-.12,0],[.12,0],[.36,0],[-.24,1],[0,1],[.24,1],[-.12,2],[.12,2]];for(const[x,l]of p){b.add(puff(.21,.17,1.05,.07),'#fff4ea',x,.21+l*.18,0);b.add(puff(.215,.09,1.06,.04),'#f04a2c',x,.27+l*.18,0)}garnish(b,g)},
+ veg:(b,g,t)=>{lac(g);for(let i=0;i<6;i++)t.add(leaf,'#fff',-.62+(i%2)*.06,.13+i*.03,-.5+i*.17,.72,1,.6,.12,.5,.1);for(let i=0;i<3;i++){b.add(puff(.2,.13,.95,.06),'#f7f8ee',-.12+i*.13,.2+i*.02,.14,1,1,1,0,.25);b.add(leaf,'#a9d86a',-.24+i*.13,.2+i*.02,-.4,.34,.7,.36,0,.25)}
+  for(const[x,z]of[[.28,-.55],[.5,-.42],[.3,-.25]])b.add(puff(.23,.21,.23,.035),'#fffaf0',x,.23,z,1,1,1,0,rnd(.6));for(const[x,z]of[[.76,-.52],[.72,-.22]]){g.add(G3.hemi,'#6e4128',x,.16,z,.17,.16,.17);b.add(G3.box,'#efd9b8',x,.315,z,.2,.012,.03).add(G3.box,'#efd9b8',x,.315,z,.03,.012,.2)}for(let i=0;i<5;i++)b.add(G3.cyl,i%2?'#ffa51f':'#ff9410',.42+(i%3)*.2,.17+i*.025,.24+(i>2)*.26,.19,.05,.19,.12,0,rnd(-.1,.1))},
+ mush:(b,g)=>{lac(g);for(const[x,z,s]of[[-.45,.25,.3],[-.05,.45,.27],[-.5,-.25,.26]]){b.add(G3.cyl,'#f2e4cc',x,.24,z,.09,.2,.09);g.add(G3.hemi,'#7a4826',x,.3,z,s,s*.75,s);for(const r of[.5,2.07])b.add(G3.arc,'#f3dfbf',x,.3,z,s*.97,s*.74,s*.16,0,r)}for(let i=0;i<34;i++){const x=.42+rnd(-.24,.24),z=rnd(-.2,.2),l=rnd(.55,.8);b.add(G3.stem,'#fff8e8',x,.28+rnd(.18),-.05+z*.4,.02,l,.02,1.15,0,(x-.42)*.9);b.add(G3.lo,'#fff1d2',x+(x-.42)*.4,.47+rnd(.16),.3+z*.3,.05)}},
+ corn:(b,g)=>{lac(g);for(const[x,z,a]of[[-.42,.2,.4],[.3,.35,-.5],[.05,-.38,1.4]]){const L=.52,c=Math.cos(a),s=Math.sin(a);b.add(G3.cyl,'#f6e3a0',x,.36,z,.2,L,.2,PI/2,0,a);for(let r=0;r<5;r++)for(let k=0;k<12;k++){const q=k*PI/6+(r%2)*.26,o=-.21+r*.105,X=Math.cos(q)*.21,Y=Math.sin(q)*.21;g.add(G3.lo,(r+k)%5?'#ffc825':'#ffd95a',x+X*c-o*s,.36+Y,z+X*s+o*c,.06)}}},
+ morning:(b,g,t)=>{lac(g);for(let i=0;i<18;i++)b.add(G3.stem,i%2?'#8cc653':'#6faf3d',-.3+rnd(.6),.17+rnd(.2),.2,.035,1.05,.035,PI/2,0,rnd(-.15,.15));for(let i=0;i<9;i++)t.add(leaf,'#fff',rnd(-.4,.4),.24+rnd(.2),-.3+rnd(-.2,.1),.42,.8,.75,0,rnd(-.5,.5))},
+ ball:(b,g)=>{lac(g);const p=[[0,0,1]];for(let i=0;i<6;i++)p.push([Math.cos(i*PI/3)*.5,Math.sin(i*PI/3)*.5,0]);p.push([.26,.16,.9],[-.24,.2,.9]);p.forEach(([x,z,l],i)=>{g.add(G3.sph,['#c99a72','#d8ad84','#c08c62'][i%3],x,.31+l*.27,z,.23,.22,.23)});for(let i=0;i<40;i++)b.add(G3.lo,'#8f5f3e',rnd(-.55,.55),.42+rnd(.2),rnd(-.5,.55),.012);spring(b,6,.55,.5);garnish(b,g)},
+ tofu:(b,g)=>{lac(g);for(const[x,y,z]of[[-.38,0,-.2],[.05,0,-.3],[-.3,0,.3],[.2,0,.18],[-.12,1,0]])b.add(puff(.38,.32,.38,.06),'#fffaf0',x,.27+y*.33,z,1,1,1,0,rnd(-.2,.2));for(let i=0;i<4;i++){g.add(G3.cyl,'#ffd764',.62,.2+i*.05,-.35+i*.24,.19,.12,.19,.5)}spring(b,9,.78,.25)},
+ noodle:(b,g)=>{lac(g);nest(g,['#eef3f2','#dfe9e8','#ffffff','#d5e2e2']);spring(b,5,.5,.3)},
+ jade:(b,g)=>{lac(g);nest(b,['#7db544','#94c65a','#6aa238','#a8d36f']);spring(b,4,.5,.3)},
+ egg:(b,g)=>{lac(g);for(const[x,z]of[[-.4,-.25],[.05,-.42]])g.add(G3.sph,'#d99f6c',x,.36,z,.25,.25,.33,0,rnd(2));for(const[x,z,a]of[[-.25,.36,.3],[.36,.22,-.5]]){g.add(G3.hemi,'#fffdf6',x,.36,z,.27,.2,.36,PI,a);b.add(G3.disc,'#fffdf6',x,.365,z,.27,.36,1,-PI/2,0,a);g.add(G3.sph,'#ff9d1c',x,.35,z,.16,.07,.17)}garnish(b,g)},
+ dump:(b,g)=>{lac(g);for(let i=0;i<6;i++){const a=i*PI/3,x=Math.cos(a)*.45,z=Math.sin(a)*.45;g.add(G3.sph,'#fbe9c6',x,.28,z,.31,.19,.17,0,-a+PI/2);for(let k=0;k<7;k++){const q=(k-3)*.32;g.add(G3.lo,'#fff5dd',x+Math.sin(q)*.29*Math.sin(-a+PI)*-1,.3+Math.cos(q)*.17,z+Math.sin(q)*.29*Math.cos(a),.055,.08,.05)}}b.add(G3.cyl,'#fff',0,.22,0,.17,.14,.17);g.add(G3.cyl,'#4a1c0c',0,.29,0,.14,.02,.14)},
+ tea:(b,g,t)=>{b.add(PLATE,'#c98a4e');const gl=lathe([[0,.1],[.34,.1],[.38,.16],[.47,1.2]]);g.add(gl,'#e8873b');t.add(G3.disc,'#fff',0,1.17,0,.455,.455,1,-PI/2);b.add(G3.edge,'#ffffff',0,1.24,0,.48,.48,.6,PI/2);for(const[x,z]of[[-.15,.12],[.16,.05],[0,-.2]])g.add(puff(.24,.24,.24,.05),'#ffe3c4',x,1.2,z,1,1,1,rnd(),rnd());b.add(G3.stem,'#d8281e',.2,1.3,-.1,.035,1,.035,0,0,-.22);g.add(G3.sph,'#fffaf2',-.05,1.2,0,.28,.07,.24)},
+ ice:(b,g)=>{b.add(BOWL,'#f7f7f4');for(const[x,z,c]of[[-.32,.2,'#ff9fb4'],[.34,.2,'#fff0c9'],[0,-.3,'#a9d8a0']]){b.add(G3.sph,c,x,.68,z,.37);b.add(G3.edge,c,x,.5,z,.38,.38,1.6,PI/2)}for(let i=0;i<12;i++)g.add(G3.lo,'#6b2f18',.34+rnd(-.2,.2),1.03-rnd(.05),.2+rnd(-.2,.2),.05,.03,.05);g.add(G3.sph,'#d5141e',-.3,1.1,.2,.1);b.add(G3.stem,'#4c7a24',-.27,1.26,.2,.012,.25,.012,0,0,-.2);b.add(G3.stem,'#d99a52',.2,1,-.42,.07,.6,.07,-.3,0,-.5)},
+ bualoi:(b,g,t)=>{b.add(BOWL,'#24201f');b.add(G3.edge,'#c79a45',0,.71,0,1.02,1.02,.6,PI/2);t.add(G3.disc,'#fff',0,.6,0,.94,.94,1,-PI/2);const c=['#ff9fb4','#a48be0','#ffd764','#a9d8a0','#fff'];for(let i=0;i<19;i++){const a=i*2.4,r=.17*Math.sqrt(i);g.add(G3.sph,c[i%5],Math.cos(a)*r,.63,Math.sin(a)*r,.12)}}
+};
+function shrimp(b,g,x,y,z,s,ry){const c=Math.cos(ry),n=Math.sin(ry);for(let i=0;i<8;i++){const a=i*.42,r=.24*s,X=Math.cos(a)*r,Z=Math.sin(a)*r,k=(.155-i*.011)*s;g.add(G3.sph,i%2?'#ff8a55':'#ffc3a0',x+X*c+Z*n,y,z-X*n+Z*c,k*.75,k,k*1.08,0,ry-a)}
+ const e=8*.42,X=Math.cos(e)*.24*s,Z=Math.sin(e)*.24*s;for(const d of[-.35,.35])g.add(G3.sph,'#e8391c',x+X*c+Z*n,y,z-X*n+Z*c,.05*s,.03*s,.16*s,0,ry-e+d);
+ for(const q of[0,.2])b.add(G3.stem,'#e8391c',x+.24*s*c,y+.06+q*.1,z-.24*s*n,.012*s,.42*s,.012*s,1.2,ry+q*2,0)}
+const TEXOF={veg:'leaf',morning:'dark',bualoi:'coco'};
+let matB,matG;const texMat={};
+const dishCache={};
+const dishMesh=(k,low)=>{const id=k+(low?'-':''); // แต่ละเมนูสร้างครั้งเดียว แล้วใช้ geometry ซ้ำ
+  if(!dishCache[id]){if(low)detail(LO);const b=new B,g=new B,t=new B;DISH[k](b,g,t);if(low)detail(HI);matB=matB||new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,side:THREE.DoubleSide});matG=matG||new THREE.MeshStandardMaterial({vertexColors:true,roughness:.2,side:THREE.DoubleSide});
+   const L=[[b.geo(),matB]];if(g.p.length)L.push([g.geo(),matG]);if(t.p.length){const n=TEXOF[k]||k,liq=['clear','black','tomyum','mala','bone','kimchi','coco','tea'].includes(n);L.push([t.geo(),texMat[n]=texMat[n]||new THREE.MeshStandardMaterial({map:TX[n](),roughness:liq?.08:n=='leaf'||n=='dark'?.5:.36,side:THREE.DoubleSide})])}dishCache[id]=L}
+  const G=new THREE.Group();dishCache[id].forEach(([g,m])=>{const x=new THREE.Mesh(g,m);x.castShadow=!low;x.receiveShadow=true;G.add(x)});return G};
+const envFor=r=>{const s=new THREE.Scene(),bx=(c,i,x,y,z,a,b,d)=>{const m=new THREE.Mesh(G3.box,new THREE.MeshBasicMaterial({color:lin(c).multiplyScalar(i*.42)}));m.position.set(x,y,z);m.scale.set(a,b,d);s.add(m)};
+  s.background=lin('#6b5145');bx('#fff4e0',7,0,9,2,7,.2,5);bx('#ffd9a8',4,-9,4,0,.2,6,8);bx('#ffe8d0',3,9,4,3,.2,5,5);bx('#5a3a2a',1,0,-6,0,30,.2,30);const p=new THREE.PMREMGenerator(r),e=p.fromScene(s,.03).texture;p.dispose();return e};
+const setup=r=>{r.outputEncoding=THREE.sRGBEncoding;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap};
+const thumber=(r,env=envFor(r))=>{ // ถ่ายภาพอาหารจากโมเดลจริง
+  const N=256,s=new THREE.Scene(),c=new THREE.PerspectiveCamera(27.6,1,.1,50);s.environment=env;r.setPixelRatio(1);r.setSize(N,N,false);r.setClearColor(0,0);
+  const d=new THREE.DirectionalLight(0xfff8f0,1.1);d.position.set(-2.5,5,2.2);d.castShadow=true;d.shadow.mapSize.set(1024,1024);Object.assign(d.shadow.camera,{left:-1.6,right:1.6,top:1.6,bottom:-1.6,near:1,far:10});d.shadow.bias=-.002;d.shadow.normalBias=.02;s.add(d,new THREE.HemisphereLight(0xffffff,0xb99a88,.2));
+  return k=>{const m=dishMesh(k),tall=['tea','ice','oliang','kek','red','matcha','shave'].includes(k);m.rotation.y=.35;s.add(m);c.position.set(0,tall?3.9:4.1,tall?5.2:3.05);c.lookAt(0,tall?.62:.3,.02);r.render(s,c);s.remove(m);return r.domElement.toDataURL('image/webp',.9)}};
+/* world.js: ร้าน โต๊ะ และตัวละคร */
+const SKN=['#ffd3ad','#f3bd92','#e0a075','#ffdcc0'],HAR=['#2c1a14','#4a2a1a','#1d1a20','#6b3b22'],SHT=['#f4f1ea','#8fb4d6','#f59ab0','#7fb08a','#f2c14e','#5b7fae','#e9e2d4','#c9a3d8'];
+const BODY=new THREE.SphereGeometry(1,13,9);
+const person=o=>{const keep=G3.sph;G3.sph=BODY;const r_=person_(o);G3.sph=keep;return r_};
+const person_=o=>{const b=new B,h=1.14,k=o.kong;
+  b.add(G3.sph,o.pants,0,.42,0,.24,.17,.19).add(G3.sph,o.shirt,0,.62,0,k?.32:.25,.27,k?.27:.2).add(G3.cyl,o.skin,0,.84,0,.08,.12,.08);
+  const arm=(s,p)=>{const[ex,ey,ez,hx,hy,hz]=p,A=new V(.22*s*(k?1.2:1),.74,0),E=new V(ex*s,ey,ez),H=new V(hx*s,hy,hz);const seg=(P,Q,r,c)=>{const d=Q.clone().sub(P),l=d.length(),e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new V(0,1,0),d.normalize())),m=P.clone().add(Q).multiplyScalar(.5);b.add(G3.stem,c,m.x,m.y,m.z,r,l,r,e.x,e.y,e.z);b.add(G3.lo,c,Q.x,Q.y,Q.z,r*1.05)};seg(A,E,k?.1:.08,o.shirt);seg(E,H,k?.09:.06,k||o.long?o.shirt:o.skin);b.add(G3.sph,o.skin,H.x,H.y,H.z,k?.112:.075)};
+  const PS={idle:[.3,.55,.03,.28,.42,.1],wave:[.48,.74,.1,.74,.92,.2],eat:[.3,.56,.14,.18,.66,.32],hold:[.3,.58,.12,.14,.64,.34],
+    carry:k?[.42,.56,.14,.43,.62,.46]:[.35,.55,.12,.42,.62,.44],put:[.27,.68,.32,.15,.76,.7],under:[.4,.6,.1,.44,.78,.3],hug:[.45,.6,-.02,.44,.4,.16]},p=o.pose||'idle',[pl,pr]=p=='place'?['under','put']:p=='tuck'?['hug','idle']:[p,p];arm(1,PS[pl]);arm(-1,PS[pr]);
+  if(p=='carry')for(const s of[-1,1])b.add(G3.sph,o.skin,s*(PS.carry[3]-.045),.7,.45,.03,.025,.055); // นิ้วโป้งเกี่ยวขอบถาด
+  b.add(G3.sph,o.skin,0,h,0,.37,.35,.35);for(const s of[-1,1])b.add(G3.sph,o.skin,.36*s,h-.02,0,.07,.09,.05);
+  if(k){for(const s of[-1,1]){b.add(G3.arc,'#3a1c12',.13*s,h+.02,.335,.055,.055,.055);b.add(G3.sph,'#f7f7f5',.13*s,h+.15,.315,.09,.035,.04,0,0,-.25*s);b.add(G3.sph,'#ff9d86',.23*s,h-.08,.275,.06,.045,.03);b.add(G3.sph,'#fff',.085*s,h-.1,.35,.11,.045,.05,0,0,-.3*s);b.add(G3.sph,'#eceae6',.31*s,h+.1,-.05,.12,.2,.2)}
+    b.add(G3.sph,'#f4a583',0,h-.03,.365,.06,.05,.05).add(G3.sph,'#8f1418',0,h-.185,.315,.09,.06,.03).add(G3.sph,'#eceae6',0,h+.02,-.12,.36,.33,.3);
+    b.add(G3.hemi,'#a80f16',0,h+.14,-.02,.36,.3,.35).add(G3.cyl,'#7c0a10',0,h+.15,-.02,.375,.07,.365);b.add(G3.box,'#7c0a10',0,.62,.255,.025,.36,.05);for(let i=0;i<4;i++)b.add(G3.box,'#f2b63a',0,.5+i*.085,.285-Math.abs(i-1.5)*.012,.13,.022,.03);b.add(G3.cyl,'#f2b63a',.16,.7,.225,.05,.02,.05,1.3)}
+  else{for(const s of[-1,1]){b.add(G3.sph,'#2a1712',.13*s,h+.01,.33,.042,.058,.025);b.add(G3.lo,'#fff',.13*s+.012,h+.03,.353,.014);b.add(G3.sph,'#ff9d86',.21*s,h-.085,.285,.05,.03,.02);b.add(G3.box,o.hair,.13*s,h+.095,.325,.08,.014,.02)}
+    b.add(G3.arc,'#9c2a24',0,h-.085,.335,.055,.05,.05,PI-.2);
+    b.add(G3.sph,o.hair,0,h+.07,-.055,.4,.37,.36);for(let i=-2;i<3;i++)b.add(G3.sph,o.hair,i*.12,h+.235-Math.abs(i)*.025,.235-Math.abs(i)*.035,.1,.085,.1);
+    if(o.hs==1){b.add(puff(.68,.66,.28,.13),o.hair,0,h-.2,-.2)}if(o.hs==2)b.add(G3.sph,o.hair,0,h+.45,-.1,.15);if(o.hs==3)for(const s of[-1,1])b.add(G3.sph,o.hair,.4*s,h-.1,-.1,.12,.22,.12);
+    if(o.x)o.x(b);
+    if(o.staff){b.add(G3.hemi,'#d5161d',0,h+.15,-.03,.41,.32,.39).add(G3.cyl,'#a80f16',0,h+.17,.3,.24,.035,.22).add(G3.box,'#2c1a14',0,.42,.17,.36,.32,.06).add(G3.cyl,'#fff',0,h+.31,.32,.07,.02,.07,1)}}
+  if(o.pose=='hold')b.add(PLATE,'#fff',0,.68,.42,.2).add(G3.sph,'#e8a03c',-.05,.75,.42,.09,.07,.08).add(G3.sph,'#ff8fa6',.08,.75,.44,.07);
+  return b.geo()};
+// ถาดเสิร์ฟ: พื้นกันลื่นสีดำ ขอบไม้ มีหูจับสองข้าง
+let TRG;const trayMesh=()=>{if(!TRG){const b=new B;b.add(G3.box,'#26201f',0,0,0,.8,.025,.6);for(let i=-3;i<4;i++)b.add(G3.box,'#38302e',i*.105,.014,0,.012,.004,.54);for(const s of[-1,1])b.add(puff(.84,.07,.045,.02),'#a5673a',0,.025,s*.3).add(puff(.045,.07,.64,.02),'#a5673a',s*.4,.025,0).add(G3.box,'#5a3218',s*.424,.035,0,.006,.025,.2);TRG=b.geo()}return mesh(TRG)};
+const TP={carry:[0,.645,.62,0,0,0],place:[.46,.83,.3,0,0,.03],tuck:[.35,.52,.05,0,PI/2,PI/2-.08]};
+const giveTray=(a,tuck)=>{const t=a.tray=new THREE.Group;t.rotation.order='ZYX';t.add(trayMesh());a.load=new THREE.Group;t.add(a.load);a.G.add(t);const f=a.pose;a.pose=k=>{if(k=='idle'&&tuck)k='tuck';f.call(a,k);const q=TP[k];t.visible=!!q;if(q){t.position.set(q[0],q[1],q[2]);t.rotation.set(q[3],q[4],q[5])}a.ps=k;a.body.rotation.x=k=='place'?.13:0};a.pose('idle')};
+const legG=o=>new B().add(G3.stem,o.pants,0,-.15,0,.085,.3,.085).add(G3.sph,o.shoe||'#4a2c20',0,-.3,.04,.1,.07,.15).geo();
+// หุ่นยนต์เสิร์ฟ: ฐานล้อ ชั้นวาง 3 ชั้น จอหน้า
+const robotG=()=>{const b=new B;b.add(puff(.74,.24,.7,.1),'#f7f4ee',0,.17,0).add(G3.box,'#c8161d',0,.2,.33,.5,.05,.06);for(const x of[-.22,.22])for(const z of[-.2,.2])b.add(G3.sph,'#2c2a2e',x,.06,z,.07);
+  b.add(puff(.62,1.1,.14,.06),'#f7f4ee',0,.8,-.27);for(const s of[-1,1])b.add(puff(.07,1.05,.13,.03),'#c8161d',s*.33,.78,-.22);
+  for(const y of[.42,.74,1.06])b.add(puff(.62,.05,.56,.02),'#e4e0d8',0,y,.03).add(G3.box,'#f2b63a',0,y+.02,.31,.56,.035,.02);
+  b.add(puff(.68,.46,.32,.12),'#f7f4ee',0,1.55,-.08);for(const s of[-1,1])b.add(G3.cyl,'#c8161d',s*.35,1.55,-.08,.09,.06,.09,0,0,PI/2);b.add(G3.stem,'#9a9a9a',0,1.84,-.1,.02,.16,.02).add(G3.sph,'#f2b63a',0,1.94,-.1,.06);return b.geo()};
+const robotF=()=>{const e=new B;e.add(puff(.54,.31,.04,.02),'#1c1a24',0,1.55,.09);for(const s of[-1,1])e.add(G3.arc,'#7df3ff',s*.13,1.55,.12,.055,.055,.05).add(G3.sph,'#ff8fb0',s*.21,1.48,.115,.035,.02,.01);e.add(G3.arc,'#7df3ff',0,1.5,.12,.045,.04,.04,PI);return e.geo()};
+let matP;const mesh=(g,m=matP,s=true)=>{const x=new THREE.Mesh(g,m);x.castShadow=x.receiveShadow=s;return x};
+const actor=(poses,legs,scale=1)=>{const G=new THREE.Group(),body=mesh(poses.idle),L=mesh(legs),R=mesh(legs);L.position.set(.11,.33,0);R.position.set(-.11,.33,0);G.add(body,L,R);G.scale.setScalar(scale);return{G,body,L,R,poses,path:[],ph:rnd(6),sp:3,pose(k){body.geometry=poses[k]||poses.idle},sit(v,out){G.position.y=v&&this.kid?.14:0;L.visible=R.visible=!v||!!out;const q=v&&out;L.rotation.x=R.rotation.x=q?-1.45:0;L.position.y=R.position.y=q?.52:.33;body.position.y=v?.2:0;body.rotation.x=0}}};
+const walk=(a,dt,sp=a.sp)=>{let d=sp*dt;const p=a.G.position;while(a.path.length&&d>0){const[x,z]=a.path[0],dx=x-p.x,dz=z-p.z,l=Math.hypot(dx,dz);if(l>.01){const w=Math.atan2(dx,dz);let q=w-a.G.rotation.y;q=Math.atan2(Math.sin(q),Math.cos(q));a.G.rotation.y+=q*Math.min(1,dt*12)}if(l<=d){p.x=x;p.z=z;d-=l;a.path.shift()}else{p.x+=dx/l*d;p.z+=dz/l*d;d=0}a.mv=1}
+  if(!a.path.length&&a.mv&&d>0){a.mv=0;a.L.rotation.x=a.R.rotation.x=0;a.body.position.y=0;const f=a.cb;a.cb=null;f&&f()}
+  else if(a.mv&&!a.glide){a.ph+=dt*11;a.L.rotation.x=Math.sin(a.ph)*.7;a.R.rotation.x=-a.L.rotation.x;const cr=a.ps=='carry',by=Math.abs(Math.sin(a.ph))*(cr?.025:.05);a.body.position.y=by;if(cr){a.body.rotation.x=-.05;a.tray.position.y=TP.carry[1]+by*.8;a.tray.rotation.z=Math.sin(a.ph)*.022;a.tray.rotation.x=Math.cos(a.ph*2)*.012}}};
+
+/* ขนาดร้านแต่ละขั้น */
+const LV=[{n:'ห้องแถวเล็ก',c:2,r:2},{n:'สองคูหา',c:3,r:2,cost:7000,lv:3},{n:'ร้านใหญ่หน้าตลาด',c:3,r:3,cost:22000,lv:6},{n:'ร้านในห้าง',c:4,r:3,cost:55000,lv:10},{n:'สาขาแม่สุกี้อากง',c:4,r:4,cost:120000,lv:15}];
+const dim=l=>{const{c,r}=LV[l],W=c*3+4.9,D=r*2.5+2.3,hw=W/2,hd=D/2,kl=D-2.9,kx=hw-.62;return{c,r,W,D,kl,kx,cx:-hw+2.7+c*3,lx:-hw+1.5,gap:hd-2.1,pz:hd-1.05,sx:kx+.4,bench:Math.floor((c*3+.95)/.62),al:[...Array(r)].map((_,i)=>-hd+2.4+i*2.5),bar:i=>-hd+.55+kl*(i+.5)/3,cz:-hd+.55+kl*.86,mx:-hw+2.7+c*3+1,cap:c*r,tab:i=>{const row=r-1-(i/c|0),x=-W/2+3.65+(i%c)*3,z=-D/2+1.15+row*2.5;return{x,z,a:z+1.25}}}};
+let WD,glassM,signMat,logoTex;
+const signTex=()=>cv(1024,224,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#e2282d');g.addColorStop(1,'#9c0c14');x.fillStyle=g;x.fillRect(0,0,w,h);x.font='600 142px Mitr,"Noto Sans Thai",sans-serif';x.textBaseline='middle';x.lineJoin='round';const a='ร้านสุกี้',b='อากง',W1=x.measureText(a).width,W2=x.measureText(b).width,X=282+(w-305-W1-W2)/2;for(const[t,p,c]of[[a,X,'#fff'],[b,X+W1,'#ffcf3a']]){x.lineWidth=22;x.strokeStyle='#5c0a0c';x.strokeText(t,p,h*.56);x.fillStyle=c;x.fillText(t,p,h*.56)}});
+const plant=(b,x,z,s=1,y=0)=>{b.add(puff(.62,.6,.62,.08),'#d9d4cb',x,y+.3*s,z,s);b.add(G3.disc,'#4a2c1a',x,y+.605*s,z,.24*s,.24*s,1,-PI/2);for(let i=0;i<13;i++)b.add(leaf,['#3f8a35','#57a543','#2f7430'][i%3],x+Math.sin(i*2.4)*.05,y+.6*s,z+Math.cos(i*2.4)*.05,.6*s,.9*s,(.75+i%3*.22)*s,.75+(i%4)*.12,i*2.4,0)};
+const board=(t,c)=>new THREE.SpriteMaterial({map:cv(256,72,(x,w,h)=>{x.fillStyle='#f2b63a';x.beginPath();x.moveTo(14,0);x.arcTo(w,0,w,h,14);x.arcTo(w,h,0,h,14);x.arcTo(0,h,0,0,14);x.arcTo(0,0,w,0,14);x.fill();x.fillStyle=c;x.fillRect(6,6,w-12,h-12);x.fillStyle='#fff';x.font='600 38px Mitr,"Noto Sans Thai",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+2)})});
+const BARS=[['snack','ของกินเล่น','#c4631a'],['drink','บาร์น้ำ','#1f7a8c'],['sweet','บาร์ของหวาน','#c43f6b']],BM={};
+const sign3=(w,k,t,c,x,y,z,s=1.5)=>{const q=new THREE.Sprite(BM[k]=BM[k]||board(t,c));q.scale.set(s,s*72/256,1);q.position.set(x,y,z);w.add(q)};
+const buildWorld=(l,deco,day,own)=>{ // สร้างร้านใหม่ทุกครั้งที่ขยาย
+  const d=dim(l),{W,D,cx}=d,w=new THREE.Group(),b=new B,e=new B,hw=W/2,hd=D/2;
+  const ft=cv(256,256,(x)=>{x.fillStyle='#d9ab8a';x.fillRect(0,0,256,256);for(const[i,j,c]of[[0,0,'#e9bfa6'],[1,0,'#e4b69c'],[0,1,'#e2b398'],[1,1,'#ecc4ad']]){x.fillStyle=c;x.fillRect(i*128+2,j*128+2,124,124);}});
+  ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(W/2,D/2);const fl=mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:ft,roughness:.28}));fl.rotation.x=-PI/2;fl.position.y=.01;fl.castShadow=false;w.add(fl);
+  // ทางเท้า ถนน
+  b.add(G3.box,'#b79a86',0,-.1,hd+1.6,W+40,.18,3.4).add(G3.box,'#8f7768',0,-.2,-10,W+60,.18,2*hd+22).add(G3.box,'#5c4c48',0,-.25,hd+9,W+60,.16,12).add(G3.box,'#f2b63a',0,-.13,hd+3.55,W+40,.16,.28);
+  for(let i=-10;i<11;i++)b.add(G3.box,'#a3866f',i*1.8,-.005,hd+1.6,.04,.01,3.3);
+  b.add(G3.box,'#6b2a1c',0,.02,hd,W,.06,.14);
+  // กำแพงหลัง
+  b.add(G3.box,'#5a2f1e',0,.55,-hd-.1,W+.3,1.1,.2).add(G3.box,'#7c4128',0,1.13,-hd-.06,W+.3,.1,.3).add(G3.box,'#f0d6b4',0,2.2,-hd-.16,W+.3,2.1,.1).add(G3.box,'#5a2f1e',0,3.2,-hd-.06,W+.4,.24,.34);
+  const nb=Math.round(W/2.1),bw=W/nb;for(let i=0;i<=nb;i++)b.add(G3.box,'#9c1218',-hw+i*bw,1.7,-hd,.17,3.3,.24);
+  for(let i=0;i<nb;i++){const x=-hw+(i+.5)*bw;if(Math.abs(x)<1.1&&nb%2)continue;e.add(G3.box,'#ffdf9e',x,2.15,-hd-.08,bw-.5,1.4,.04);for(const q of[-.25,0,.25])b.add(G3.box,'#5a2f1e',x+q*bw,2.15,-hd-.04,.045,1.45,.05);b.add(G3.box,'#5a2f1e',x,2.45,-hd-.04,bw-.45,.045,.05)}
+  // กันสาด + ป้าย
+  for(let i=0;i<Math.round(W/.6);i++){const n=Math.round(W/.6),s=(W+.6)/n;b.add(G3.box,i%2?'#fff3e4':'#c8161d',-hw-.3+(i+.5)*s,3.42,-hd+.38,s,.07,1.1,.42)}
+  const sw=Math.min(W-1.2,l?8.4:7.2),sh=sw*.219;b.add(puff(sw+.3,sh+.3,.3,.1),'#f2b63a',0,3.95+sh/2,-hd+.1);
+  const sg=mesh(new THREE.PlaneGeometry(sw,sh),signMat,false);sg.position.set(0,3.95+sh/2,-hd+.27);w.add(sg);
+  const lgM=new THREE.MeshBasicMaterial({map:logoTex}),lr=sh*.78,lo=mesh(new THREE.CircleGeometry(lr,40),lgM,false);lo.position.set(-sw/2+lr*.6,3.98+sh/2,-hd+.42);w.add(lo);b.add(G3.cyl,'#d98a14',-sw/2+lr*.6,3.98+sh/2,-hd+.34,lr*1.05,.14,lr*1.05,PI/2);
+  if(nb%2){const p=mesh(new THREE.CircleGeometry(.72,36),lgM,false);p.position.set(0,2.15,-hd+.02);w.add(p)}
+  // โคมไฟ
+  const lan=(x,y,z,s=1)=>{e.add(G3.sph,'#ff4a2a',x,y,z,.3*s,.27*s,.3*s).add(G3.sph,'#ff9a4a',x,y,z,.16*s,.275*s,.305*s);b.add(G3.cyl,'#f2b63a',x,y+.27*s,z,.14*s,.06,.14*s).add(G3.cyl,'#f2b63a',x,y-.27*s,z,.14*s,.06,.14*s).add(G3.stem,'#f2b63a',x,y-.44*s,z,.03,.3*s,.03).add(G3.stem,'#5a2f1e',x,y+.6*s,z,.012,.7*s,.012)};
+  const nl=(deco.lan?2:1)*d.c+1;for(let i=0;i<nl;i++){const x=-hw+.7+i*(W-1.4)/(nl-1);lan(x,2.95,-hd+.95,deco.lan?.95:.8)}
+  // รั้วซ้าย เสา
+  b.add(G3.box,'#6b3a22',-hw,.45,0,.16,.12,D).add(G3.box,'#6b3a22',-hw,.85,0,.2,.1,D);for(let i=0;i<=d.r*2;i++)b.add(G3.box,'#5a2f1e',-hw,.42,-hd+i*D/(d.r*2),.14,.84,.14);
+  for(const s of[-1,1])b.add(G3.box,'#9c1218',s*hw,.6,hd,.24,1.2,.24).add(G3.sph,'#f2b63a',s*hw,1.28,hd,.16);
+  // เคาน์เตอร์บุฟเฟต์
+  const kx=hw-.62,kl=d.kl,k0=-hd+.55+kl/2;b.add(G3.box,'#7c4a2e',kx,.45,k0,1.05,.9,kl).add(G3.box,'#d9d9d6',kx,.93,k0,1.2,.08,kl+.12);for(let i=0;i<kl/.5-.5;i++)b.add(G3.box,'#5a2f1e',kx-.54,.45,k0-kl/2+.3+i*.5,.03,.8,.05);
+  const n=day.length,cols=2,rows=Math.ceil(n/cols),gz=kl*.72/rows;day.forEach((k,i)=>{const x=kx+(i%2?.27:-.27),z=k0-kl/2+gz*((i/2|0)+.5);b.add(G3.box,'#b9bfc1',x,.98,z,.5,.03,Math.min(gz*.9,.62));const m=dishMesh(k,1);m.scale.setScalar(Math.min(.29,gz*.45));m.position.set(x,1,z);m.rotation.y=-PI/2;w.add(m)});
+  // ชั้นรอเสิร์ฟเหนือเขียง
+  b.add(G3.box,'#a5673a',kx+.3,1.52,d.cz,.42,.04,kl*.25);for(const q of[-1,1])for(const x of[.12,.48])b.add(G3.box,'#5a2f1e',kx+x,1.27,d.cz+q*(kl*.125-.03),.035,.5,.035);
+  // โต๊ะเขียงที่ผู้เล่นจัดอาหาร
+  for(let i=0;i<4;i++)b.add(G3.box,'#f4dcb0',kx-.3+(i%2)*.42,1.043,d.cz+(i<2?-.23:.23),.39,.006,.41).add(G3.box,'#b9793f',kx-.3+(i%2)*.42,1.047,d.cz+(i<2?-.23:.23),.35,.006,.37);b.add(G3.box,'#c98a4e',kx,1,d.cz,.98,.08,kl*.25).add(G3.box,'#8a5a34',kx+.42,1.05,d.cz,.12,.03,kl*.2).add(G3.box,'#d9dee0',kx+.42,1.075,d.cz-.08,.07,.015,.3).add(G3.box,'#2c1a14',kx+.42,1.08,d.cz+.17,.05,.03,.2);
+  for(let i=0;i<G.u.robot;i++)e.add(G3.cyl,'#7de8d8',cx-1-i*.85,.03,hd-1.8,.4,.02,.4),b.add(G3.cyl,'#4a4448',cx-1-i*.85,.035,hd-1.8,.35,.03,.35);
+  const gls=mesh(new THREE.BoxGeometry(.03,.5,kl),new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.16,roughness:.05}),false);gls.position.set(kx+.55,1.25,k0);w.add(gls);
+  // บาร์บริการตัวเอง 3 บาร์ ชิดซ้าย
+  const bx=-hw+.6,sl=kl/3;d.bars=BARS.map(([k,t,c],i)=>{const z=d.bar(i),its=own.filter(q=>M[q][1]==k),ms=[];
+    b.add(puff(.95,.9,sl-.08,.06),c,bx,.45,z).add(G3.box,'#fff6e6',bx,.93,z,1.05,.07,sl-.03).add(G3.box,'#fff6e6',bx+.49,.45,z,.02,.5,sl-.4);
+    if(k=='drink')for(const[q,cc]of[[-.32,'#e8873b'],[0,'#e0122a'],[.32,'#f0b93a']])b.add(G3.cyl,cc,bx-.27,1.3,z+q*sl,.13,.42,.13).add(G3.cyl,'#d9dcdd',bx-.27,1.03,z+q*sl,.15,.14,.15).add(G3.cyl,'#d9dcdd',bx-.27,1.54,z+q*sl,.15,.06,.15).add(G3.box,'#3a1c12',bx-.1,1.06,z+q*sl,.09,.04,.03);
+    if(k=='sweet')b.add(puff(.42,.72,.6,.07),'#fff',bx-.25,1.32,z).add(G3.box,'#f59ab0',bx-.03,1.45,z,.02,.25,.45).add(G3.stem,'#aab0b3',bx,1.2,z-.12,.03,.14,.03).add(G3.stem,'#aab0b3',bx,1.2,z+.12,.03,.14,.03);
+    if(k=='snack'){b.add(G3.box,'#5a2f1e',bx,1.62,z,1,.06,sl-.1);for(const q of[-1,1])b.add(G3.stem,'#5a2f1e',bx-.42,1.28,z+q*(sl/2-.12),.03,.66,.03).add(G3.stem,'#5a2f1e',bx+.42,1.28,z+q*(sl/2-.12),.03,.66,.03);e.add(G3.box,'#ffd98a',bx,1.58,z,.5,.03,sl-.4)}
+    const n=k=='snack'?4:3;for(let j=0;j<n;j++){const m=dishMesh(its[j%its.length],1);m.scale.setScalar(k=='drink'?.2:.24);m.position.set(k=='snack'?bx+(j%2?.24:-.24):bx+.2,.97,k=='snack'?z+(j<2?-.25:.25)*sl:z+(j-1)*sl*.3);m.rotation.y=PI/2;w.add(m);ms.push(m)}
+    sign3(w,k,t,c,bx+.25,2.05,z,l>1?2.1:1.75);return{k,t,x:bx,z,ms}});
+  // เคาน์เตอร์จ่ายเงิน
+  b.add(puff(.72,1,1.35,.06),'#a80f16',kx-.25,.5,d.pz).add(G3.box,'#f2b63a',kx-.62,.55,d.pz,.02,.5,1).add(G3.box,'#5a2f1e',kx-.25,1.02,d.pz,.84,.07,1.45).add(puff(.34,.2,.42,.04),'#2c2a2e',kx-.15,1.15,d.pz-.3).add(G3.box,'#2c2a2e',kx-.24,1.4,d.pz-.3,.05,.32,.42,0,0,.2).add(G3.box,'#8fe0d0',kx-.275,1.4,d.pz-.3,.01,.24,.34,0,0,.2).add(G3.sph,'#ff9fb4',kx-.25,1.17,d.pz+.35,.13,.11,.15);
+  sign3(w,'pay','จ่ายเงิน','#a80f16',kx-.35,2.1,d.pz,1.6);
+  // ผนังกระจกรอบร้านและประตูเลื่อน
+  const gm=glassM=glassM||new THREE.MeshStandardMaterial({map:cv(256,256,x=>{x.fillStyle='rgba(190,232,236,.3)';x.fillRect(0,0,256,256);x.fillStyle='rgba(255,255,255,.34)';for(const[q,t]of[[40,46],[104,16],[190,30]]){x.beginPath();x.moveTo(q,256);x.lineTo(q+t,256);x.lineTo(q+t+90,0);x.lineTo(q+90,0);x.fill()}}),transparent:true,roughness:.03,depthWrite:false,side:THREE.DoubleSide}),pane=(w1,h1,x,y,z,ry=0)=>{const m=mesh(new THREE.PlaneGeometry(w1,h1),gm,false);m.position.set(x,y,z);m.rotation.y=ry;m.renderOrder=3;w.add(m);return m},DH=2.35,dl=cx-.78,dr=cx+.78;
+  pane(dl+hw,DH,(dl-hw)/2,DH/2,hd);pane(hw-dr,DH,(dr+hw)/2,DH/2,hd);for(const s of[-1,1])pane(D,DH-.8,s*hw,.85+(DH-.8)/2,0,PI/2),b.add(G3.box,'#5a2f1e',s*hw,DH,0,.09,.09,D);
+  b.add(G3.box,'#9c1218',0,DH,hd,W,.13,.13);const nm=Math.max(2,Math.round((dl+hw)/2));for(let i=0;i<=nm;i++)b.add(G3.box,'#9c1218',-hw+i*(dl+hw)/nm,DH/2,hd,.08,DH,.08);b.add(G3.box,'#9c1218',dr,DH/2,hd,.08,DH,.08);
+  for(let i=0;i<nm;i++)b.add(G3.box,'#fff',-hw+(i+.5)*(dl+hw)/nm,1.25,hd,(dl+hw)/nm-.3,.035,.01);
+  d.door=[-1,1].map(s=>{const g=new THREE.Group,m=mesh(new THREE.PlaneGeometry(.76,DH-.1),gm,false),f=new B;m.renderOrder=4;for(const q of[-1,1])f.add(G3.box,'#e9ecec',q*.37,0,0,.04,DH-.1,.05).add(G3.box,'#e9ecec',0,q*(DH/2-.07),0,.76,.05,.05);f.add(G3.box,'#c8161d',-s*.29,-.05,.04,.035,.5,.04).add(G3.box,'#fff',0,.1,0,.6,.035,.01);g.add(m,mesh(f.geo()));g.position.set(cx+s*.38,DH/2,hd+.05*s);g.s=s;w.add(g);return g});
+  b.add(puff(.26,.4,.1,.04),'#e9ecec',cx-.98,1.12,hd+.1);d.btn=mesh(new THREE.SphereGeometry(.085,16,10),new THREE.MeshStandardMaterial({color:lin('#d5161d'),emissive:lin('#d5161d'),emissiveIntensity:.5}));d.btn.scale.z=.5;d.btn.position.set(cx-.98,1.12,hd+.16);w.add(d.btn);sign3(w,'door','กดเปิดประตู','#1f7a4c',cx,2.68,hd,l>1?1.7:1.45);
+  // ป้ายวัดส่วนสูงเด็ก: 110 ซม. = 1 หน่วย
+  const hx=d.mx,hz=hd+.5;b.add(puff(.62,.1,.5,.04),'#7a4a2c',hx,.05,hz).add(puff(.5,1.75,.08,.03),'#fff8ec',hx,.92,hz);for(const[y0,y1,c]of[[0,100,'#7cc24a'],[100,130,'#ffc936'],[130,175,'#f0504a']])b.add(G3.box,c,hx-.16,(y0+y1)/220+.07,hz+.045,.14,(y1-y0)/110,.02);for(let c=10;c<175;c+=10)b.add(G3.box,'#3a1c12',hx+.02,c/110+.07,hz+.045,c%50?.12:.22,.012,.02);
+  d.ptr=mesh(new B().add(puff(.56,.07,.42,.03),'#c8161d',0,0,.18).geo());d.ptr.position.set(hx,1.72,hz);w.add(d.ptr);sign3(w,'tall','วัดส่วนสูง','#3f8a35',hx+.1,2.05,hz,l>1?1.5:1.3);
+  // ม้านั่งรอคิว
+  const bl=d.bench*.62,b0=-hw+.35;b.add(puff(bl,.14,.5,.06),'#c8161d',b0+bl/2,.44,hd+.62).add(puff(bl,.42,.1,.045),'#b81820',b0+bl/2,.78,hd+.36);for(let i=0;i<=d.bench/3;i++)b.add(G3.box,'#5a2f1e',clamp(b0+.2+i*1.86,b0,b0+bl-.15),.19,hd+.62,.1,.38,.42);sign3(w,'wait','ที่นั่งรอ','#7a4a2c',b0+.7,1.3,hd+.62,1.5);
+  // ต้นไม้และของตกแต่ง
+  plant(b,-hw-.55,hd-.4,1.15);plant(b,hw+.5,hd-.3,1.15);plant(b,-hw-.6,-hd+.6,1.3);if(deco.plant){plant(b,hw+.65,-hd+1.4,1.4);plant(b,-hw-.55,0,1.2);plant(b,-hw+.2,hd+2.7,.9);plant(b,hw+.7,hd+1.6,.9)}
+  if(deco.fish){const x=cx,z=-hd+.42;b.add(G3.box,'#5a2f1e',x,.4,z,1.15,.8,.6).add(G3.box,'#2c1a14',x,1.62,z,1.15,.08,.6);const q=mesh(new THREE.BoxGeometry(1.1,.78,.55),new THREE.MeshStandardMaterial({color:0x4fc3e0,transparent:true,opacity:.5,roughness:.05}),false);q.position.set(x,1.2,z);w.add(q);for(const[a,c,y]of[[-.25,'#ff6a1a',1.3],[.2,'#ff3a1a',1.1],[.05,'#ffd23a',1.42]])b.add(G3.sph,c,x+a,y,z,.12,.07,.05).add(G3.cone,c,x+a-.14,y,z,.07,.1,.03,0,0,-PI/2)}
+  if(deco.cat){const x=kx+.75,z=hd+1;b.add(G3.cyl,'#9c1218',x,.4,z,.42,.8,.42).add(G3.sph,'#fff8ec',x,1.08,z,.3,.32,.26).add(G3.sph,'#fff8ec',x,1.55,z,.27,.24,.24).add(G3.sph,'#fff8ec',x+.27,1.6,z+.05,.09,.26,.09).add(G3.edge,'#d5161d',x,1.36,z,.2,.2,1,PI/2).add(G3.sph,'#f2b63a',x,1.32,z+.23,.07).add(G3.sph,'#f2b63a',x-.1,1.02,z+.23,.1,.15,.05);for(const s of[-1,1])b.add(G3.cone,'#fff8ec',x+s*.16,1.8,z,.09,.16,.07).add(G3.sph,'#2a1712',x+s*.1,1.58,z+.22,.03,.04,.02).add(G3.sph,'#ff9d86',x+s*.16,1.5,z+.2,.04,.03,.02);b.add(G3.sph,'#e0463a',x,1.52,z+.24,.03)}
+  if(deco.neon){const s2=sh/2;for(let i=0;i<Math.round(sw/.3);i++){const x=-sw/2+(i+.5)*.3;e.add(G3.lo,i%2?'#fff2b0':'#ffb52e',x,3.95+sh+.17,-hd+.28,.07).add(G3.lo,i%2?'#ffb52e':'#fff2b0',x,3.78,-hd+.28,.07)}}
+  // ต้นไม้ริมทาง
+  for(const s of[-1,1])for(let i=0;i<4;i++){const x=s*(hw+3.4+i*2.6+(i%2)*.8),z=hd-1.2-(i%2)*3.2-i*.5,q=1+(i%3)*.18;b.add(G3.stem,'#6b3a22',x,.8*q,z,.12,1.6*q,.12).add(G3.box,'#9a7a64',x,.06,z,1.2,.12,1.2);for(const[a,y,c,r]of[[0,2.1,'#7a9a3f',.85],[.45,1.8,'#66883a',.6],[-.45,1.9,'#8dab4c',.62],[.05,2.7,'#9dba58',.55]])b.add(G3.sph,c,x+a*q,y*q,z+a*.3,r*q)}
+  // ตึกด้านหลัง
+  let sx=7;const rr=()=>(sx=(sx*16807)%2147483647)/2147483647;for(let i=-9;i<10;i++){const h=4+rr()*7,x=i*3.4,z=-hd-6-rr()*3;b.add(G3.box,['#8a5a4a','#75483e','#9a6a55','#6b4038'][i+9&3],x,h/2-.2,z,3.1,h,2.5);for(let y=1;y<h-1;y+=1.1)for(let q=-1;q<2;q++)if(rr()<.55)e.add(G3.box,rr()<.5?'#ffcf85':'#f0a868',x+q*.9,y,z+1.26,.5,.6,.03)}
+  w.add(mesh(b.geo()));w.add(mesh(e.geo(),new THREE.MeshBasicMaterial({vertexColors:true}),false));
+  w.userData=d;return w};
+let tblG,messG,mtlG,bitG,matM;
+const tableMesh=()=>{if(!tblG){const b=new B;b.add(puff(1.54,.1,1.29,.04),'#8a5230',0,.7,0).add(G3.box,'#3b3e42',0,.757,0,1.46,.03,1.21).add(G3.box,'#6b3a22',0,.36,0,.3,.66,.55).add(G3.box,'#4a2718',0,.05,0,.8,.08,.8);
+  for(let i=0;i<60;i++)b.add(G3.box,i%3?'#55595e':'#6d7277',rnd(-.7,.7),.7725,rnd(-.58,.58),rnd(.008,.022),.002,rnd(.008,.022));
+  for(const s of[-1,1])b.add(puff(.6,.3,1.35,.1),'#b81820',s*1.02,.42,0).add(puff(.2,.95,1.4,.08),'#c8161d',s*1.32,.78,0).add(G3.box,'#5a2f1e',s*1.08,.14,0,.62,.28,1.3);
+  const bw=lathe([[0,0],[.5,0],[.95,.7],[1,.72],[.9,.62],[.45,.1],[0,.1]],14);for(const s of[-1,1])for(const q of[-1,1]){b.add(bw,'#1d1c1f',s*.64,.775,q*.49,.085,.09,.085).add(G3.stem,'#1d1c1f',s*.64,.83,q*.27,.035,.11,.035).add(G3.cyl,'#7f9a35',s*.64,.884,q*.27,.029,.004,.029).add(G3.stem,'#6b1220',s*.68,.782,q*.38,.007,.28,.007,PI/2,0,s*.1)}tblG=b.geo();
+  const k=new B;const fr=(x,z,w,d)=>k.add(puff(w,.06,d,.022),'#e4e8ea',x,.79,z);for(const s of[-1,1]){fr(s*.355,0,.11,.72);fr(0,s*.31,.8,.1);k.add(puff(.03,.03,.16,.01),'#f2f4f5',s*.355,.83,0)}k.add(G3.box,'#aab0b3',0,.772,0,.66,.01,.56);mtlG=k.geo();
+  const c=new B;c.add(leaf,'#7fbf45',-.13,.81,.05,.2,.25,.2,0,.6).add(leaf,'#f0a03a',.02,.81,-.13,.14,.2,.14,0,2).add(puff(.075,.06,.075,.012),'#fffaf0',.1,.815,.07).add(puff(.075,.06,.075,.012),'#fffaf0',.17,.815,-.04).add(G3.hemi,'#5b3524',-.04,.8,-.06,.055,.045,.055).add(G3.sph,'#e58c86',-.18,.81,-.1,.07,.014,.045).add(G3.sph,'#d9a878',.02,.815,.13,.035);bitG=c.geo();
+  const m=new B,Q=new B;lac(Q);for(const[x,z,r]of[[-.57,.05,0],[.57,-.1,.1],[-.1,.48,0]])m.add({flat:Q.geo()},TC,x,.785,z,.17,.17,.17,0,r).add(G3.lo,'#6fb23a',x+.05,.82,z,.04,.012,.03);for(const[x,z]of[[.3,.46],[-.35,-.47]])m.add(PLATE,'#2a282b',x,.785,z,.15,.18,.15).add(G3.stem,'#6b1220',x,.84,z,.008,.32,.008,PI/2,0,rnd(3)).add(G3.lo,'#d9a878',x+.04,.82,z,.03,.012,.03);messG=m.geo()}
+  matM=matM||new THREE.MeshStandardMaterial({vertexColors:true,metalness:.85,roughness:.26});
+  const G=new THREE.Group(),br=mesh(new THREE.PlaneGeometry(.62,.53),new THREE.MeshStandardMaterial({color:lin('#c4cacc'),roughness:.07}),false);br.rotation.x=-PI/2;br.position.y=.8;br.receiveShadow=true;const ms=mesh(messG);ms.visible=false;const bits=mesh(bitG);bits.visible=false;const fd=new THREE.Group();G.add(mesh(tblG),mesh(mtlG,matM),br,ms,bits,fd);return{G,br,ms,fd,bits}};
+/* jobs.js: อาชีพลูกค้า
+   n ชื่อ, t นิสัย, pm ความอดทน, tp ทิป, fav หมวดที่ชอบ, o สีชุด, x อุปกรณ์แต่งตัว */
+const HH=1.14,tie=(b,c)=>b.add(G3.box,c,0,.63,.2,.05,.2,.03,-.1).add(G3.box,c,0,.735,.185,.07,.045,.04),collar=(b,c='#fff')=>{for(const s of[-1,1])b.add(G3.box,c,s*.055,.77,.15,.1,.03,.07,.5,0,-.5*s)},
+ specs=b=>{for(const s of[-1,1])b.add(G3.edge,'#2a1712',s*.13,HH+.01,.362,.082,.082,.3);b.add(G3.box,'#2a1712',0,HH+.02,.37,.09,.014,.014)},belt=(b,c='#2c1a14')=>b.add(G3.cyl,c,0,.44,0,.245,.05,.2),
+ dome=(b,c,y=.13,s=.42)=>b.add(G3.hemi,c,0,HH+y,-.02,s,s*.82,s*.97),brim=(b,c,y,r=.46)=>b.add(G3.cyl,c,0,HH+y,.02,r,.025,r),badge=(b,c='#f2b63a',x=.11,y=.68)=>b.add(G3.box,c,x,y,.2,.06,.05,.02,-.15,.3),
+ peak=(b,c,v)=>b.add(G3.cyl,v,0,HH+.24,-.02,.38,.09,.37).add(G3.cyl,c,0,HH+.33,-.02,.45,.09,.44).add(G3.cyl,'#17161a',0,HH+.2,.28,.24,.025,.18).add(G3.sph,'#f2b63a',0,HH+.27,.36,.05,.05,.02),
+ buttons=(b,c)=>{for(let i=0;i<4;i++)b.add(G3.lo,c,0,.52+i*.065,.215-Math.abs(i-1.5)*.012,.013)};
+const JOB={
+ doctor:{n:'หมอ',t:'เวลาน้อย แต่ทิปหนัก',pm:.85,tp:1.6,fav:'veg',o:{shirt:'#fbfcfd',pants:'#3d4a66',long:1},x:b=>{b.add(G3.cyl,'#fbfcfd',0,.43,0,.27,.2,.22).add(G3.box,'#6fa8d8',0,.68,.19,.11,.2,.03,-.12);b.add(G3.arc,'#2c3440',0,.76,.17,.12,.17,.1,PI-.15);b.add(G3.sph,'#c9d0d4',.1,.6,.225,.035,.035,.02);badge(b,'#5aa7c9',-.13,.62)}},
+ nurse:{n:'พยาบาล',t:'ใจเย็น ชอบผัก',pm:1.2,tp:1.1,fav:'veg',o:{shirt:'#bfe6de',pants:'#bfe6de',girl:1},x:b=>{b.add(puff(.36,.14,.2,.05),'#fff',0,HH+.4,.06).add(G3.box,'#3f8fb0',0,HH+.41,.165,.2,.025,.01);collar(b);badge(b,'#fff')}},
+ physio:{n:'นักกายภาพบำบัด',s:'นักกายภาพ',t:'คุยเก่ง รอได้สบาย',pm:1.25,tp:1.2,fav:'etc',o:{shirt:'#1f8f8a',pants:'#f1efe9'},x:b=>{collar(b,'#fff');b.add(puff(.13,.34,.07,.03),'#fff',.19,.68,.1,1,1,1,-.2).add(puff(.13,.3,.07,.03),'#fff',.19,.66,-.13,1,1,1,.2);badge(b,'#fff',-.1,.66)}},
+ police:{n:'ตำรวจ',t:'กินเร็ว รีบไปเข้าเวร',pm:.95,tp:1,quick:.8,fav:'meat',o:{shirt:'#8b6d4a',pants:'#7a5d3e',long:1},x:b=>{peak(b,'#8b6d4a','#6d1a1e');belt(b,'#17161a');badge(b);for(const s of[-1,1])b.add(G3.box,'#17161a',s*.2,.8,0,.12,.03,.12,0,0,-.4*s);buttons(b,'#f2b63a')}},
+ soldier:{n:'ทหาร',t:'กินจุ ชอบเนื้อ',pm:1.1,tp:1,more:1,fav:'meat',o:{shirt:'#66733f',pants:'#56632f',long:1},x:b=>{for(const[x,y,z,c]of[[.12,.7,.15,'#3f4a26'],[-.14,.6,.15,'#8a8a55'],[.05,.52,.18,'#3f4a26'],[-.08,.74,.14,'#4f3f28'],[.16,.56,-.1,'#8a8a55'],[-.12,.66,-.14,'#3f4a26']])b.add(G3.sph,c,x,y,z,.08,.05,.05);b.add(G3.sph,'#7a1a26',.05,HH+.31,0,.43,.13,.42,0,0,-.18).add(G3.box,'#f2b63a',-.12,HH+.31,.37,.06,.06,.02);belt(b)}},
+ student:{n:'นักเรียน',t:'งบน้อย แต่รอเก่ง',pm:1.35,tp:.5,fav:'etc',o:{shirt:'#fdfdfb',pants:'#28407a'},x:b=>{collar(b);b.add(puff(.38,.42,.2,.08),'#d8433a',0,.62,-.26).add(puff(.26,.18,.08,.03),'#b02f28',0,.54,-.37);for(const s of[-1,1])b.add(G3.box,'#b02f28',s*.14,.7,.165,.045,.24,.03,-.2);b.add(G3.box,'#28407a',.09,.66,.205,.07,.012,.01)}},
+ office:{n:'พนักงานออฟฟิศ',s:'คนออฟฟิศ',t:'ทิปพอดีๆ ชอบของทะเล',pm:1,tp:1.15,fav:'sea',o:{shirt:'#2f4468',pants:'#26334d',long:1},x:b=>{b.add(G3.box,'#fff',0,.7,.185,.13,.2,.02,-.15);tie(b,'#c8161d');b.add(G3.box,'#f6d36b',-.15,.62,.2,.09,.06,.015,0,-.4)}},
+ builder:{n:'ช่างก่อสร้าง',t:'หิวจัด สั่งเยอะ',pm:1,tp:.9,more:1,fav:'meat',o:{shirt:'#f0722d',pants:'#3f4d6b'},x:b=>{dome(b,'#ffc91f',.14,.43);brim(b,'#f2b300',.15,.47);b.add(G3.box,'#f2b300',0,HH+.36,0,.07,.24,.76);b.add(G3.cyl,'#f3f59a',0,.56,0,.258,.045,.212);for(const s of[-1,1])b.add(G3.box,'#f3f59a',s*.12,.69,.17,.045,.2,.03,-.2)}},
+ farmer:{n:'ชาวนา',t:'ใจดี รอได้นาน ชอบผัก',pm:1.4,tp:.9,fav:'veg',o:{shirt:'#2f4f86',pants:'#2b3a5e',long:1},x:b=>{b.add(G3.cone,'#dcb566',0,HH+.38,0,.64,.36,.64).add(G3.cyl,'#c79a45',0,HH+.21,0,.63,.02,.63);for(let i=0;i<14;i++){const a=i*PI/7;b.add(G3.box,i%2?'#d8433a':'#fff3e4',Math.sin(a)*.235,.47,Math.cos(a)*.19,.11,.08,.03,0,a)}buttons(b,'#e9ddc4')}},
+ rider:{n:'ไรเดอร์',t:'รีบมาก กินไว',pm:.75,tp:1.1,quick:.7,fav:'etc',o:{shirt:'#6a3fa0',pants:'#26242c',long:1},x:b=>{dome(b,'#6a3fa0',.06,.45);b.add(G3.box,'#fff',0,HH+.33,0,.09,.2,.84).add(puff(.62,.16,.08,.04),'#23303c',0,HH+.28,.36,1,1,1,-.5);b.add(G3.cyl,'#dfe6ea',0,.6,0,.257,.035,.21).add(G3.box,'#ffd23a',0,.72,.19,.1,.06,.02)}},
+ fire:{n:'นักดับเพลิง',t:'กินจุ ชอบของทะเล',pm:1,tp:1.1,more:1,fav:'sea',o:{shirt:'#33353c',pants:'#33353c',long:1},x:b=>{dome(b,'#c8161d',.14,.43);brim(b,'#a80f16',.15,.5);b.add(puff(.18,.2,.05,.02),'#f2b63a',0,HH+.36,.38,1,1,1,-.35);for(const y of[.5,.66])b.add(G3.cyl,'#e8e04a',0,y,0,.258,.035,.212).add(G3.cyl,'#dfe3e5',0,y,0,.26,.012,.214)}},
+ teacher:{n:'ครู',t:'สุภาพ ให้คะแนนแฟร์',pm:1.15,tp:1.1,fav:'etc',o:{shirt:'#b8a06a',pants:'#a08a56',long:1},x:b=>{specs(b);collar(b,'#cbb582');buttons(b,'#f2b63a');for(const s of[-1,1])b.add(G3.box,'#2c1a14',s*.2,.8,0,.12,.03,.12,0,0,-.4*s).add(G3.box,'#f2b63a',s*.2,.818,0,.08,.01,.03,0,0,-.4*s)}},
+ chef:{n:'เชฟ',t:'ลิ้นละเอียด ทิปหนัก',pm:.95,tp:1.5,fav:'sea',o:{shirt:'#fdfdfb',pants:'#3a3a40',long:1},x:b=>{b.add(G3.cyl,'#fff',0,HH+.3,-.02,.36,.2,.35);for(let i=0;i<7;i++)b.add(G3.sph,'#fff',i<6?Math.cos(i*PI/3)*.24:0,HH+.5,i<6?Math.sin(i*PI/3)*.24-.02:0,.2,.17,.2);for(const s of[-1,1])for(let i=0;i<3;i++)b.add(G3.lo,'#2c1a14',s*.06,.54+i*.075,.205,.015);b.add(G3.cyl,'#d5161d',0,.795,0,.13,.05,.12).add(G3.sph,'#d5161d',0,.77,.14,.05,.04,.03)}},
+ athlete:{n:'นักกีฬา',t:'เน้นโปรตีน สั่งเยอะ',pm:1.1,tp:1,more:1,fav:'meat',o:{shirt:'#1f8a5a',pants:'#fdfdfb'},x:b=>{b.add(G3.cyl,'#fff',0,HH+.17,-.01,.392,.07,.375);b.add(G3.box,'#fff',-.045,.65,.2,.03,.13,.02).add(G3.box,'#fff',.045,.71,.2,.08,.025,.02).add(G3.box,'#fff',.07,.645,.2,.027,.14,.02);for(const s of[-1,1])b.add(G3.box,'#fff',s*.24,.62,0,.02,.3,.06)}},
+ artist:{n:'ศิลปิน',t:'นั่งชิล ทิปตามอารมณ์',pm:1.3,tp:1.3,slow:1.2,fav:'veg',o:{shirt:'#fdfaf2',pants:'#33353c',long:1},x:b=>{for(let i=0;i<4;i++){const y=.48+i*.075,r=Math.sqrt(Math.max(0,1-((y-.62)/.27)**2));b.add(G3.cyl,'#2b3a5e',0,y,0,.253*r+.004,.028,.203*r+.004)}b.add(G3.sph,'#26242c',-.06,HH+.33,-.02,.43,.12,.42,0,0,.16).add(G3.stem,'#26242c',-.1,HH+.46,-.02,.02,.08,.02);b.add(G3.cyl,'#d8433a',0,.8,0,.13,.05,.12)}},
+ vendor:{n:'แม่ค้า',t:'ต่อรองเก่ง ทิปน้อย',pm:1.1,tp:.8,fav:'etc',o:{shirt:'#f08ab0',pants:'#5a4638',girl:1},x:b=>{b.add(puff(.36,.42,.06,.025),'#3f8a4a',0,.56,.19,1,1,1,-.05).add(puff(.2,.12,.04,.015),'#f6d36b',0,.5,.235);for(const s of[-1,1])b.add(G3.box,'#3f8a4a',s*.12,.77,.12,.035,.14,.03,-.6);dome(b,'#f6d36b',.13,.415);for(let i=0;i<9;i++){const a=i*.7;b.add(G3.lo,'#d8433a',Math.cos(a)*.33,HH+.32,Math.sin(a)*.32-.02,.035)}}},
+ pilot:{n:'นักบิน',t:'ทิปหนัก ชอบของทะเล',pm:.95,tp:1.6,fav:'sea',o:{shirt:'#fdfdfb',pants:'#1f2a44',long:1},x:b=>{peak(b,'#1f2a44','#17161a');tie(b,'#17161a');for(const s of[-1,1]){b.add(G3.box,'#1f2a44',s*.2,.8,0,.12,.03,.13,0,0,-.4*s);for(const q of[-.035,0,.035])b.add(G3.box,'#f2b63a',s*.2,.818,q,.1,.01,.012,0,0,-.4*s)}b.add(G3.box,'#f2b63a',.12,.69,.19,.1,.025,.015,0,.3)}},
+ coder:{n:'โปรแกรมเมอร์',t:'นั่งนาน ชอบเส้นกับลูกชิ้น',pm:1.3,tp:1.05,slow:1.25,fav:'etc',o:{shirt:'#7d8794',pants:'#2f3440',long:1},x:b=>{specs(b);b.add(G3.sph,'#6b7480',0,.8,-.14,.24,.13,.16);for(const s of[-1,1])b.add(G3.cyl,'#26242c',s*.39,HH,0,.11,.08,.11,0,0,PI/2).add(G3.stem,'#fff',s*.05,.7,.2,.008,.12,.008);b.add(G3.arc,'#26242c',0,HH+.02,0,.42,.42,.16);b.add(puff(.24,.1,.06,.03),'#6b7480',0,.52,.19)}}
+};
+/* game.js: ระบบเกม */
+const $=i=>document.getElementById(i),F=n=>Math.round(n).toLocaleString('en-US'),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// รหัส: [ชื่อ, หมวด, บวกราคาต่อหัว, ค่าปลดล็อก, เลเวล, คำบรรยาย, สีน้ำซุป]
+const M={
+ clear:['ซุปน้ำใส','soup',4,0,1,'กระดูกไก่เคี่ยว หัวไชเท้าหวาน','#e8b84e'],black:['ซุปน้ำดำ','soup',5,0,1,'โป๊ยกั๊ก อบเชย หอมเครื่องยา','#3f1a0c'],tomyum:['ซุปต้มยำ','soup',9,900,2,'กุ้ง ใบมะกรูด เปรี้ยวเผ็ดถึงใจ','#ee5a1c'],bone:['ซุปกระดูกหมู','soup',12,2600,5,'เคี่ยวข้ามคืนจนขาวนวล','#f8ecd4'],kimchi:['ซุปกิมจิ','soup',14,5200,8,'เผ็ดอมเปรี้ยว ใส่เต้าหู้','#e0451f'],mala:['ซุปหม่าล่า','soup',18,9000,11,'ชาลิ้นด้วยพริกเสฉวน','#a81210'],
+ pork:['หมูสไลซ์','meat',5,0,1,'สันคอติดมันนุ่ม'],chicken:['ไก่สไลซ์','meat',5,500,2,'อกไก่หมักนุ่ม ไม่มัน'],bacon:['เบคอนหมู','meat',8,1500,3,'สามชั้นลายสวย จุ่มแล้วหอม'],bounce:['หมูเด้ง','meat',9,2200,4,'หมักกระเทียมพริกไทย เด้งสู้ฟัน'],liver:['ตับหมู','meat',7,1800,4,'สไลซ์บาง จุ่มแป๊บเดียว'],beef:['เนื้อหินอ่อน','meat',20,7500,9,'มันแทรกละลายในปาก'],
+ shrimp:['กุ้งสด','sea',12,2800,5,'ตัวโต เนื้อแน่น หวาน'],squid:['ปลาหมึก','sea',10,2400,5,'วงหนา กรุบกำลังดี'],crab:['ปูอัด','sea',6,1000,3,'ขวัญใจเด็กทุกโต๊ะ'],mussel:['หอยแมลงภู่','sea',11,3600,7,'ตัวอ้วน เนื้อสีส้ม'],salmon:['แซลมอน','sea',22,9800,12,'หั่นหนา ลายไขมันชัด'],
+ veg:['ผักรวม','veg',4,0,1,'กะหล่ำ ผักกาดขาว แคร์รอต'],morning:['ผักบุ้ง','veg',4,400,1,'ต้นอวบ กรอบ'],corn:['ข้าวโพดหวาน','veg',5,700,2,'ทำให้น้ำซุปหวานขึ้น'],mush:['เห็ดรวม','veg',7,1300,3,'เห็ดหอมกับเห็ดเข็มทอง'],
+ ball:['ลูกชิ้นหมู','etc',5,0,1,'ลูกโต เนื้อเน้น'],noodle:['วุ้นเส้น','etc',4,0,1,'ดูดน้ำซุปจนอร่อย'],egg:['ไข่ไก่สด','etc',4,450,1,'ตอกใส่ชาม คลุกน้ำจิ้ม'],tofu:['เต้าหู้ไข่','etc',5,800,2,'นิ่ม เนียน ละมุน'],jade:['บะหมี่หยก','etc',7,1400,4,'เส้นเหนียวนุ่ม'],dump:['เกี๊ยวอากง','etc',13,4200,7,'ห่อมือทุกตัว สูตรลับ'],
+ fries:['เฟรนช์ฟรายส์','snack',3,0,1,'ทอดร้อนๆ กรอบนอกนุ่มใน'],spring:['ปอเปี๊ยะทอด','snack',4,600,2,'ไส้วุ้นเส้นหมูสับ จิ้มบ๊วย'],wonton:['เกี๊ยวทอด','snack',5,1200,3,'กรอบแตกในคำเดียว'],siu:['ขนมจีบ','snack',7,2400,5,'หมูกุ้งแน่นๆ จากเข่ง'],bao:['ซาลาเปา','snack',8,3400,7,'แป้งฟู ไส้หมูแดง'],fchick:['ไก่ทอดอากง','snack',11,5400,9,'หนังกรอบ เนื้อฉ่ำ'],
+ oliang:['โอเลี้ยง','drink',3,0,1,'กาแฟโบราณ เข้มหวาน'],kek:['น้ำเก๊กฮวย','drink',4,500,2,'ต้มเอง หอมชื่นใจ'],red:['น้ำแดงโซดา','drink',5,1000,3,'ซ่าๆ ขวัญใจเด็ก'],tea:['ชาไทยเย็น','drink',8,1600,4,'เข้มข้น หวานมัน'],matcha:['มัทฉะนมสด','drink',12,4600,8,'ชาเขียวแท้ ฟองนมนุ่ม'],
+ jelly:['เฉาก๊วยน้ำแข็ง','sweet',3,0,1,'เหนียวนุ่ม โรยน้ำตาลทรายแดง'],melon:['แตงโมเย็น','sweet',4,700,2,'หั่นชิ้นพอดีคำ หวานฉ่ำ'],shave:['น้ำแข็งไส','sweet',7,1900,5,'ราดน้ำแดง นมข้น เครื่องแน่น'],mango:['ข้าวเหนียวมะม่วง','sweet',16,8200,11,'มะม่วงน้ำดอกไม้ กะทิหอม'],ice:['ไอศกรีม','sweet',12,3800,8,'สตรอว์เบอร์รี นม มัทฉะ'],bualoi:['บัวลอยกะทิ','sweet',15,6200,10,'แป้งนุ่ม กะทิสดร้อนๆ']};
+const CAT={soup:'น้ำซุป',meat:'เนื้อ',sea:'ทะเล',veg:'ผัก',etc:'ลูกชิ้นและเส้น',snack:'ของกินเล่น',drink:'เครื่องดื่ม',sweet:'ของหวาน'},isBar=k=>['snack','drink','sweet'].includes(M[k][1]),FREE=['fries','oliang','jelly'];
+const DEF=()=>({coin:600,gem:10,xp:0,lv:1,day:1,size:0,tab:3,own:['clear','black','pork','veg','ball','noodle',...FREE],set:['clear','black','pork','veg','ball','noodle'],u:{tray:0,slot:0,fire:0,shoe:0,wait:1,clean:1,cash:1,bar:0,robot:1,prep:0},deco:{},met:{},hist:[],tot:{sale:0,tb:0,ppl:0,best:0},gift:'',buy:0});
+let G=DEF(),S=null,run=false,mute=false;
+const merge=d=>{const x=DEF(),u={...x.u,...d.u};u.wait=Math.max(1,u.wait);for(const k of['clean','cash','robot'])u[k]=Math.max(1,u[k]);const own=[...new Set([...(d.own||x.own),...FREE])].filter(k=>M[k]);let set=(d.set||x.set).filter(k=>M[k]&&!isBar(k));if(!set.some(k=>M[k][1]=='soup')||set.filter(k=>M[k][1]!='soup').length<3)set=[...new Set([...set,...x.set])].slice(0,6+u.slot);return Object.assign(x,d,{u,own,set,tot:{...x.tot,...d.tot},deco:{...d.deco},met:{...d.met}})};
+const loadLocal=()=>{try{const d=JSON.parse(localStorage.getItem(CLOUD.key())),o=JSON.parse(localStorage.getItem('sukee-akong-1'));if(d&&d.u)G=merge(d);else if(o&&o.money)G.coin+=Math.min(6000,o.money)}catch(e){}};
+const save=()=>{if(CLOUD.on)return CLOUD.queue(G);try{localStorage.setItem(CLOUD.key(),JSON.stringify(G))}catch(e){}};
+const patK=()=>1+DK('plant',.08)+DK('fish',.12),need=l=>60+l*45,price=()=>149+[...G.set,...G.own.filter(isBar)].reduce((a,k)=>a+M[k][2],0),stMax=()=>6+G.tab,wage=()=>(G.u.wait+G.u.clean+G.u.cash+G.u.bar-3)*150,maxSet=()=>6+G.u.slot,DK=(k,v)=>G.deco[k]?v:0;
+const RK=[[1,'ผู้จัดการมือใหม่'],[4,'ผู้จัดการตัวจริง'],[8,'เจ้าของร้านดัง'],[12,'เจ้าพ่อหม้อไฟ'],[18,'ตำนานสุกี้']];
+const UP=[['tray','กาน้ำชาต้อนรับ',[800,2400,6000],()=>'ลูกค้ารออาหารได้นานขึ้น 10%'],['slot','เพิ่มช่องเมนู',[1500,3500,8000,15000],l=>`จัดเมนูได้ ${6+l} อย่างต่อวัน`],['fire','เตาไฟแรง',[1200,4000,11000],()=>'ลูกค้ากินเสร็จไวขึ้น 12%'],['prep','มีดเล่มใหม่ของอากง',[1000,3200,8500],()=>'จัดจานสวย ทิปเพิ่ม 10%'],['shoe','รองเท้าคู่ใจอากง',[900,3000,9000],()=>'อากงเดินเร็วขึ้น 18%']];
+const ST=[['robot','หุ่นยนต์เสิร์ฟ',[0,8000,22000,45000],l=>`มี ${l} ตัว ยกจานที่จัดครบแล้วไปส่งโต๊ะ ไม่มีค่าแรง`],['wait','พนักงานเสิร์ฟ',[0,6000,16000,38000],l=>`มี ${l} คน ยกจานที่จัดครบแล้วไปส่งโต๊ะ`],['clean','พนักงานเก็บจาน',[0,7000,20000],l=>`มี ${l} คน เก็บจานและเช็ดโต๊ะ`],['cash','พนักงานคิดเงิน',[0],()=>'ประจำเคาน์เตอร์จ่ายเงิน 1 คน'],['bar','พนักงานเติมบาร์',[4500,15000],l=>l?`มี ${l} คน คอยเติมของที่บาร์`:'เติมของกินเล่น น้ำ และของหวานเอง']];
+const DC=[['plant','สวนกระถาง',1200,0,'ลูกค้ารอได้นานขึ้น 8%'],['lan','โคมแดงรอบร้าน',2600,0,'ทิปเพิ่ม 15%'],['fish','ตู้ปลามงคล',4800,0,'ลูกค้ารอได้นานขึ้น 12%'],['cat','แมวกวักยักษ์',0,30,'ลูกค้าเข้าร้านถี่ขึ้น 12%'],['neon','ไฟวิ่งรอบป้าย',0,55,'ลูกค้าเข้าร้านถี่ขึ้น 12%']];
+
+let AC;const snd=(...n)=>{if(mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();n.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.08;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.11,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.2)})}catch(e){}};
+const IMG={},JIMG={},JV={},im=(k,c='')=>`<img src="${IMG[k]}" alt="${M[k][0]}" class="${c}" draggable="false">`;
+
+/* ---------- ฉาก ---------- */
+let R3,scene,camera,sun,world,D,T=[],guests=[],workers=[],kong,GP=[],KG,SG,lowq=0;
+const cam={x:0,y:0,z:0,d:20,e:.7,px:0,pz:0,zm:1};
+const place=(first)=>{ // สร้างร้านตามขนาดปัจจุบัน
+  if(world){scene.remove(world);world.traverse(o=>{if(o.geometry&&!Object.values(dishCache).flat(2).includes(o.geometry))o.geometry.dispose()})}
+  world=buildWorld(G.size,G.deco,G.set,G.own);scene.add(world);D=world.userData;
+  while(T.length<G.tab){const t=tableMesh();scene.add(t.G);T.push({...t,i:T.length,st:'empty',need:[],inc:[],p:1,mx:1,g:null,key:''})}
+  while(T.length>G.tab)scene.remove(T.pop().G);
+  T.forEach((t,i)=>{Object.assign(t,D.tab(i));t.G.position.set(t.x,0,t.z)});
+  const r=Math.max(D.W,D.D)*.75+2;Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:1,far:60});sun.shadow.camera.updateProjectionMatrix();sun.position.set(-9,17,11);
+  staff()};
+const staff=()=>{workers.forEach(w=>w!==kong&&scene.remove(w.G));workers=[kong];let c=0;for(const k of['wait','clean','cash','bar','robot'])for(let i=0;i<G.u[k];i++){const rb=k=='robot',a=actor(SG[k],SG.leg,rb?1:1.12);a.kind=k;a.sp=rb?3.5:k=='wait'?3.1:3.3;
+    [a.hx,a.hz,a.hr]=k=='cash'?[D.sx,D.pz,-PI/2]:k=='bar'?[D.lx,D.bar(i*2),PI/2]:rb?[D.cx-1-i*.85,D.D/2-1.8,0]:[D.cx+(c%2?.12:-.12),-D.D/2+.8+c++*.6,-PI/2];
+    if(rb){a.glide=1;a.sit(true);a.body.position.y=0;a.G.add(mesh(SG.face,SG.faceM,false))}if(rb){a.load=new THREE.Group;a.G.add(a.load)}else if(k!='cash')giveTray(a,k!='bar');if(k=='clean'){a.dirt=0;a.pile=[0,1,2].map(i=>{const m=mesh(SG.pile);m.position.set([-.2,.18,0][i],.02+(i==2?.1:0),[.05,-.08,.12][i]);m.rotation.y=i*2;m.visible=false;a.tray.add(m);return m})}home(a);scene.add(a.G);workers.push(a)}};
+const home=a=>{a.G.position.set(a.hx,0,a.hz);a.G.rotation.y=a.hr};
+// ทางเดิน: แนวตั้งเดินได้ที่ทางขวา (cx) กับหน้าบาร์ (lx) แนวนอนเดินได้ที่หน้าโต๊ะแต่ละแถว
+const route=(a,x,z,cb,extra=[])=>{const{cx,lx,al}=D,pt=[],p=a.G.position;let px=p.x,pz=p.z;const go=(X,Z)=>{if(Math.abs(X-px)+Math.abs(Z-pz)>.04){pt.push([X,Z]);px=X;pz=Z}},near=q=>al.reduce((m,v)=>Math.abs(v-q)<Math.abs(m-q)?v:m);
+  if(a.out){a.out.forEach(q=>go(...q));a.out=null}if(a.tz!=null){go(px,a.tz);a.tz=null}
+  const L=v=>Math.abs(v-lx)<.45,C=v=>Math.abs(v-cx)<.45;
+  if(L(x)&&!L(px)){const q=C(px)&&!al.some(v=>Math.abs(v-pz)<.1)?near(z):pz;go(px,q);go(lx,q);go(x,z)}
+  else if(L(px)&&!L(x)){const q=al.some(v=>Math.abs(v-z)<.1)?z:near(pz);go(lx,q);if(q!=z){go(cx,q);go(cx,z)}go(x,z)}
+  else if(Math.abs(pz-z)<.25||C(px)&&C(x)||L(px)&&L(x))go(x,z);else{go(cx,pz);go(cx,z);go(x,z)}
+  a.path=pt.concat(extra);if(!a.path.length)a.path=[[x,z]];a.cb=cb;a.mv=1};
+
+/* ---------- ลูกค้า ---------- */
+const JK=Object.keys(JOB),mkJob=k=>{const v=JV[k],i=v.length>1&&rnd()<.5?1:0;return v[i]};
+const mkGroup=()=>{const n=pick([1,2,2,2,3,3,4,4]);let kids=n>2?(rnd()<.55?1+(n>3&&rnd()<.5):0):n==2&&rnd()<.2?1:0;
+  const job=pick(JK),J=JOB[job],same=!kids&&rnd()<.65,soups=G.set.filter(k=>M[k][1]=='soup'),mx=34*patK()*J.pm;
+  return{job,ps:[...Array(n)].map((_,i)=>{const cm=i&&kids-->0?Math.round(rnd(82,140)):0,v=cm?rnd()<.5?mkJob('student'):pick(GP):mkJob(!i||same?job:pick(JK)),a=actor(v.g,v.leg,cm?cm/165:.98);if(cm){a.kid=cm;a.sp=3}scene.add(a.G);guests.push(a);return a}),soup:pick(soups),p:mx,mx,sat:0,ph:0,rd:0}};
+const seatOut=g=>{const n=g.ps.length,used=new Set(S.q.flatMap(q=>q.seats||[]));for(let i=D.bench-n;i>=0;i--){const L=[...Array(n)].map((_,k)=>i+k);if(L.every(v=>!used.has(v)))return g.seats=L}return null};
+const bx=i=>-D.W/2+.66+i*.62;
+const toBench=(g,snap)=>g.ps.forEach((a,i)=>{const x=bx(g.seats[i]),z=D.D/2+.66,f=()=>{a.G.position.set(x,0,z);a.G.rotation.y=0;a.sit(true,1);g.here=1};if(snap)return f();a.path=[[x,D.D/2+1.5+(i%2)*.3],[x,z]];a.mv=1;a.cb=f});
+const SEAT=[[-1,-1],[1,-1],[-1,1],[1,1]];
+const sitIn=a=>{const[x,z,r]=a.seat;a.G.position.set(x,0,z);a.G.rotation.y=r;a.sit(true)};
+// เด็กต้องวัดส่วนสูงก่อน ทั้งครอบครัวจึงเข้าร้านพร้อมกัน: ต่ำกว่า 100 ซม. ฟรี, 100-130 ซม. ครึ่งราคา
+const kidK=cm=>!cm||cm>130?1:cm<100?0:.5,kidT=cm=>cm<100?'กินฟรี':cm<=130?'ครึ่งราคา':'ราคาเต็ม';
+const measure=(g,done)=>{const L=g.ps.filter(a=>a.kid),z=D.D/2;const one=()=>{const a=L.shift();if(!a)return done();const wait=()=>{if(S.meas){a.wait=.25;a.next=wait;return}S.meas={a,t:0};a.sit(false);a.path=[[a.G.position.x,z+1.55],[D.mx,z+1.55],[D.mx,z+.86]];a.mv=1;a.cb=()=>{a.G.rotation.y=0;S.meas.on=1;a.wait=1.5;a.next=()=>{S.meas=null;snd(880,1100);a.tz=z+1.55;if(L.length){a.path=[[D.mx-.1,z+1.7],[D.cx+.1,z+1.75]];a.mv=1;a.cb=null}one()}}};wait()};one()};
+const seatAt=(t,g,snap)=>{t.g=g;t.st='come';if(!snap&&g.ps.some(a=>a.kid))return measure(g,()=>enter(t,g));enter(t,g)};
+const enter=(t,g)=>{if(S){const f=!G.met[g.job];G.met[g.job]=(G.met[g.job]||0)+1;if(f){G.gem+=2;pop(t,`${JOB[g.job].n}มาครั้งแรก เพชร +2`,1);snd(660,880)}}let n=g.ps.length,c=0;const S2=n==2?[[-1,0],[1,0]]:n==1?[[-1,0]]:SEAT;g.ps.forEach((a,i)=>{const[sx,sz]=S2[i],x=t.x+sx*.98,z=t.z+sz*.33;a.sit(false);a.tz=D.D/2+1.55;a.seat=[x,z,-sx*PI/2];route(a,x,t.a,()=>{sitIn(a);if(++c==n){t.st='order';const J=JOB[g.job];t.need=[g.soup,...dishes(Math.min(3,1+(rnd()<.6||!!J.more)+(G.day>2&&rnd()<(J.more?.75:.4))),J.fav)];t.inc=[];t.sent=0;setP(t,46*J.pm*(1+G.u.tray*.1));snd(440)}},[[x,z]])})};
+const dishes=(n,fav)=>G.set.filter(k=>M[k][1]!='soup').map(k=>[rnd()-(M[k][1]==fav?.6:0),k]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1]);
+const setP=(t,s,f)=>{t.mx=t.p=s*(f?1:patK());t.claim=null};
+const bye=(a,i=0)=>{const s=i%2?1:-1;a.pose('idle');a.sit(false);route(a,D.cx,D.D/2+1.6,()=>{a.path=[[s*(D.W/2+14),D.D/2+1.9+i*.25]];a.mv=1;a.cb=()=>{scene.remove(a.G);guests.splice(guests.indexOf(a),1)}})};
+const goOut=(g,t)=>g.ps.forEach((a,i)=>{a.wait=0;a.next=null;if(t)a.tz=a.away?null:t.a;else a.tz=D.D/2+1.6;a.away=0;bye(a,i)});
+// กินเสร็จ คนหนึ่งไปจ่ายเงิน ที่เหลือออกไปก่อน
+const payX=k=>D.cx+(k?-.1-k*.75:.6);
+const goPay=t=>{const g=t.g,n=g.ps.length;S.pay.push({g,a:g.ps[0],amt:Math.round(g.ps.reduce((q,a)=>q+kidK(a.kid)*price(),0)),p:36*patK(),mx:36*patK()});g.ps.forEach((a,i)=>{a.pose('idle');a.sit(false);a.tz=t.a;if(i)bye(a,i)});line();t.g=null;t.on=[];t.need=[];t.st='dirty';t.claim=null;visT(t)};
+const line=()=>S.pay.forEach((q,k)=>{if(q.k===k)return;const first=q.k==null;q.k=k;const f=()=>{q.here=1;q.a.G.rotation.y=PI/2};if(first)route(q.a,payX(k),D.pz,f);else if(q.here){q.a.path=[[payX(k),D.pz]];q.a.mv=1;q.a.cb=f}else{q.a.path.push([payX(k),D.pz]);q.a.cb=f}});
+const take=late=>{const q=S.pay.shift(),g=q.g,n=g.ps.length,s=(g.sat+Math.max(0,q.p/q.mx))/(g.ph+1),tip=late?0:Math.round(clamp(s,.1,1.2)*n*28*(1+DK('lan',.15))*JOB[g.job].tp*(1+G.u.prep*.1));earn(q.amt+tip);S.tip+=tip;S.tb++;S.ppl+=n;G.xp+=n*10;pop({x:D.kx-.3,z:D.pz},'+'+F(q.amt+tip));if(late)msg('ลูกค้ารอจ่ายนาน วางเงินไว้ ไม่ให้ทิป');snd(660,880,1100);bye(q.a);line();lvl()};
+// ลูกค้าลุกไปหยิบของที่บาร์เอง
+const visit=(t,b)=>{const g=t.g,a=g.ps.find(a=>!a.away&&!a.been);if(!a)return;a.been=a.away=1;a.sit(false);a.pose('idle');a.tz=t.a;route(a,D.lx+rnd(-.12,.12),D.bar(b)+rnd(-.3,.3),()=>{a.G.rotation.y=-PI/2;a.wait=.9;a.next=()=>{const k=BARS[b][0],P={x:D.lx,z:D.bar(b)};if(S.st[b]>0){S.st[b]--;stock(b);const d=pick(G.own.filter(q=>M[q][1]==k));a.pose('hold');a.got=d;g.sat+=.12;pop(P,M[d][0],1)}else{g.sat-=.25;pop(P,'ของหมด!');snd(200)}
+  route(a,a.seat[0],t.a,()=>{sitIn(a);a.away=0;a.pose('eat');if(a.got){(t.on=t.on||[]).push(a.got);a.got=null;visT(t)}},[[a.seat[0],a.seat[1]]])}})};
+const stock=b=>{const B_=D.bars[b],r=S?S.st[b]/stMax():1;B_.ms.forEach((m,i)=>m.visible=i<Math.ceil(r*B_.ms.length))};
+const SL=[[.57,.02],[-.57,-.02],[.02,.49],[0,-.49]];
+const setFood=t=>{t.fd.clear();(t.on||[]).filter(k=>M[k][1]!='soup').slice(-4).forEach((k,i)=>{const m=dishMesh(k,1),[x,z]=SL[i];m.scale.setScalar(.165);m.position.set(x,.775,z);t.fd.add(m)})};
+const visT=t=>{const on=t.on||[],hot=on.some(k=>M[k][1]=='soup');t.br.material.color.copy(lin(hot?M[t.g?t.g.soup:'clear'][6]:'#5d6468'));t.ms.visible=t.st=='dirty';t.steam=hot&&t.st!='dirty';t.bits.visible=t.steam&&t.st=='eat';setFood(t)};
+
+/* ---------- งานของอากงและพนักงาน ---------- */
+const counter=()=>[D.cx+.2,D.cz];
+// จานที่อากงจัด: อยู่บนเขียง แล้วย้ายไปบนถาดอากงหรือชั้นวางหุ่นยนต์
+const PLT=[];
+const plate1=(j,k)=>{const m=dishMesh(k,1),n=(j.m=j.m||[]).length;m.scale.setScalar(.2);m.position.set(D.kx-.3+(n%2)*.42,1.05,D.cz+(n>1?.23:-.23));m.rotation.y=-PI/2;scene.add(m);PLT.push(m);j.m.push(m)};
+const loadOn=(a,j)=>(j.m||[]).forEach(m=>{const i=a.load.children.length;a.load.add(m);m.rotation.y=0;if(a.glide){m.scale.setScalar(.21);m.position.set((i%2?.15:-.15),[1.09,.77,.45][(i/2|0)%3],.04)}else{const l=i/4|0;m.scale.setScalar(.17);m.rotation.y=(i%2?-.2:.25);m.position.set((i%2?.185:-.185)+l*.03,.018+l*.1,(i%4<2?.145:-.145)+l*.02)}});
+const drop=j=>(j.m||[]).splice(0).forEach(m=>{m.parent&&m.parent.remove(m);PLT.splice(PLT.indexOf(m),1)});
+const freeBot=()=>workers.filter(a=>(a.kind=='robot'||a.kind=='wait')&&!a.job&&!a.ord).length>S.ready.length;
+// วางอาหารลงโต๊ะทีละจาน
+const serveOut=(a,t,q,done)=>{a.G.rotation.y=PI;a.pose('place');let i=0;const one=()=>{a.wait=a.glide?.26:.32;a.next=()=>{if(t.g!==q.g||t.st!='order')return done();const m=q.m.shift(),k=q.items[i++];if(m){m.parent&&m.parent.remove(m);PLT.splice(PLT.indexOf(m),1);if(M[k][1]=='soup'){t.br.material.color.copy(lin(M[k][6]));t.steam=true}else{const[x,z]=SL[Math.min(3,t.fd.children.length)];m.scale.setScalar(.165);m.position.set(x,.775,z);t.fd.add(m)}snd(480+i*70)}if(q.m.length)return one();perform(t,q,a);done()}};one()};
+// ยกจานที่อากงจัดเสร็จแล้วเท่านั้นไปส่งโต๊ะ
+const deliver=(a,px,pz)=>{const q=a.job=S.ready.shift(),t=T[q.i],back=()=>{drop(q);a.job=null;a.pose('idle')},f=()=>{a.G.rotation.y=PI/2;a.wait=.35;a.next=()=>{loadOn(a,q);a.pose('carry');if(t.g!==q.g)return back();route(a,t.x+(a.glide?.1:-.2),t.a,()=>serveOut(a,t,q,back))}};Math.hypot(a.G.position.x-px,a.G.position.z-pz)<.3?f():route(a,px,pz,f)};
+const fill=b=>{const c=Math.round((stMax()-S.st[b])*4);S.st[b]=stMax();S.sale-=c;S.cost+=c;G.coin=Math.max(0,G.coin-c);stock(b);snd(500,630,760);pop({x:D.lx,z:D.bar(b)},'เติมแล้ว')};
+const perform=(t,j,who)=>{if(j.t!='clean'&&t.g!==j.g)return;
+  if(j.t=='serve'&&t.st=='order'){const it=j.all?t.need.slice():j.items;it.forEach(k=>{let i=t.need.indexOf(k);if(i>=0){t.need.splice(i,1);(t.on=t.on||[]).push(k)}i=t.inc.indexOf(k);if(i>=0)t.inc.splice(i,1)});snd(523,659);
+    if(!t.need.length){t.g.sat+=t.p/t.mx;t.g.ph++;t.st='eat';t.g.ps.forEach(a=>a.pose('eat'));t.el0=0;t.plan=t.g.rd?[]:[[1.2,rnd()<.6?0:1],[3.2,rnd()<.4?1:2]].slice(0,Math.min(2,t.g.ps.length));setP(t,(9+rnd(4))*(1-G.u.fire*.12)*(JOB[t.g.job].quick||JOB[t.g.job].slow||1),1);if(j.pl){S.combo++;S.maxc=Math.max(S.maxc,S.combo);if(S.combo>1){const b=Math.min(10,S.combo)*6;earn(b);S.tip+=b;pop(t,`คอมโบ ${S.combo} +${b}`)}}}visT(t)}
+  else if(j.t=='clean'&&t.st=='dirty'){t.st='empty';t.claim=null;visT(t);snd(500,700)}};
+const earn=n=>{S.sale+=n;G.coin+=n};
+const lvl=()=>{while(G.xp>=need(G.lv)){G.xp-=need(G.lv);G.lv++;G.gem+=5;msg(`เลเวลอัป! เลเวล ${G.lv} ได้เพชร 5 เม็ด`);snd(523,659,784,1046)}};
+/* ผู้เล่นคืออากง: เลือกโต๊ะ กดอาหารลงช่องเอง ครบแล้วกดเสิร์ฟทีเดียว */
+const lack=t=>{const w=t.need.slice();t.inc.forEach(k=>{const i=w.indexOf(k);if(i>=0)w.splice(i,1)});return w};
+const curT=()=>S&&S.cur!=null?T[S.cur]:null,openT=t=>t.st=='order'&&!t.sent;
+const setBoard=()=>{drop(S.bd);const t=curT();if(t)t.inc.forEach(k=>plate1(S.bd,k))};
+const choose=i=>{if(S.cur===i)return;S.cur=i;setBoard();drawSlots()};
+const keepCur=()=>{const t=curT();if(t&&openT(t)&&t.g===S.cg)return;const n=T.filter(openT).sort((a,b)=>a.p-b.p)[0];S.cur=null;S.cg=n?n.g:null;if(n)choose(n.i);else{drop(S.bd);drawSlots()}};
+const put=k=>{const t=curT();if(!t)return msg('ยังไม่มีโต๊ะสั่งอาหาร');if(!lack(t).length)return msg('ครบทุกช่องแล้ว กดเสิร์ฟได้เลย');
+  if(!lack(t).includes(k)){S.combo=0;snd(200,160);$('slots').classList.remove('no');void $('slots').offsetWidth;$('slots').classList.add('no');return msg(`โต๊ะ ${t.i+1} ไม่ได้สั่ง${M[k][0]}${t.inc.includes(k)?'เพิ่ม':''}`)}
+  t.inc.push(k);plate1(S.bd,k);const c=Math.round(3+M[k][2]*.6);S.sale-=c;S.cost+=c;G.coin=Math.max(0,G.coin-c);snd(480+t.inc.length*90);
+  const a=kong;if(!a.path.length&&!(a.wait>0)&&!S.J.some(q=>q.got)){a.G.rotation.y=PI/2;a.pose('eat');a.wait=.25;a.next=()=>a.pose('idle')}drawSlots()};
+const serve=()=>{const t=curT();if(!run||!t)return;const w=lack(t);if(w.length)return msg('ยังขาด'+w.map(k=>M[k][0]).join(' '));
+  const j={t:'serve',i:t.i,g:t.g,items:t.need.slice(),n:t.need.length,pl:1,m:S.bd.m||[]};
+  // เรียงจานตามออเดอร์ แล้วยกขึ้นชั้นรอเสิร์ฟ
+  const inc=t.inc.slice();j.m=j.items.map(k=>{const i=inc.indexOf(k);inc.splice(i,1);return S.bd.m.splice(i,1)[0]});S.bd={m:[]};j.m.forEach((m,i)=>{m.scale.setScalar(.14);m.position.set(D.kx+.3,1.54+S.ready.length*.16,D.cz-.39+i*.26)});
+  t.inc=t.need.slice();t.sent=1;const more=T.some(openT)||S.J.length;if(more&&freeBot())S.ready.push(j);else{j.got=1;S.J.push(j)}snd(660,880,990);S.cur=null;keepCur();drawPlay()};
+const kongDo=()=>{const J=S.J,a=kong;if(a.path.length||a.wait>0)return;
+  for(const j of J.slice())if(j.t=='serve'&&T[j.i].g!==j.g){drop(j);J.splice(J.indexOf(j),1);a.pose('idle')}
+  if(S.prep&&!J.length){S.prep=0;msg(G.day<3?'แตะอาหารลงช่องให้ครบตามที่โต๊ะสั่ง แล้วกดเสิร์ฟ':'เปิดประตูรับลูกค้าแล้ว!');snd(523,784)}
+  const[x,z]=counter(),at=Math.hypot(a.G.position.x-x,a.G.position.z-z)<.3,go=f=>at?f():route(a,x,z,f);
+  if(!J.length){a.pose('idle');if(!at)route(a,x,z,()=>a.G.rotation.y=PI/2);return}
+  const j=J.find(q=>q.up)||J.find(q=>q.t=='serve')||J[0],end=j=>{drop(j);J.splice(J.indexOf(j),1);if(!J.some(q=>q.up))a.pose('idle')};
+  if(j.t=='serve'){if(!j.up)return go(()=>{a.G.rotation.y=PI/2;a.wait=.2;a.next=()=>{j.up=1;loadOn(a,j);a.pose('carry')}});a.pose('carry');const t=T[j.i];return route(a,t.x,t.a,()=>serveOut(a,t,j,()=>{end(j);a.wait=.15}))}
+  if(j.t=='fill'){if(!j.up)return go(()=>{a.G.rotation.y=PI/2;a.pose('eat');const L=J.filter(q=>q.t=='fill');a.wait=.5+L.length*.35;a.next=()=>{L.forEach(q=>{q.got=q.up=1;for(const k of G.own.filter(k=>M[k][1]==BARS[q.i][0]).slice(-(L.length>1?1:2)))plate1(q,k);loadOn(a,q)});a.pose('carry')}});
+    return route(a,D.lx,D.bar(j.i),()=>{a.G.rotation.y=-PI/2;a.pose('place');a.wait=.45;a.next=()=>{fill(j.i);end(j);if(J.some(q=>q.up))a.pose('carry')}})}
+  const t=T[j.i];route(a,t.x+.25,t.a,()=>{a.G.rotation.y=PI;perform(t,j,a);end(j);a.wait=.18})};
+const staffDo=a=>{if(a.path.length||a.wait>0)return;const f=t=>!t.claim&&!S.J.some(j=>j.i==t.i&&(j.t=='serve'||j.t=='clean'));let j,t;
+  if(a.kind=='robot'){const[x,z]=counter(),px=x-.55,pz=z+(a.hx<D.cx-1.5?-.35:.35),near=Math.hypot(a.G.position.x-px,a.G.position.z-pz)<.3;
+    if(!a.job&&S.ready.length)return deliver(a,px,pz);
+    if(!a.job&&curT()&&curT().inc.length&&!workers.some(w=>w!==a&&w.kind=='robot'&&w.std&&!w.job)){a.std=1;if(!near)route(a,px,pz,()=>a.G.rotation.y=PI/2);return}
+    a.std=0;if(!a.job&&Math.hypot(a.G.position.x-a.hx,a.G.position.z-a.hz)>.2)route(a,a.hx,a.hz,()=>a.G.rotation.y=0);return}
+  if(a.kind=='cash'){if(S.pay[0]&&S.pay[0].here){a.wait=1.2;a.next=()=>{if(S.pay[0]&&S.pay[0].here)take()}}return}
+  if(a.kind=='bar'){const b=[0,1,2].filter(b=>S.st[b]<stMax()*.6&&!S.bc[b]&&!S.J.some(j=>j.t=='fill'&&j.i==b)).sort((x,y)=>S.st[x]-S.st[y])[0];if(b!=null){S.bc[b]=1;const[x,z]=counter();return route(a,x-.1,z-.8,()=>{a.wait=.8;a.next=()=>{const q={};G.own.filter(k=>M[k][1]==BARS[b][0]).slice(-4).forEach(k=>plate1(q,k));loadOn(a,q);a.pose('carry');route(a,D.lx,D.bar(b),()=>{a.G.rotation.y=-PI/2;a.pose('place');a.wait=.5;a.next=()=>{drop(q);fill(b);S.bc[b]=0;a.pose('idle')}})}})}}
+  else 
+  if(a.kind=='wait'){const[x,z]=counter();if(S.ready.length)return deliver(a,x-.2,z-.75)}
+  else{const pile=()=>a.pile.forEach((m,i)=>m.visible=i<a.dirt),d=T.filter(t=>t.st=='dirty'&&f(t));t=a.dirt<3&&d[0];
+    if(t){t.claim=a;j={t:'clean',i:t.i,g:t.g};a.pose(a.dirt?'carry':'idle');return route(a,t.x-.3,t.a,()=>{a.G.rotation.y=PI;a.pose('place');a.wait=.7;a.next=()=>{perform(t,j,a);if(t.claim===a)t.claim=null;a.dirt++;pile();a.pose('carry')}})}
+    if(a.dirt){a.pose('carry');return route(a,D.cx+.1,-D.D/2+1.1,()=>{a.G.rotation.y=PI/2;a.wait=.4;a.next=()=>{a.dirt=0;pile();a.pose('idle');snd(330,300)}})}}
+  if(Math.hypot(a.G.position.x-a.hx,a.G.position.z-a.hz)>.4)route(a,a.hx,a.hz,()=>a.G.rotation.y=a.hr)};
+const tapT=i=>{const t=T[i];if(!run||!t)return;
+  if(t.st=='order'){if(t.sent)return msg('โต๊ะนี้กำลังไปเสิร์ฟ');if(S.cur===i&&!lack(t).length)return serve();S.cg=t.g;choose(i);snd(560);msg(`จัดอาหารให้โต๊ะ ${i+1} ${JOB[t.g.job].n}`)}
+  else if(t.st=='dirty'&&!t.claim&&!S.J.some(j=>j.i==i&&j.t=='clean')){S.J.push({t:'clean',i});snd(600)}
+  else if(t.st=='eat')msg('โต๊ะนี้กำลังกินอร่อย')};
+
+const tapBar=b=>{if(!run)return;if(S.bc[b]||S.J.some(j=>j.t=='fill'&&j.i==b))return;if(S.st[b]>=stMax())return msg(BARS[b][1]+'ยังเต็มอยู่');S.J.push({t:'fill',i:b});snd(600)};
+const tapPay=()=>run&&msg('พนักงานคิดเงินดูแลเคาน์เตอร์ให้แล้ว');
+
+/* ---------- รอบวัน ---------- */
+const LEN=100;
+const missions=()=>{const n=Math.round(4+G.tab*1.1),s=Math.round(n*2.2*price()/100)*100,k=[['คอมโบเสิร์ฟครบ',4,()=>S.maxc],['ทิปรวม (บาท)',120+G.tab*50,()=>S.tip],['ดูแลลูกค้า (คน)',Math.round(n*2.4),()=>S.ppl]][G.day%3];return[['เสิร์ฟลูกค้า (โต๊ะ)',n,()=>S.tb],['ยอดขาย (บาท)',s,()=>S.sale],k]};
+const drawMis=()=>{const m=missions();$('mis').innerHTML=`<h2>ภารกิจวันที่ ${G.day}</h2>`+m.map(([n,g,f])=>{const v=S?Math.max(0,f()):0;return`<p class="${v>=g?'ok':''}"><i></i><span>${n}<small>${F(Math.min(v,g))} / ${F(g)}</small></span></p>`}).join('')};
+const clearAll=()=>{guests.forEach(a=>scene.remove(a.G));guests=[];T.forEach(t=>{Object.assign(t,{st:'empty',g:null,need:[],inc:[],on:[],claim:null,p:1,mx:1});visT(t)});workers.forEach(a=>{a.path=[];a.cb=a.next=a.out=null;a.wait=0;a.mv=0;a.tz=null;a.pose('idle');a.job=null;a.ord=0;if(a.pile){a.dirt=0;a.pile.forEach(m=>m.visible=false)}if(a!==kong)home(a)});PLT.splice(0).forEach(m=>m.parent&&m.parent.remove(m));[0,1,2].forEach(b=>D.bars[b].ms.forEach(m=>m.visible=true))};
+const demo=()=>{clearAll();T.forEach((t,i)=>{if(i%3==2)return;const g=mkGroup();seatAt(t,g,1);g.ps.forEach(a=>{const f=a.cb;a.path=[];a.cb=null;a.mv=0;f();a.pose('eat')});t.st='eat';t.need=[];t.on=[g.soup,...dishes(3)];t.p=t.mx=1;visT(t)});for(const s of[0,5]){const g=mkGroup();if(s+g.ps.length<=D.bench){g.seats=g.ps.map((_,i)=>D.bench-1-s-i);toBench(g,1)}}kong.G.position.set(D.cx-Math.min(3.4,D.W*.3),0,D.D/2+2);kong.G.rotation.y=.12;kong.pose('wave');const rb=workers.find(w=>w.kind=='robot');if(rb){rb.G.position.set(kong.G.position.x-1.45,0,D.D/2+1.9);rb.G.rotation.y=.25;['shrimp','veg'].forEach(k=>{const m=dishMesh(k,1),j={m:[m]};PLT.push(m);loadOn(rb,j)})}};
+const startDay=()=>{clearAll();S={t:LEN,sale:0,tip:0,tb:0,ppl:0,lost:0,combo:0,maxc:0,cost:0,q:[],J:[],next:.3,k:0,end:0,pay:[],st:[0,0,0],bc:[0,0,0],prep:1,ready:[],meas:null,cur:null,cg:null,bd:{m:[]},miss:0};S.J=[0,1,2].map(i=>({t:'fill',i}));[0,1,2].forEach(stock);const[x,z]=counter();kong.G.position.set(x,0,z);kong.G.rotation.y=-PI/2;kong.G.scale.setScalar(1.22);cam.px=cam.pz=0;cam.zm=1;$('ov').hidden=$('home').hidden=$('top').hidden=$('mis').hidden=$('say').hidden=true;$('play').hidden=false;run=true;kI='';drawSlots();drawPlay();msg('อากงกำลังจัดอาหารขึ้นบาร์ก่อนเปิดร้าน');snd(523,784)};
+const step=dt=>{
+  if(S.prep){kongDo();return}
+  S.t=Math.max(0,S.t-dt);S.k=Math.max(0,S.k-dt);
+  if(S.t>0){S.next-=dt;if(S.next<=0){if(S.q.length<6){const g=mkGroup();if(seatOut(g)){g.ps.forEach((a,i)=>a.G.position.set(-D.W/2-7-i*.6,0,D.D/2+1.6+(i%2)*.5));S.q.push(g);toBench(g)}else g.ps.forEach(a=>{scene.remove(a.G);guests.splice(guests.indexOf(a),1)})}S.next=Math.max(2.8,24/G.tab)*(1-DK('cat',.12)-DK('neon',.12))*rnd(.8,1.2)}}
+  else if(S.q.length){S.q.forEach(g=>goOut(g));S.q=[];msg('ปิดรับลูกค้าแล้ว เคลียร์โต๊ะที่เหลือ')}
+  const e=T.find(t=>t.st=='empty'),qi=S.q.findIndex(g=>g.here);if(e&&qi>=0)seatAt(e,S.q.splice(qi,1)[0]);
+  S.q=S.q.filter(g=>{if(g.here)g.p-=dt*.8;if(g.p<=0){lost(g);goOut(g);return false}return true});
+  S.pay.forEach(q=>{if(q.here)q.p-=dt});if(S.pay[0]&&S.pay[0].p<=0)take(1);
+  T.forEach(t=>{
+    if(t.st=='order'){t.p-=dt*(t.claim||t.sent?.25:1);if(t.p<=0){const g=t.g;lost(g,t);t.g=null;t.on=[];t.need=[];t.inc=[];t.st='dirty';t.claim=null;goOut(g,t);visT(t)}}
+    else if(t.st=='eat'){t.p-=dt;t.el0+=dt;while(t.plan[0]&&t.el0>t.plan[0][0])visit(t,t.plan.shift()[1]);if(t.p<=0&&!t.g.ps.some(a=>a.away)){t.g.ps.forEach(a=>a.pose('idle'));if(!t.g.rd&&S.t>4&&rnd()<.45){t.g.rd=1;t.need=dishes(1+(rnd()<.5),JOB[t.g.job].fav);t.inc=[];t.sent=0;t.st='order';setP(t,40*JOB[t.g.job].pm*(1+G.u.tray*.1));snd(700,700)}else{goPay(t);snd(784)}}}});
+  keepCur();kongDo();workers.forEach(a=>a!==kong&&staffDo(a));
+  if(S.t<=0&&!S.q.length&&!S.pay.length&&T.every(t=>t.st=='empty'||t.st=='dirty')&&!S.end){S.end=1;setTimeout(endDay,900)}};
+const lost=(g,t)=>{S.lost++;S.combo=0;snd(220,160);if(t)pop(t,'ลูกค้าหนี!');else msg('ลูกค้าในคิวรอไม่ไหว กลับไปแล้ว')};
+const endDay=()=>{run=false;const m=missions(),ok=m.filter(([,g,f])=>f()>=g).length,rc=ok*(250+G.day*50),rg=ok*3,wg=wage();G.coin=Math.max(0,G.coin+rc-wg);G.gem+=rg;G.hist=[...G.hist,Math.round(S.sale)].slice(-10);const q=G.tot;q.sale+=S.sale;q.tb+=S.tb;q.ppl+=S.ppl;q.best=Math.max(q.best,S.sale);const s=S,d=G.day;G.day++;save();snd(523,659,784,1046);
+  panel(`ปิดร้านวันที่ ${d}`,`<div class="big">${F(s.sale)} บาท</div><div class="sum"><span>เสิร์ฟสำเร็จ</span><b>${s.tb} โต๊ะ (${s.ppl} คน)</b><span>ลูกค้าหนี</span><b>${s.lost} กลุ่ม</b><span>ทิปและคอมโบ (รวมในยอดแล้ว)</span><b>${F(s.tip)}</b><span>ค่าวัตถุดิบ (หักแล้ว)</span><b>${F(s.cost)}</b><span>ค่าแรงพนักงาน</span><b>${wg?'-'+F(wg):0}</b><span>ภารกิจสำเร็จ ${ok} จาก 3</span><b>+${F(rc)} และเพชร ${rg}</b></div><button class="buy red w" id="x1">กลับไปดูแลร้าน</button>`,goHome);$('x1').onclick=goHome};
+const goHome=()=>{S=null;run=false;$('ov').hidden=$('play').hidden=true;$('home').hidden=$('top').hidden=$('mis').hidden=$('say').hidden=false;cam.px=cam.pz=0;cam.zm=1;kong.G.scale.setScalar(1.5);demo();hud();save()};
+
+/* ---------- หน้าจอ ---------- */
+let mT,kI='',kH='';const msg=m=>{if($('play').hidden)return;$('msg').textContent=m;clearTimeout(mT);mT=setTimeout(()=>$('msg').textContent='',3200)};
+const hud=()=>{$('hRank').textContent=RK.filter(r=>G.lv>=r[0]).pop()[1];$('hLv').textContent='เลเวล '+G.lv;$('hXp').style.transform=`scaleX(${G.xp/need(G.lv)})`;$('hCoin').textContent=F(G.coin);$('hGem').textContent=F(G.gem);$('cus').textContent=`${LV[G.size].n} ${G.tab}/${D.cap} โต๊ะ`;$('mIc').src=IMG[G.set.find(k=>M[k][1]!='soup')];drawMis();$('go').querySelector('span').textContent='เปิดร้านวันที่ '+G.day};
+let sK='';const drawSlots=()=>{const t=curT(),r=t?t.inc.slice():[],L=t?t.need.map(k=>{const i=r.indexOf(k);if(i>=0)r.splice(i,1);return[k,i>=0]}):[],ok=t&&L.every(x=>x[1]),k=t?t.i+L.join():'';if(k==sK&&$('slots').children.length)return;sK=k;
+  $('slt').textContent=t?`โต๊ะ ${t.i+1} ${JOB[t.g.job].n}${ok?' ครบแล้ว!':` เหลืออีก ${L.filter(x=>!x[1]).length} ช่อง`}`:'รอลูกค้าสั่งอาหาร';
+  $('slots').innerHTML=[0,1,2,3].map(i=>L[i]?`<button data-k="${L[i][0]}" class="${L[i][1]?'in':'gh'}" aria-label="${M[L[i][0]][0]} ${L[i][1]?'จัดแล้ว แตะเพื่อเอาออก':'ยังว่าง'}">${im(L[i][0])}</button>`:'<button class="x" tabindex="-1" aria-label="ไม่ใช้ช่องนี้"></button>').join('');$('srv').disabled=!ok;$('srv').classList.toggle('on',!!ok);drawItems()};
+const drawItems=()=>{const t=curT(),w=new Set(G.day<3&&t?lack(t):[]),n=G.set.length,k=[...w].join()+innerWidth;if(k==kI)return;kI=k;$('items').style.gridTemplateColumns=`repeat(${innerWidth>720?n:n<7?3:n<9?4:5},minmax(0,1fr))`;$('items').innerHTML=G.set.map(d=>`<button data-k="${d}" class="${w.has(d)?'hint':''}">${im(d)}${M[d][0]}</button>`).join('')};
+const pv=new V(),proj=(x,y,z)=>{pv.set(x,y,z).project(camera);return[(pv.x+1)/2*innerWidth,(1-pv.y)/2*innerHeight]};
+const pop=(t,s,sm)=>{const[x,y]=proj(t.x,1.9,t.z),e=document.createElement('div');e.className='pop'+(sm?' s':'');e.textContent=s;e.style.left=x+'px';e.style.top=y+'px';$('bub').append(e);setTimeout(()=>e.remove(),1300)};
+const XB=[{y:2.3,f:()=>{const m=S.meas;return m&&m.on?[m.t<.6?'กำลังวัด...':`${m.a.kid} ซม. ${kidT(m.a.kid)}`,'bb sm lo']:['','bb']},at:()=>[D.mx,D.D/2+.5],r:()=>1,go:()=>{}},{y:2.35,f:()=>{const n=S.pay.filter(q=>q.here).length;return n>1?[`รอจ่าย ${n} คิว<u><i></i></u>`,'bb sm']:['','bb']},at:()=>[D.kx-.2,D.pz],r:()=>S.pay[0]?S.pay[0].p/S.pay[0].mx:1,go:()=>tapPay()},...[0,1,2].map(b=>({y:2.1,f:()=>{const g=S.bc[b]||S.J.some(j=>j.t=='fill'&&j.i==b);return S.st[b]<=stMax()*.5||g&&S.prep?[g?(S.prep?'กำลังจัดอาหาร':'กำลังมาเติม'):'เติม'+BARS[b][1]+'<u><i></i></u>','bb sm'+(g?'':' lo')]:['','bb']},at:()=>[-D.W/2+.7,D.bar(b)],r:()=>S.st[b]/stMax(),go:()=>tapBar(b)}))];
+const bubble=(t,h,c,x0,y0,z0,r,lab,big)=>{if(!t.el){t.el=document.createElement('button');t.el.onclick=t.go;$('bub').append(t.el);t.key=null}
+   if(h+c!=t.key){t.key=h+c;t.el.className=c;t.el.innerHTML=h;t.el.setAttribute('aria-label',lab||t.el.textContent);t.bar=t.el.querySelector('u i');t.bw=0}
+   t.el.style.display=h?'':'none';if(!h)return;
+   const[x,y]=proj(x0,y0,z0),[x2]=proj(x0+1,y0,z0),px=x2-x;if(!t.bw||t.px!=(px|0)){t.px=px|0;t.el.style.setProperty('--s',clamp(px*(big?.98:1.05),26,58)+'px');t.el.style.maxWidth=!c.includes('sm')&&!c.includes('pay')?clamp(px*2.6,92,220)+'px':'none';t.bw=t.el.offsetWidth;t.bh=t.el.offsetHeight}
+   t.el.style.transform=`translate(${clamp(x-t.bw/2,2,innerWidth-t.bw-2)}px,${y-t.bh}px)`;t.el.style.zIndex=(z0*10|0)+200;if(t.bar){r=clamp(r,0,1);t.bar.style.transform=`scaleX(${r})`;t.bar.style.background=r>.5?'#38a34a':r>.25?'#f2a516':'#d5161d'}};
+const bubbles=()=>{T.forEach(t=>{t.go=t.go||(()=>tapT(t.i));let h='',c='bb';if(run){if(t.st=='order'){if(!t.sent){const r=t.inc.slice();h=`<em>${t.i+1} ${JOB[t.g.job].s||JOB[t.g.job].n}</em>`+t.need.map(k=>{const i=r.indexOf(k);if(i>=0)r.splice(i,1);return`<s class="${i>=0?'ok':''}">${im(k)}</s>`}).join('')+'<u><i></i></u>';if(S.cur===t.i)c+=' full'}else{h=(S.ready.some(j=>j.i==t.i)?'รอผู้ช่วยมารับ':'กำลังไปเสิร์ฟ')+'<u><i></i></u>';c+=' sm'}}else if(t.st=='dirty'){h=S.J.some(j=>j.t=='clean'&&j.i==t.i)||t.claim?'กำลังไปเก็บ':'เก็บจาน';c+=' sm'}}
+   bubble(t,h,c,t.x,1.75,t.z,t.p/t.mx,`โต๊ะ ${t.i+1} ${t.st=='order'?JOB[t.g.job].n+' สั่ง '+t.need.map(k=>M[k][0]).join(' '):'เก็บจาน'}`,t.need.length>2)});
+  XB.forEach(q=>{const[h,c]=run?q.f():['','bb'],[x,z]=q.at();bubble(q,h,c,x,q.y,z,run?q.r():1)})};
+const say=document.createElement('div');say.id='say';say.innerHTML='ยินดีต้อนรับ<br>จ้าาา!';$('app').insertBefore(say,$('top'));
+const drawPlay=()=>{const m=missions(),g=m[1][1];$('dDay').textContent='วันที่ '+G.day;$('dT').textContent=S.prep?'เตรียมเปิดร้าน':S.t>0?`เหลือ ${Math.ceil(S.t)} วินาที`:'ปิดรับลูกค้า';$('dS').textContent=`ยอดขาย ${F(S.sale)} / ${F(g)}${innerWidth<430?'':`   ลูกค้า ${S.ppl} คน`}`;$('dBar').style.transform=`scaleX(${clamp(S.sale/g,0,1)})`;$('kc').style.transform=`scaleX(${S.k/40})`;drawItems()};
+
+/* ---------- แผงต่างๆ ---------- */
+const panel=(t,h,close)=>{const o=$('ov');o.innerHTML=`<div class="sheet"><header><h2>${t}</h2><span>${F(G.coin)} บาท</span><button id="shx" aria-label="ปิด">×</button></header><div class="bd">${h}</div></div>`;o.hidden=false;$('shx').onclick=close||(()=>{o.hidden=true})};
+const row=(n,s,k,c,o={})=>{const gem=o.gem,lk=o.lv&&G.lv<o.lv;return`<div class="up"><div><b>${n}</b><small>${s}</small></div><button class="buy" data-b="${k}" ${c==null||lk||(gem?G.gem<c:G.coin<c)?'disabled':''}>${c==null?'ครบแล้ว':lk?'เลเวล '+o.lv:gem?c+' เพชร':F(c)}</button></div>`};
+let tab='all';
+const PAN={
+ up(){const n=LV[G.size+1],tc=G.tab<D.cap?Math.round(700*Math.pow(1.32,G.tab-3)/50)*50:null;panel('ขยายร้าน',`<h3>ขนาดร้าน: ${LV[G.size].n}</h3>`+(n?row('ขยายเป็น'+n.n,`พื้นที่วางโต๊ะเพิ่มจาก ${D.cap} เป็น ${n.c*n.r} ตัว`,'size',n.cost,n):row('ขยายร้าน','ใหญ่ที่สุดแล้ว','size',null))+row('ซื้อโต๊ะเพิ่ม',tc?`มี ${G.tab} จาก ${D.cap} ตัว`:n?'พื้นที่เต็ม ต้องขยายร้านก่อน':'โต๊ะเต็มทุกที่แล้ว','tab',tc)+'<h3>อุปกรณ์</h3>'+UP.map(([k,a,c,f])=>row(a,f(G.u[k]),'u-'+k,c[G.u[k]])).join(''))},
+ shop(){const g=new Date,td=`${g.getFullYear()}-${g.getMonth()+1}-${g.getDate()}`;panel('ร้านค้า',`<div class="up"><div><b>ของขวัญประจำวัน</b><small>500 บาท และเพชร 5 เม็ด</small></div><button class="buy red" data-b="gift" data-d="${td}" ${G.gift==td?'disabled':''}>${G.gift==td?'รับแล้ว':'รับเลย'}</button></div><h3>จ้างพนักงาน</h3><p style="margin:-4px 0 8px">พนักงาน 3 คนแรกเป็นหลานอากง ไม่คิดค่าแรง คนที่จ้างเพิ่มวันละ 150 บาท</p>`+ST.map(([k,a,c,f])=>row(a,f(G.u[k]),'u-'+k,c[G.u[k]])).join('')+'<h3>ของแต่งร้าน</h3>'+DC.map(([k,a,c,gm,s])=>row(a,s,'d-'+k,G.deco[k]?null:gm||c,{gem:!!gm})).join(''))},
+ menu(){const L=Object.keys(M).filter(k=>tab=='all'||M[k][1]==tab);panel('เมนูอาหาร',`<p style="margin:0 0 10px">เมนูวันนี้ <b>${G.set.length}/${maxSet()}</b> อย่าง ราคาบุฟเฟต์หัวละ <b>${price()} บาท</b> ของกินเล่น น้ำ และของหวานอยู่บนบาร์ ให้ลูกค้าหยิบเอง<br>เด็กสูงไม่ถึง 100 ซม. กินฟรี และ 100 ถึง 130 ซม. ครึ่งราคา</p><div class="tabs">${[['all','ทั้งหมด'],...Object.entries(CAT)].map(([k,n])=>`<button data-t="${k}" class="${tab==k?'on':''}">${n}</button>`).join('')}</div><div class="dg">${L.map(k=>{const[n,c,v,p,l,s]=M[k],o=G.own.includes(k),on=G.set.includes(k)||o&&isBar(k);return`<div class="dc ${on?'on':''} ${o?'':'lk'}"><div class="ph">${im(k)}</div><b>${n}</b><small>${s}<br>หัวละ +${v} บาท</small>${o&&isBar(k)?'<button class="buy" disabled>อยู่บนบาร์แล้ว</button>':o?`<button class="buy ${on?'red':''}" data-b="m-${k}">${on?'เอาออก':'ใส่เมนู'}</button>`:`<button class="buy" data-b="b-${k}" ${G.lv<l||G.coin<p?'disabled':''}>${G.lv<l?'เลเวล '+l:F(p)+' บาท'}</button>`}</div>`}).join('')}</div>`);$('ov').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;PAN.menu()})},
+ stat(){const h=G.hist,m=Math.max(1,...h),q=G.tot;panel('สถิติร้าน',`<h3>ยอดขาย ${h.length||''} วันล่าสุด</h3>${h.length?`<div class="hs">${h.map((v,i)=>`<div>${v>=1000?(v/1000).toFixed(1)+'พ':v}<i style="height:${v/m*78}%"></i>${G.day-h.length+i}</div>`).join('')}</div>`:'<p>เปิดร้านวันแรกก่อน แล้วกราฟจะขึ้นตรงนี้</p>'}<div class="sum" style="margin-top:16px"><span>ยอดขายรวม</span><b>${F(q.sale)} บาท</b><span>วันที่ขายดีที่สุด</span><b>${F(q.best)} บาท</b><span>เสิร์ฟไปแล้ว</span><b>${F(q.tb)} โต๊ะ</b><span>ลูกค้าทั้งหมด</span><b>${F(q.ppl)} คน</b><span>สะสมเมนู</span><b>${G.own.length} จาก ${Object.keys(M).length}</b></div><h3>สมุดลูกค้า ${Object.keys(G.met).length} จาก ${JK.length} อาชีพ</h3><div class="dg">${JK.map(k=>{const v=G.met[k];return`<div class="dc jb ${v?'':'lk'}"><div class="ph"><img src="${JIMG[k]}" alt=""></div><b>${v?JOB[k].n:'ยังไม่เจอ'}</b><small>${v?JOB[k].t+`<br>มาแล้ว ${v} ครั้ง`:'เปิดร้านรอต้อนรับ'}</small></div>`}).join('')}</div>`)},
+ set(){let a=false;const p=()=>{panel('ตั้งค่า',`<div class="up"><b>เสียง</b><button class="buy" id="s1">${mute?'ปิดอยู่':'เปิดอยู่'}</button></div><div class="up"><div><b>เริ่มเกมใหม่</b><small>ลบเงิน ร้าน และเมนูทั้งหมด</small></div><button class="buy red" id="s2">${a?'แตะอีกครั้ง':'ล้างข้อมูล'}</button></div>${CLOUD.on?`<div class="up"><div><b id="s4" style="overflow-wrap:anywhere"></b><small id="s5">${CLOUD.status()}</small></div><button class="buy" id="s3">ออกจากระบบ</button></div>`:''}<p>ลากหน้าจอเพื่อเลื่อนมุมมอง ถ่างสองนิ้วหรือหมุนล้อเมาส์เพื่อซูม</p>`);if(CLOUD.on){$('s4').textContent=CLOUD.email();$('s3').onclick=async()=>{$('s3').disabled=true;if(!await CLOUD.logout()){$('s3').disabled=false;$('s5').textContent='ยังบันทึกขึ้นคลาวด์ไม่ได้ ต่ออินเทอร์เน็ตก่อนออกจากระบบ'}}}$('s1').onclick=()=>{mute=!mute;snd(600);p()};$('s2').onclick=()=>{if(!a){a=true;return p()}G=DEF();save();$('ov').hidden=true;place();goHome()}};p()}};
+$('ov').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b||b.disabled)return;const k=b.dataset.b,sc=$('ov').querySelector('.bd').scrollTop;let P='up',cost=+b.textContent.replace(/[^\d]/g,''),re=0;
+  if(k=='size'){G.coin-=cost;G.size++;re=1}else if(k=='tab'){G.coin-=cost;G.tab++;re=1}
+  else if(k=='gift'){G.gift=b.dataset.d;G.coin+=500;G.gem+=5;P='shop'}
+  else if(k[0]=='u'){const q=k.slice(2);G.coin-=cost;G.u[q]++;if(ST.some(x=>x[0]==q)){P='shop';re=1}}
+  else if(k[0]=='d'){const q=DC.find(x=>x[0]==k.slice(2));q[3]?G.gem-=q[3]:G.coin-=q[2];G.deco[q[0]]=1;P='shop';re=1}
+  else{const q=k.slice(2);P='menu';if(k[0]=='b'){G.coin-=M[q][3];G.own.push(q);if(!isBar(q)&&G.set.length<maxSet())G.set.push(q);re=1}
+    else if(G.set.includes(q)){const r=G.set.filter(x=>x!=q);if(!r.some(x=>M[x][1]=='soup')||r.filter(x=>M[x][1]!='soup').length<3){snd(180);return note('ต้องมีน้ำซุปอย่างน้อย 1 และของสดอย่างน้อย 3 อย่าง')}G.set=r;re=1}
+    else if(G.set.length>=maxSet()){snd(180);return note('ช่องเมนูเต็ม เอาอย่างอื่นออก หรือเพิ่มช่องในหน้าขยายร้าน')}else{G.set.push(q);re=1}}
+  G.set.sort((a,b)=>Object.keys(M).indexOf(a)-Object.keys(M).indexOf(b));snd(784,988);if(re){place();demo()}save();hud();
+  if(k=='size'){$('ov').hidden=true;cam.boom=1;say.innerHTML='ร้านเราใหญ่<br>ขึ้นแล้ว!';setTimeout(()=>say.innerHTML='ยินดีต้อนรับ<br>จ้าาา!',5000);return}
+  PAN[P]();$('ov').querySelector('.bd').scrollTop=sc});
+const note=s=>{const p=$('ov').querySelector('.bd');let n=$('nt');if(!n){n=document.createElement('p');n.id='nt';n.setAttribute('role','alert');n.style.cssText='position:sticky;top:-14px;z-index:3;margin:-14px -14px 10px;padding:10px 14px;background:#3a1c12;color:#fff';p.prepend(n)}n.textContent=s;p.scrollTop=0};
+$('home').onclick=e=>{const b=e.target.closest('[data-p]');if(b){snd(600);PAN[b.dataset.p]()}};$('go').onclick=startDay;$('gear').onclick=()=>PAN.set();
+$('items').onclick=e=>{const b=e.target.closest('button');if(b&&run)put(b.dataset.k)};
+$('slots').onclick=e=>{const b=e.target.closest('.in'),t=curT();if(!b||!run||!t)return;t.inc.splice(t.inc.indexOf(b.dataset.k),1);setBoard();snd(300);drawSlots()};
+$('srv').onclick=serve;
+$('kong').onclick=()=>{if(!run)return;if(S.k>0)return msg(`อากงกำลังห่อเกี๊ยว อีก ${Math.ceil(S.k)} วินาที`);S.k=40;S.q.forEach(g=>g.p=g.mx);S.pay.forEach(q=>q.p=q.mx);T.forEach(t=>{if(t.st=='order'){t.p=t.mx;pop(t,'อิ่มใจ!')}});snd(523,659,784,1046);msg('แจกเกี๊ยวฟรี ลูกค้าหายหงุดหงิดกันหมด')};
+const pause=()=>{if(!run)return;run=false;const res=()=>{$('ov').hidden=true;run=true};panel('พักร้านแป๊บนึง','<p style="margin-top:0">อากงขอจิบชาก่อน เวลาหยุดเดินอยู่</p><button class="buy red w" id="p1">เปิดร้านต่อ</button><button class="buy w" id="p2" style="margin-top:12px;font-size:16px">เลิกวันนี้ กลับหน้าร้าน</button>',res);$('p1').onclick=res;$('p2').onclick=goHome};
+$('pz').onclick=pause;document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+
+/* ---------- กล้องและการแตะ ---------- */
+const PT=new Map;let mvd=0,pd=0;const cv0=$('gl');
+cv0.addEventListener('pointerdown',e=>{PT.set(e.pointerId,[e.clientX,e.clientY]);if(PT.size==1)mvd=0;pd=0;try{cv0.setPointerCapture(e.pointerId)}catch(_){}});
+cv0.addEventListener('pointermove',e=>{const p=PT.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];PT.set(e.pointerId,[e.clientX,e.clientY]);mvd+=Math.abs(dx)+Math.abs(dy);if(PT.size==2){const[a,b]=[...PT.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)cam.zm=clamp(cam.zm*pd/q,.4,1.3);pd=q}else if(PT.size==1&&mvd>8){const u=2*cam.d*Math.tan(camera.fov*PI/360)/innerHeight;cam.px=clamp(cam.px-dx*u,-D.W/2,D.W/2);cam.pz=clamp(cam.pz-dy*u*1.4,-D.D/2,D.D/2)}});
+const pu=e=>{if(PT.delete(e.pointerId)&&e.type=='pointerup'&&mvd<9&&run){const r=new THREE.Raycaster;r.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);const q=r.ray.intersectPlane(new THREE.Plane(new V(0,1,0),-.8),new V);const t=q&&T.find(t=>Math.abs(q.x-t.x)<1.4&&Math.abs(q.z-t.z)<1.05);if(t)tapT(t.i);else if(q&&q.x<-D.W/2+1.3){const b=[0,1,2].find(b=>Math.abs(q.z-D.bar(b))<D.kl/6);if(b!=null)tapBar(b)}else if(q&&Math.abs(q.x-D.cx)<1.1&&Math.abs(q.z-D.D/2)<.8){DR.req=2.5;snd(988,1318)}else if(q&&q.x>D.cx+.4&&Math.abs(q.z-D.pz)<1.2)tapPay()}pd=0};
+cv0.addEventListener('pointerup',pu);cv0.addEventListener('pointercancel',pu);cv0.addEventListener('wheel',e=>{e.preventDefault();cam.zm=clamp(cam.zm*(1+Math.sign(e.deltaY)*.08),.4,1.3)},{passive:false});
+const aim=(dt,snap)=>{const w=innerWidth,h=innerHeight,as=w/h,tv=Math.tan(camera.fov*PI/360);let x,y,z,d,e;
+  if(S){const dk=$('dock').offsetHeight,vh=Math.max(.35,(h-dk-60)/h);e=.86;d=Math.max((D.W+.8)/2/(tv*as),(D.D*.78+(h<480?1.2:4.6))/2/(tv*vh))*cam.zm+1;x=0;y=.6;const mid=(dk-60)/2/h*2*d*tv;z=mid/Math.sin(e)*1.02-.2;x+=cam.px;z+=cam.pz}
+  else{e=as<.8?.42:.36;const sw=Math.min(D.W-1.2,8.4);const vw=as<.8?Math.min(D.W+.6,8.6):D.W+5.5;d=Math.max(vw/2/(tv*as),9)*cam.zm;x=as<.8?0:-.2;y=as<.8?2.35:h<480?2.9:2;z=D.D/2-2.4;d+=2.4;if(as<.8)y+=-.2;x+=cam.px;z+=cam.pz}
+  if(cam.boom>0){cam.boom-=dt*.35;d*=1+.6*Math.sin(Math.max(0,cam.boom)*PI);e+=.25*Math.sin(Math.max(0,cam.boom)*PI)}
+  const k=snap?1:1-Math.exp(-dt*5);for(const[a,b]of[['x',x],['y',y],['z',z],['d',d],['e',e]])cam[a]+=(b-cam[a])*k;
+  camera.position.set(cam.x+cam.d*.07,cam.y+Math.sin(cam.e)*cam.d,cam.z+Math.cos(cam.e)*cam.d);camera.lookAt(cam.x,cam.y,cam.z);scene.fog.near=cam.d+D.D/2+4;scene.fog.far=cam.d+D.D/2+26};
+const size=()=>{R3.setPixelRatio(lowq?1:Math.min(devicePixelRatio||1,1.75));R3.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();T.forEach(t=>t.bw=0)};
+
+/* ไอน้ำ */
+let SM=[];const steam=n=>{let c=0;T.forEach(t=>{if(!t.steam)return;for(let i=0;i<3;i++){let s=SM[c];if(!s){s=new THREE.Sprite(SM.m);SM.push(s);scene.add(s)}const q=(n/2300+i/3+t.i*.17)%1;s.visible=true;s.position.set(t.x+Math.sin(q*5+i*2)*.12,.95+q*.95,t.z);s.scale.setScalar(Math.sin(q*PI)*.62);c++}});for(;c<SM.length;c++)SM[c].visible=false};
+
+// ประตูเลื่อน: คนแรกกดปุ่ม ประตูเปิดแล้วจึงเดินผ่าน
+const DR={o:0,req:0,press:0};
+const gate=a=>{const p=a.G.position,n=a.path[0],h=D.D/2;if(!n||Math.abs(p.x-D.cx)>.5||Math.abs(p.z-h)>1||(n[1]-h)*(p.z-h)>=0)return false;if(DR.req<=0&&DR.o<.1){DR.press=.3;a.pose('eat');a.pr=1;snd(988,1318)}DR.req=.7;if(DR.o<.7&&Math.abs(p.z-h)>.4){a.L.rotation.x=a.R.rotation.x=0;return true}if(a.pr){a.pr=0;a.pose('idle')}return false};
+const moveDoor=dt=>{DR.req-=dt;DR.press-=dt;const to=DR.req>0&&DR.press<=0?1:DR.req>0?DR.o:0;DR.o+=clamp(to-DR.o,-dt*1.8,dt*2.6);D.door.forEach(g=>g.position.x=D.cx+g.s*(.38+DR.o*.72));const c=DR.req>0?'#2fbf5a':'#d5161d';if(DR.c!==c||DR.b!==D.btn){DR.c=c;DR.b=D.btn;D.btn.material.color.copy(lin(c));D.btn.material.emissive.copy(lin(c))}
+  const m=S&&S.meas;if(m&&m.on)m.t+=dt;const y=m&&m.on?m.a.kid/110+.1:1.72;D.ptr.position.y+=(y-D.ptr.position.y)*Math.min(1,dt*7)};
+const tick=dt=>{if(run)step(dt);if(S&&!run)return;const hold=a=>{if(a.wait>0){a.wait-=dt;if(a.wait<=0&&a.next){const f=a.next;a.next=null;f()}}};guests.slice().forEach(a=>{hold(a);if(!gate(a))walk(a,dt,a.kid?3:3.3)});moveDoor(dt);workers.forEach(a=>{hold(a);walk(a,dt,a===kong?4.3*(1+G.u.shoe*.18):a.sp)})};
+let last=0,slow=0,hu=0;
+const loop=n=>{const raw=last?(n-last)/1000:0,dt=Math.min(.1,raw);last=n;if(document.hidden)return void requestAnimationFrame(loop);
+  if(raw>.034&&raw<1){if(++slow>90&&lowq<2){lowq++;slow=0;size();if(lowq>1){sun.castShadow=false}}}else slow=Math.max(0,slow-2);
+  tick(dt);
+  guests.forEach((a,i)=>{if(!a.L.visible)a.body.rotation.x=.06+Math.sin(n/420+a.ph)*.05});
+  if(!S){kong.body.rotation.z=Math.sin(n/500)*.05;kong.body.position.y=Math.abs(Math.sin(n/500))*.04;const p=kong.G.position,[x,y]=proj(p.x+.5,2.75,p.z);say.style.transform=`translate(${clamp(x,4,innerWidth-150)}px,${y-30}px)`}else kong.body.rotation.z=0;
+  steam(n);aim(dt);R3.render(scene,camera);bubbles();if(S&&(hu+=dt)>.15){hu=0;drawPlay()}requestAnimationFrame(loop)};
+
+/* ---------- เริ่ม ---------- */
+const boot=async()=>{$('lg').src=$('ava').src=LOGO;const wait=()=>new Promise(r=>setTimeout(r,0));await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+  try{R3=new THREE.WebGLRenderer({canvas:cv0,antialias:true,alpha:true})}catch(e){$('lt').textContent='เครื่องนี้เปิดภาพ 3D ไม่ได้ ลองเปิดในเบราว์เซอร์อื่นนะครับ';return}
+  setup(R3);const env=envFor(R3),th=thumber(R3,env),K=Object.keys(M);for(let i=0;i<K.length;i++){IMG[K[i]]=th(K[i]);if(i%3==2){$('lb').style.transform=`scaleX(${(i+1)/K.length*.85})`;$('lt').textContent='กำลังเตรียม'+M[K[i]][0];await wait()}}
+  matP=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,side:THREE.DoubleSide});matP.envMapIntensity=.9;
+  try{await Promise.race([document.fonts.load('600 100px Mitr','ร้านสุกี้อากง'),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  signMat=new THREE.MeshBasicMaterial({map:signTex()});logoTex=await new Promise(r=>{const i=new Image;i.onload=()=>r(cv(320,320,x=>x.drawImage(i,0,0)));i.onerror=()=>r(null);i.src=LOGO});
+  scene=new THREE.Scene;scene.environment=env;scene.fog=new THREE.Fog(lin('#b8705a').getHex(),30,60);camera=new THREE.PerspectiveCamera(32,1,.5,200);
+  sun=new THREE.DirectionalLight(0xffe0c4,1.0);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0008;sun.shadow.normalBias=.03;scene.add(sun,sun.target,new THREE.HemisphereLight(0xffeedd,0xa8604a,.38));
+  SM.m=new THREE.SpriteMaterial({map:cv(64,64,x=>{const g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}),transparent:true,opacity:.42,depthWrite:false});
+  for(let i=0;i<14;i++){const o={skin:SKN[i%4],hair:HAR[i*3%4],shirt:SHT[i%8],pants:['#3d4a66','#5a4638','#2f3440'][i%3],hs:[0,1,0,2,0,3,1][i%7]};GP.push({g:{idle:person(o),eat:person({...o,pose:'eat'}),hold:person({...o,pose:'hold'})},leg:legG(o)})}
+  JK.forEach((k,n)=>{const j=JOB[k];JV[k]=[0,1].map(v=>{const o={skin:SKN[(n+v)%4],hair:HAR[(n*3+v)%4],hs:j.o.girl?[2,1][v]:[0,1][v],...j.o,x:j.x},c={},g={};for(const p of['idle','eat','hold'])Object.defineProperty(g,p,{get:()=>c[p]||(c[p]=person({...o,pose:p}))});return{g,leg:legG(o)}})});
+  const ps=new THREE.Scene,pc=new THREE.PerspectiveCamera(26,1,.1,20),pl=new THREE.DirectionalLight(0xfff4e8,1.1);pl.position.set(-2,4,4);ps.environment=env;ps.add(pl,new THREE.HemisphereLight(0xffffff,0xb99a88,.3));pc.position.set(.7,1.35,3.1);pc.lookAt(0,.98,0);for(let i=0;i<JK.length;i++){const m=mesh(JV[JK[i]][0].g.idle);ps.add(m);R3.render(ps,pc);ps.remove(m);JIMG[JK[i]]=R3.domElement.toDataURL('image/webp',.88);if(i%4==3){$('lt').textContent='กำลังเชิญ'+JOB[JK[i]].n+'มากินสุกี้';await wait()}}
+  const ko={skin:'#ffd0a8',shirt:'#c8161d',pants:'#2f2624',kong:1,shoe:'#3a1c12'};KG={idle:person(ko),wave:person({...ko,pose:'wave'}),carry:person({...ko,pose:'carry'}),place:person({...ko,pose:'place'}),eat:person({...ko,pose:'eat'})};kong=actor(KG,legG(ko),1.5);scene.add(kong.G);
+  const so={skin:SKN[0],hair:HAR[0],shirt:'#d5161d',pants:'#2c2422',staff:1};SG={leg:legG(so)};[['wait',1],['clean',0],['cash',2],['bar',3]].forEach(([k,h])=>SG[k]={idle:person({...so,hs:h}),...Object.fromEntries(['carry','place','tuck'].map(p=>[p,person({...so,hs:h,pose:p})]))});
+  SG.robot={idle:robotG()};SG.face=robotF();SG.faceM=new THREE.MeshBasicMaterial({vertexColors:true});giveTray(kong);const pb=new B;for(let i=0;i<3;i++)pb.add(PLATE,'#f4eee4',rnd(-.01,.01),i*.032,rnd(-.01,.01),.15);pb.add(G3.lo,'#a86a3c',.03,.09,.02,.04,.015,.03).add(G3.lo,'#6fb23a',-.05,.09,-.03,.03,.012,.03).add(G3.stem,'#c98a4e',0,.11,0,.007,.3,.007,PI/2,0,.5);SG.pile=pb.geo();
+  $('lb').style.transform='scaleX(1)';await wait();place();size();goHome();aim(0,1);addEventListener('resize',size);$('load').remove();requestAnimationFrame(loop)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({G,mute}));
+const start=async d=>{
+  if(CLOUD.on){const c=await CLOUD.login();if(c&&c.u){G=merge(c);CLOUD.loaded(G)}else save();
+    CLOUD.conflict(()=>{run=false;const re=()=>location.reload();panel('มีการเล่นจากเครื่องอื่น','<p style="margin-top:0">บัญชีนี้มีข้อมูลใหม่กว่าจากอีกเครื่องหนึ่ง โหลดข้อมูลล่าสุดก่อนเล่นต่อนะครับ</p><button class="buy red w" id="cf">โหลดข้อมูลล่าสุด</button>',re);$('cf').onclick=re})}
+  else{loadLocal();if(d&&d.G)G=merge(d.G)}
+  if(d)mute=!!d.mute;boot()};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

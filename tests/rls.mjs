@@ -1,0 +1,17 @@
+import {PGlite} from '@electric-sql/pglite';import fs from 'fs';
+const db=new PGlite();const A='00000000-0000-0000-0000-00000000000a',B='00000000-0000-0000-0000-00000000000b';
+await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.uid',true),'')::uuid$$;grant usage on schema auth,public to anon,authenticated;alter default privileges in schema public grant all on tables to anon,authenticated;insert into auth.users values('${A}'),('${B}');`);
+await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261229000000_game_saves.sql',import.meta.url),'utf8'));
+const as=async(role,uid,q)=>{await db.exec(`reset role;select set_config('request.uid','${uid||''}',false);set role ${role}`);try{const r=await db.query(q);return r.rows.length?JSON.stringify(r.rows):'rows '+r.affectedRows}catch(e){return 'DENIED '+e.message}};
+const T=async(n,...a)=>console.log(n.padEnd(34),await as(...a));
+await T('A insert own','authenticated',A,`insert into game_saves(user_id,data) values('${A}','{"coin":1}')`);
+await T('A insert as B','authenticated',A,`insert into game_saves(user_id,data) values('${B}','{}')`);
+await T('B read','authenticated',B,`select * from game_saves`);
+await T('B update A','authenticated',B,`update game_saves set data='{}',rev=2`);
+await T('B delete A','authenticated',B,`delete from game_saves`);
+await T('anon read','anon','',`select * from game_saves`);
+await T('A update rev+1','authenticated',A,`update game_saves set data='{"coin":2}',rev=2 where rev=1 returning rev`);
+await T('A stale rev','authenticated',A,`update game_saves set data='{"coin":3}',rev=2 where rev=1 returning rev`);
+await T('A rev jump','authenticated',A,`update game_saves set rev=9`);
+await T('A give to B','authenticated',A,`update game_saves set user_id='${B}',rev=3 returning user_id`);
+await T('A too big','authenticated',A,`update game_saves set data=jsonb_build_object('x',repeat('a',40000)),rev=rev+1`);

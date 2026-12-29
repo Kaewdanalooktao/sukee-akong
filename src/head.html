@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ร้านสุกี้อากง</title>
+<meta name="claude:search" content="เกมบริหารร้านสุกี้ชาบูบุฟเฟต์แบบ 3D ชื่อร้านสุกี้อากง ผู้เล่นรับลูกค้า รับบทอากง กดอาหารลงช่องให้ครบตามออเดอร์แล้วเสิร์ฟ เก็บเงิน ขยายร้านจากห้องแถวเล็กถึงสาขาใหญ่ จัดบาร์ของกินเล่น น้ำ และของหวานให้ลูกค้าหยิบเอง มีประตูเลื่อนกระจก จุดวัดส่วนสูงเด็ก หุ่นยนต์ช่วยเสิร์ฟ จ้างพนักงาน และต้อนรับลูกค้า 18 อาชีพ และปลดล็อกอาหาร 44 อย่าง ภาพร้านไม้สีแดงอบอุ่นยามเย็น A 3D Thai hotpot restaurant tycoon and time-management game, similar to diner dash and restaurant simulators.">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#c8161d;--dk:#3a1c12;--gold:#e9a93a;--cream:#fff3dc;--ink:#3a1c12}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#5a2a1c;color:var(--ink);font:16px/1.4 Mitr,"Noto Sans Thai",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button>*{pointer-events:none}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+b{font-weight:600}h1,h2,h3{margin:0;font-weight:600;line-height:1.2}svg,img{display:block}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app">
+<style>
+#app{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#e9a27c,#7c4334 60%,#4c2219);user-select:none;-webkit-user-select:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#bub{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bb{position:absolute;left:0;top:0;pointer-events:auto;background:var(--cream);border:2px solid #c98b45;border-radius:14px;box-shadow:0 3px 8px #0005;display:flex;flex-wrap:wrap;justify-content:center;padding:2px;will-change:transform}
+.bb::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--cream);border-bottom:0}
+.bb img{width:var(--s,34px);height:var(--s,34px)}
+.bb u{position:absolute;left:6px;right:6px;bottom:-3px;height:6px;border-radius:6px;background:#3a1c1266;overflow:hidden}
+.bb u i{display:block;height:100%;transform-origin:left;background:#38a34a}
+.bb.pay{background:linear-gradient(#ffd75e,#f5a81c);padding:3px 10px 5px;font-weight:600;font-size:15px;white-space:nowrap;animation:hop .7s infinite alternate}
+.bb.pay::after{border-top-color:#f5a81c}
+@keyframes hop{to{margin-top:-5px}}
+.bb em{flex:0 0 100%;font-style:normal;font-size:13px;font-weight:600;line-height:1.35;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 4px}
+.bb s{text-decoration:none;position:relative;border-radius:8px}.bb s.ok{background:#bfe8b8}.bb s.ok::after{content:"";position:absolute;right:2px;bottom:4px;width:7px;height:12px;border:solid #1f8a35;border-width:0 3px 3px 0;transform:rotate(40deg)}
+.bb.ck{background:#fff0c4;z-index:999}.bb.ck s:not(.ok) img{opacity:.35}.bb.ck s.now{background:#ffd75e}.bb.ck s.now img{opacity:.8}
+.bb.full{background:#ffd75e;box-shadow:0 0 0 3px #fff,0 3px 10px #0006}.bb.full::after{border-top-color:#ffd75e}
+.jb .ph{height:128px}.jb img{width:128px;height:128px;margin:0}.jb.lk img{filter:brightness(0);opacity:.35}
+.bb.lo{background:#ffd75e}.bb.lo::after{border-top-color:#ffd75e}
+.bb.sm{font-size:14px;padding:2px 9px 5px;white-space:nowrap}
+.pop{position:absolute;font-weight:600;font-size:20px;color:#fff;text-shadow:0 2px 0 var(--dk),0 0 6px var(--dk);animation:pp 1.3s forwards;pointer-events:none;white-space:nowrap}
+.pop.s{font-size:14px;font-weight:500}
+@keyframes pp{from{transform:translate(-50%,0)}70%{opacity:1}to{transform:translate(-50%,-60px);opacity:0}}
+#say{position:absolute;left:0;top:0;background:var(--cream);border:3px solid #8a5a34;border-radius:22px;padding:8px 16px;font-weight:600;font-size:18px;text-align:center;line-height:1.25;white-space:nowrap}
+</style>
+<canvas id="gl" aria-label="ร้านสุกี้ 3D ลากเพื่อเลื่อนมุมมอง"></canvas>
+<div id="bub"></div>
+
+<style>
+#top{position:absolute;left:10px;right:10px;top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+#top>*{pointer-events:auto}
+.pill{display:flex;align-items:center;gap:7px;height:42px;background:#3a1c12e8;color:#fff;border:2px solid var(--gold);border-radius:24px;padding:0 14px 0 4px;font-weight:600;font-size:17px;white-space:nowrap}
+.pill svg{width:32px;height:32px}
+#me{height:54px;padding:0 16px 0 0;border-radius:30px;gap:8px}
+#me img{width:54px;height:54px;margin-left:-2px;border-radius:50%;border:3px solid #fff}
+#me small{font-size:13px;font-weight:500;display:block;line-height:1.2}
+.bar{height:9px;border-radius:9px;background:#0006;overflow:hidden}.bar i{display:block;height:100%;transform-origin:left;background:linear-gradient(#ffd84d,#f2a516);border-radius:9px}
+#gear{margin-left:auto;width:46px;height:46px;border-radius:50%;background:#3a1c12e8;border:3px solid var(--gold);display:grid;place-items:center}
+#gear svg{width:28px}
+#mis{position:absolute;left:10px;top:122px;width:196px;background:var(--cream);border-radius:14px;box-shadow:0 5px 14px #0005;overflow:hidden;font-size:14px;line-height:1.3}
+#mis h2{background:linear-gradient(#d9252b,#a80f16);color:#fff;font-size:16px;padding:6px 12px}
+#mis p{margin:0;padding:6px 10px;display:grid;grid-template-columns:20px 1fr;gap:7px;border-top:1px solid #eed8b4}
+#mis p i{width:18px;height:18px;border-radius:50%;border:2.500px solid #b39a80;margin-top:1px}
+#mis p.ok i{background:#38a34a;border-color:#38a34a;box-shadow:inset 0 0 0 3px #38a34a,inset 0 0 0 9px #fff}
+#mis small{font-size:13px;color:#7a5a45;display:block}
+#mis p{align-content:start}
+@media(max-width:699px){#mis{right:10px;width:auto;top:120px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#mis h2{display:none}#mis p{border:0;padding:7px 8px;gap:5px}#mis p+p{border-left:1px solid #eed8b4}}
+#cus{font-size:15px;padding:0 14px;height:38px;border-radius:12px;background:var(--cream);color:var(--ink);border-color:#d9b47c;}
+@media(min-width:900px){#mis{top:78px;width:240px}}
+@media(max-height:480px){#mis{top:72px}}
+</style>
+<div id="top">
+  <div class="pill" id="me"><img id="ava" alt=""><div style="width:104px"><small id="hRank"></small><small id="hLv"></small><div class="bar"><i id="hXp"></i></div></div></div>
+  <div class="pill"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#d98a14"/><circle cx="16" cy="15" r="13" fill="#ffc936"/><circle cx="16" cy="15" r="9" fill="none" stroke="#d98a14" stroke-width="1.500"/><path d="M16 8l2 5 5 .4-4 3.300 1.300 5-4.300-2.800-4.300 2.800 1.300-5-4-3.300 5-.4z" fill="#fff2b0"/></svg><span id="hCoin"></span></div>
+  <div class="pill"><svg viewBox="0 0 32 32"><path d="M8 6h16l6 8-14 14L2 14z" fill="#ff4f9a"/><path d="M8 6l3 8-9 0zM24 6l-3 8h9z" fill="#ff8fc0"/><path d="M11 14h10l-5 14z" fill="#e02a7c"/><path d="M8 6h16l-3 8H11z" fill="#ffb9d8"/></svg><span id="hGem"></span></div>
+  <div class="pill" id="cus"></div>
+  <button id="gear" aria-label="ตั้งค่า"><svg viewBox="0 0 24 24" fill="#fff"><path d="M10 1h4l.7 3 2 .9 2.700-1.700 2.800 2.800-1.700 2.700.9 2 3 .7v4l-3 .7-.9 2 1.700 2.700-2.800 2.800-2.700-1.700-2 .9-.7 3h-4l-.7-3-2-.9-2.700 1.700-2.800-2.800 1.700-2.700-.9-2-3-.7v-4l3-.7.9-2L1.800 6l2.800-2.800 2.700 1.700 2-.9zM12 8a4 4 0 100 8 4 4 0 000-8z" transform="scale(.92) translate(1 1)"/></svg></button>
+</div>
+<section id="mis"></section>
+
+<style>
+#home{position:absolute;left:10px;right:10px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:12px 10px;justify-content:center;align-items:end;pointer-events:none}
+#home>*{pointer-events:auto}
+.rb{width:80px;text-align:center;font-weight:600;font-size:14px;color:#fff}
+.rb i{display:grid;place-items:center;width:70px;height:70px;margin:auto;border-radius:50%;background:radial-gradient(#7a4a2c,#3a1c12);border:4px solid var(--gold);box-shadow:0 4px 0 #8a5a1c,0 8px 14px #0006}
+.rb svg,.rb img{width:46px;height:46px}.rb img{width:62px;height:62px}
+.rb span{display:block;margin:-12px auto 0;position:relative;background:var(--dk);border-radius:12px;padding:1px 4px;white-space:nowrap}
+.rb:active,#go:active{transform:translateY(3px)}
+#go{width:min(100%,330px);height:74px;border-radius:26px;background:linear-gradient(#ff5b4d,#d5161d 45%,#a80c14);border:4px solid #ffcf62;color:#fff;font-size:30px;font-weight:600;box-shadow:0 6px 0 #8f5a12,0 12px 20px #0007,inset 0 3px 0 #ffffff66;display:flex;gap:14px;align-items:center;justify-content:center;text-shadow:0 2px 0 #7c0a10}
+#go svg{width:32px}
+@media(min-width:760px){#home{justify-content:flex-start;gap:14px}#go{margin-left:auto}}
+</style>
+<nav id="home">
+  <button class="rb" data-p="shop"><i><svg viewBox="0 0 48 48"><path d="M7 20h34v22H7z" fill="#fff3dc"/><path d="M12 26h11v16H12z" fill="#5aa7c9"/><path d="M27 26h10v9H27z" fill="#8fd0e8"/><path d="M4 20l4-13h32l4 13z" fill="#e22a2a"/><path d="M12 7h7l-2 13h-8zM29 7h7l5 13h-8z" fill="#fff"/><path d="M4 20q4 7 8 0 4 7 8 0 4 7 8 0 4 7 8 0 4 7 8 0z" fill="#b8141c"/></svg></i><span>ร้านค้า</span></button>
+  <button class="rb" data-p="up"><i><svg viewBox="0 0 48 48"><path d="M24 4l17 19H31v20H17V23H7z" fill="#e8262c" stroke="#ffd2b0" stroke-width="2"/></svg></i><span>ขยายร้าน</span></button>
+  <button class="rb" data-p="menu"><i><img id="mIc" alt=""></i><span>เมนูอาหาร</span></button>
+  <button class="rb" data-p="stat"><i><svg viewBox="0 0 48 48"><rect x="9" y="8" width="30" height="36" rx="4" fill="#fff"/><rect x="17" y="4" width="14" height="9" rx="3" fill="#4a86c5"/><path d="M16 37V28h4v9zM23 37V22h4v15zM30 37V17h4v20z" fill="#e8262c"/></svg></i><span>สถิติ</span></button>
+  <button id="go"><svg viewBox="0 0 24 24" fill="#fff"><path d="M5 2l17 10L5 22z"/></svg><span>เปิดร้าน</span></button>
+</nav>
+
+<style>
+#play{position:absolute;inset:0;pointer-events:none}
+#play>*{pointer-events:auto}
+#dayb{position:absolute;left:10px;right:10px;top:10px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:#3a1c12e8;border:2px solid var(--gold);border-radius:18px;color:#fff;padding:6px 8px 6px 14px;max-width:720px;margin:auto}
+#dayb small{font-size:13px;white-space:nowrap}#dayb b{font-size:18px;display:block;line-height:1.2;white-space:nowrap}
+#dayb button{width:44px;height:44px;border-radius:12px;background:#7a4a2c;display:grid;place-items:center}
+#dock{position:absolute;left:0;right:0;bottom:0;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:linear-gradient(#6b3a22,#3a1c12);border-top:4px solid var(--gold)}
+#dock>div{max-width:980px;margin:auto}
+#row{display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:6px!important}
+#bd{flex:0 1 auto;background:linear-gradient(#d99a5c,#b9743a);border-radius:14px;padding:3px 6px 6px;border:2px solid #7c4420}
+#slt{font-size:14px;font-weight:600;text-align:center;white-space:nowrap;line-height:1.4;color:#3a1c12}
+#slots{display:flex;gap:5px}#slots.no{animation:no .3s}@keyframes no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#slots button{width:50px;height:46px;border-radius:9px;background:#f4dcb0;border:2px dashed #8a5a34;flex:0 1 50px;overflow:hidden}
+#slots .x{opacity:.35;cursor:default}#slots .in{background:#bfe8b8;border:2px solid #1f8a35}#slots .gh img{opacity:.32}
+#slots img{width:100%;margin-top:-1px}
+#srv{flex:none;min-width:74px;height:62px;border-radius:14px;padding:0 10px;font-size:18px;font-weight:600;background:#7a5a48;color:#d9c3b0;cursor:default}
+#srv.on{background:linear-gradient(#ff5b4d,#b80f17);color:#fff;box-shadow:0 4px 0 #6d090e;cursor:pointer;animation:gl .6s infinite alternate}
+@keyframes gl{to{box-shadow:0 4px 0 #6d090e,0 0 0 4px #ffd75e}}
+#kong{flex:none;height:52px;border-radius:14px;padding:0 10px;background:linear-gradient(#ffd75e,#f0a11a);font-weight:600;font-size:14px;line-height:1.15;position:relative;overflow:hidden}
+#kong i{position:absolute;inset:0;background:#3a1c1299;transform-origin:right}
+#items{display:grid;gap:6px}
+#items button{background:var(--cream);border-radius:12px;font-size:13px;font-weight:500;line-height:1.2;padding:0 1px 4px;box-shadow:0 3px 0 #a9772f;overflow:hidden;white-space:nowrap}
+#items button:active{transform:translateY(2px);box-shadow:none}
+#items button.hint{background:#ffd75e}
+#items img{height:56px;margin:-5px auto 1px}
+#msg{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 8px);background:#3a1c12e0;color:#fff;border-radius:12px;padding:4px 14px;font-size:15px;width:max-content;max-width:92%;text-align:center}
+#msg:empty{display:none}
+@media(max-height:480px){#items img{height:40px}#row{margin-bottom:4px!important}#slots button{height:36px}#srv{height:52px}#kong{height:44px}}
+</style>
+<section id="play" hidden>
+  <div id="dayb"><div><b id="dDay"></b><small id="dT"></small></div><div><small id="dS"></small><div class="bar"><i id="dBar"></i></div></div><button id="pz" aria-label="พักเกม"><svg width="20" viewBox="0 0 24 24" fill="#fff"><rect x="4" y="3" width="6" height="18" rx="2"/><rect x="14" y="3" width="6" height="18" rx="2"/></svg></button></div>
+  <div id="dock"><div id="msg" role="status"></div><div id="row"><div id="bd"><div id="slt"></div><div id="slots" aria-label="ช่องจัดอาหาร"></div></div><button id="srv" disabled>เสิร์ฟ</button><button id="kong"><i id="kc"></i>แจก<br>เกี๊ยว</button></div><div id="items"></div></div>
+</section>
+
+<style>
+#ov{position:absolute;inset:0;background:#2a0f08b8;display:flex;padding:12px}
+.sheet{margin:auto;width:min(100%,680px);max-height:100%;display:flex;flex-direction:column;background:var(--cream);border-radius:20px;border:4px solid var(--gold);overflow:hidden;box-shadow:0 14px 40px #0008}
+.sheet header{display:flex;align-items:center;gap:10px;background:linear-gradient(#d9252b,#a80f16);color:#fff;padding:8px 8px 8px 16px;flex:none}
+.sheet header h2{flex:1;font-size:22px}.sheet header span{font-weight:600}
+.sheet header button{width:44px;height:44px;border-radius:12px;background:#7c0a10;font-size:24px;line-height:1}
+.bd{overflow:auto;padding:14px;overscroll-behavior:contain}
+.bd h3{font-size:18px;margin:12px 0 8px}.bd h3:first-child{margin-top:0}
+.up{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;background:#fff;border-radius:14px;margin-bottom:8px}
+.up small{font-size:14px;color:#7a5a45;display:block;line-height:1.35}
+.buy{min-width:98px;min-height:46px;border-radius:12px;background:linear-gradient(#ffd75e,#f0a11a);font-weight:600;padding:0 10px;box-shadow:0 3px 0 #a9772f;white-space:nowrap}
+.buy:disabled{background:#e8dccb;color:#806a58;box-shadow:none;cursor:default}
+.buy.red{background:linear-gradient(#f0463f,#b80f17);color:#fff;box-shadow:0 3px 0 #6d090e}
+.buy.w{width:100%;font-size:20px;min-height:54px}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:10px}
+.dc{background:#fff;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;padding-bottom:8px;position:relative;text-align:center}
+.dc .ph{background:radial-gradient(circle at 50% 40%,#ffe6b8,#f3b775);height:112px;display:grid;place-items:center}
+.dc img{width:124px;height:124px;margin-top:-4px}
+.dc.lk .ph{background:radial-gradient(circle at 50% 40%,#efe3d2,#cdb79c)}
+.dc b{font-size:16px;margin-top:5px}.dc small{font-size:13px;color:#7a5a45;line-height:1.3;padding:0 8px;flex:1}
+.dc button{margin:7px 8px 0;min-height:44px;min-width:0;font-size:15px}
+.dc.on{box-shadow:0 0 0 3px #38a34a}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+.tabs button{flex:none;min-height:44px;padding:0 14px;border-radius:12px;background:#f0dcb8;font-weight:500}
+.tabs .on{background:var(--dk);color:#fff}
+.big{font-size:44px;font-weight:600;color:var(--red);line-height:1.1}
+.sum{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:8px 0 14px}.sum b{text-align:right}
+.hs{display:flex;align-items:flex-end;gap:5px;height:130px}.hs div{flex:1 1 0;max-width:52px;text-align:center;font-size:13px;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.hs i{display:block;background:linear-gradient(#f0463f,#b80f17);border-radius:6px 6px 0 0;min-height:3px}
+#load{position:absolute;inset:0;background:linear-gradient(#a80f16,#7c0a10);display:grid;place-content:center;justify-items:center;gap:14px;color:#fff;text-align:center;padding:20px}
+#load img{width:170px;border-radius:50%}#load h1{font-size:40px}#load .bar{width:220px}
+</style>
+<div id="ov" hidden></div>
+<style>
+#auth{position:absolute;inset:0;z-index:5;overflow:auto;display:flex;padding:16px;background:linear-gradient(#c8161d,#7c0a10)}
+.ac{margin:auto;width:min(100%,400px);background:var(--cream);border:4px solid var(--gold);border-radius:22px;padding:18px;display:grid;gap:8px;text-align:left}
+.ac img{width:104px;border-radius:50%;margin:-58px auto 0;border:4px solid var(--gold)}.ac h1{font-size:30px;text-align:center;color:var(--red)}.ac h2{font-size:22px}
+.ac p{margin:0;font-size:15px}.ac p:empty{display:none}#aX{color:#a80f16;font-weight:500}
+.ac label{font-weight:500;font-size:15px}.ac input{font:inherit;font-size:16px;width:100%;height:48px;border:2px solid #c98b45;border-radius:12px;padding:0 12px;background:#fff;color:var(--ink)}
+.ac input:focus{outline:3px solid var(--gold);outline-offset:1px}
+.tb2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#f0dcb8;border-radius:14px;padding:4px}.tb2 button{min-height:44px;border-radius:11px;font-weight:500}.tb2 [aria-pressed=true]{background:var(--dk);color:#fff}
+.gg{display:flex;gap:10px;align-items:center;justify-content:center;min-height:50px;border-radius:12px;background:#fff;border:2px solid #c9b79c;font-weight:500}
+.ln{min-height:44px;text-decoration:underline;justify-self:center;padding:0 12px}
+</style>
+<div id="load"><img id="lg" alt="อากงยกนิ้วโป้ง"><h1>ร้านสุกี้อากง</h1><div class="bar"><i id="lb" style="transform:scaleX(.03)"></i></div><span id="lt">กำลังต้มน้ำซุป</span></div>
+<div id="auth" hidden></div>
+</main>
