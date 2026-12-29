@@ -1,0 +1,20 @@
+{
+  "id": "/sukee-akong/",
+  "name": "ร้านสุกี้อากง",
+  "short_name": "สุกี้อากง",
+  "description": "เกมเปิดร้านสุกี้ชาบูแบบ 3D",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#a80f16",
+  "theme_color": "#a80f16",
+  "categories": ["games"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

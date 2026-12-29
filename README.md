@@ -10,6 +10,7 @@
 |---|---|
 | `index.html` | ไฟล์เกมที่รวมแล้ว สร้างจาก `src/` อย่าแก้ตรงนี้ |
 | `config.js` | ค่าเชื่อมต่อ Supabase |
+| `manifest.webmanifest`, `sw.js`, `icons/`, `src/app.js` | ทำให้ติดตั้งเป็นแอปบนมือถือได้ |
 | `src/cloud.js` | ล็อกอินและบันทึกบนคลาวด์ |
 | `src/game.js` | ระบบเกมและหน้าจอ |
 | `src/world.js`, `src/food.js`, `src/jobs.js` | ร้าน ตัวละคร อาหาร อาชีพลูกค้า |
