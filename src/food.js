@@ -125,7 +125,7 @@ const TEXOF={veg:'leaf',morning:'dark',bualoi:'coco'};
 let matB,matG;const texMat={};
 const dishCache={};
 const dishMesh=(k,low)=>{const id=k+(low?'-':''); // แต่ละเมนูสร้างครั้งเดียว แล้วใช้ geometry ซ้ำ
-  if(!dishCache[id]){LC=({meat:'#d5281f',veg:'#d5281f',sea:'#f0702a',etc:'#f0702a'})[(typeof M=='undefined'?{}:M)[k]?.[1]]||'#d5281f';if(low)detail(LO);const b=new B,g=new B,t=new B;DISH[k](b,g,t);if(low)detail(HI);matB=matB||new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,side:THREE.DoubleSide});matG=matG||new THREE.MeshStandardMaterial({vertexColors:true,roughness:.2,side:THREE.DoubleSide});
+  if(!dishCache[id]){LC=(typeof RIM=='undefined'?{}:RIM)[k]||RIM[(typeof M=='undefined'?{}:M)[k]?.[1]]||'#d5281f';if(low)detail(LO);const b=new B,g=new B,t=new B;DISH[k](b,g,t);if(low)detail(HI);matB=matB||new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,side:THREE.DoubleSide});matG=matG||new THREE.MeshStandardMaterial({vertexColors:true,roughness:.2,side:THREE.DoubleSide});
    const L=[[b.geo(),matB]];if(g.p.length)L.push([g.geo(),matG]);if(t.p.length){const n=TEXOF[k]||k,liq=['clear','black','tomyum','mala','bone','kimchi','coco','tea','shabu','tomkha'].includes(n);L.push([t.geo(),texMat[n]=texMat[n]||new THREE.MeshStandardMaterial({map:TX[n](),roughness:liq?.08:n=='leaf'||n=='dark'?.5:.36,side:THREE.DoubleSide})])}dishCache[id]=L}
   const G=new THREE.Group();dishCache[id].forEach(([g,m])=>{const x=new THREE.Mesh(g,m);x.castShadow=!low;x.receiveShadow=true;G.add(x)});return G};
 const envFor=r=>{const s=new THREE.Scene(),bx=(c,i,x,y,z,a,b,d)=>{const m=new THREE.Mesh(G3.box,new THREE.MeshBasicMaterial({color:lin(c).multiplyScalar(i*.42)}));m.position.set(x,y,z);m.scale.set(a,b,d);s.add(m)};

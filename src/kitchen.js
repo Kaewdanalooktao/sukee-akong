@@ -4,7 +4,7 @@ let bagG;const bagMesh=()=>{if(!bagG){const b=new B;b.add(puff(.36,.38,.25,.03),
 const buildAnnex=(w,b,e,m,d,l)=>{const{W,D,A}=d,hw=W/2,hd=D/2,x1=hw+A,cxm=hw+A/2,zk=-hd,zp=d.zp;
   // พื้นกระเบื้องครัว และพื้นจุดรับอาหาร
   const tt=cv(256,256,x=>{x.fillStyle='#a9b2b6';x.fillRect(0,0,256,256);for(let i=0;i<4;i++)for(let j=0;j<4;j++){const v=226+rnd(16)|0;x.fillStyle=`rgb(${v},${v+3},${v+4})`;x.fillRect(i*64+2,j*64+2,60,60)}});tt.wrapS=tt.wrapT=THREE.RepeatWrapping;tt.repeat.set(A/1.6,D/1.6);
-  const fl=mesh(new THREE.PlaneGeometry(A,D),new THREE.MeshStandardMaterial({map:tt,roughness:.25}));fl.rotation.x=-PI/2;fl.position.set(cxm,.012,0);fl.castShadow=false;w.add(fl);b.add(G3.box,'#9aa7ae',cxm,-.07,0,A+.3,.12,D+.5);
+  const fl=mesh(new THREE.PlaneGeometry(A,D),tileM=new THREE.MeshStandardMaterial({map:tt,roughness:.25}));fl.rotation.x=-PI/2;fl.position.set(cxm,.012,0);fl.castShadow=false;w.add(fl);b.add(G3.box,'#9aa7ae',cxm,-.07,0,A+.3,.12,D+.5);
   // ผนังหลังกระเบื้องขาว คานแดง
   b.add(G3.box,'#f3f1ec',cxm,1.5,zk-.1,A+.1,3,.16).add(G3.box,'#9c1218',cxm,3.05,zk-.04,A+.2,.16,.34);for(let r=0;r<7;r++)b.add(G3.box,'#cfd3d2',cxm,.35+r*.36,zk-.015,A,.012,.01);for(let c=0;c<A/.42;c++)b.add(G3.box,'#cfd3d2',hw+.2+c*.42,1.4,zk-.014,.012,2.5,.01);
   // ผนังขวาเตี้ย เสา คาน
@@ -52,6 +52,17 @@ const kgo=(a,x,z,r,cb)=>{const p=a.G.position,ax=D.W/2+1.15,pt=[];if(Math.abs(p.
 const later=(a,t,f)=>{a.wait=t;a.next=f};
 const showSk=()=>{for(const k of G.set)if(D.trs[k])D.trs[k].visible=S.sk[k]>0;badges()};
 const useSk=k=>{S.sk[k]--;if(!S.sk[k])showSk();else badges()};
+/* ผู้ช่วยอากง: หยิบของที่ยังขาดใส่ช่องให้ทีละอย่าง ผู้เล่นกดเองไปพร้อมกันได้ และเป็นคนกดเสิร์ฟ */
+const helpDo=(a,dt=0)=>{};
+const helpStep=dt=>{const a=workers.find(w=>w.kind=='help');if(!a||G.hoff)return;S.hp-=dt;if(S.hp>0)return;const t=curT(),k=t&&lack(t).find(k=>S.sk[k]>0);if(!k){S.hp=.4;return}
+  S.hp=[2.3,1.5,.95][G.u.help-1]||2.3;a.G.rotation.y=PI/2;a.pose('eat');a.wait=.35;a.next=()=>a.pose('idle');useSk(k);putIn(t,k);pop({x:D.kx-.2,z:D.cz+.5},'ผู้ช่วยหยิบ'+(SN[k]||M[k][0]),1)};
+/* ชุดเซตที่ลูกค้าสั่งบ่อย: กดทีเดียวลงครบทุกช่อง */
+const SETS=[['hit','ชุดยอดฮิต',['clear','pork','veg','ball']],['pig','ชุดหมูจุใจ',['black','pork','belly','sausage']],['kid','ชุดเด็กๆ',['clear','sausage','quail','mama']],['green','ชุดผักสุขภาพ',['clear','cabbage','enoki','morning']],['balls','ชุดลูกชิ้น',['black','ball','fishball','noodle']],['light','ชุดเบาๆ',['clear','chicken','cabbage','egg']],['tom','ชุดต้มยำ',['tomyum','fishball','mush','noodle']],['jp','ชุดญี่ปุ่น',['shabu','bacon','udon','wakame']],['korea','ชุดเกาหลี',['kimchi','ham','tteok','cheese']],['sea','ชุดทะเล',['tomyum','shrimp','squid','mussel']],['duck','ชุดเป็ดหอม',['bone','duck','bokchoy','jade']],['wagyu','ชุดเนื้อพรีเมียม',['black','beef','mush','egg']],['mala','ชุดหม่าล่า',['mala','beef','bacon','noodle']]];
+const SETO=Object.fromEntries(SETS.map(s=>[s[0],s])),setsOn=()=>SETS.filter(s=>s[2].every(k=>G.set.includes(k)));
+const rollSet=kids=>{const L=setsOn();if(!L.length||rnd()>.5)return null;const k=kids&&rnd()<.6&&L.find(s=>s[0]=='kid');return k||(rnd()<.3?L[0]:pick(L))};
+const putSet=id=>{const t=curT(),q=SETO[id];if(!t)return msg('ยังไม่มีโต๊ะสั่งอาหาร');if(!lack(t).length)return msg('ครบทุกช่องแล้ว กดเสิร์ฟได้เลย');
+  if(t.set!=id){S.combo=0;return no(t.set?`${tn(t)} สั่ง${SETO[t.set][1]}`:`${tn(t)} ไม่ได้สั่งเป็นชุด เลือกทีละอย่างนะ`)}
+  const w=lack(t),out=w.filter(k=>!S.sk[k]);w.forEach(k=>{if(S.sk[k]>0){useSk(k);putIn(t,k)}});if(out.length){S.kp=out[0];msg(`${out.map(k=>M[k][0]).join(' ')}หมด บอกครัวให้รีบทำแล้ว`)}else{snd(523,659,784,988);msg(`${q[1]}ครบแล้ว กด${t.dv?'แพ็กส่ง':'เสิร์ฟ'}ได้เลย`)}};
 const cookDo=a=>{const mx=skMax(),free=k=>!S.kc[k]&&S.sk[k]<mx;let k=S.kp&&free(S.kp)?S.kp:null;if(S.kp&&!k&&!S.kc[S.kp])S.kp=null;
   if(!k)k=G.set.filter(q=>free(q)&&S.sk[q]<=mx*.6).sort((p,q)=>S.sk[p]-S.sk[q])[0];
   if(!k){if(Math.hypot(a.G.position.x-a.hx,a.G.position.z-a.hz)>.2)kgo(a,a.hx,a.hz,a.hr);return}
@@ -65,7 +76,7 @@ const cookDo=a=>{const mx=skMax(),free=k=>!S.kc[k]&&S.sk[k]<mx;let k=S.kp&&free(
 const dvMax=()=>Math.min(DVN,1+G.u.deliv);
 const newDv=()=>{const u=new Set(S.dv.map(o=>o.slot)),s=[0,1,2].find(i=>!u.has(i));if(s==null)return;S.dno++;
   const n=1+(rnd()<.55)+(G.day>3&&rnd()<.3),soup=pick(G.set.filter(k=>M[k][1]=='soup'));
-  S.dv.push({dv:1,no:S.dno,i:100+S.dno,slot:s,st:'ring',need:[soup,...dishes(n)],inc:[],sent:0,p:1,mx:1,g:{job:'rider'},el:null,x:D.bk(s),z:D.D/2});snd(1318,1568,1318);msg('มีออเดอร์เดลิเวอรี่เข้ามา!')};
+  S.dv.push({dv:1,no:S.dno,i:100+S.dno,slot:s,st:'ring',...(q=>({set:q?q[0]:null,need:q?q[2].slice():[soup,...dishes(n)]}))(rollSet()),inc:[],sent:0,p:1,mx:1,g:{job:'rider'},el:null,x:D.bk(s),z:D.D/2});snd(1318,1568,1318);msg('มีออเดอร์เดลิเวอรี่เข้ามา!')};
 const dvRider=o=>{o.bike=bikeIn(o.slot,()=>{const b=o.bike;if(o.off)return bikeOut(b);const v=b.jv,a=o.r=actor(v.g,v.leg,.98);a.sp=3.4;a.rd=1;const x=o.x;a.G.position.set(x+.4,0,D.bay-.3);scene.add(a.G);guests.push(a);a.bag=bagMesh();a.bag.position.set(0,.5,.4);a.bag.visible=false;a.G.add(a.bag);a.path=[[x,D.D/2+2.3],[x,D.D/2+.55]];a.mv=1;a.cb=()=>{a.G.rotation.y=PI;o.here=1}})};
 const dvGo=o=>{const a=o.r;if(!a)return;a.path=[[o.x,D.D/2+2.3],[o.x+.4,D.bay-.3]];a.mv=1;a.cb=()=>{gone(a);bikeOut(o.bike)}};
 const dvEnd=o=>{o.off=1;const i=S.dv.indexOf(o);if(i>=0)S.dv.splice(i,1)};

@@ -1,5 +1,5 @@
 /* nature.js: ต้นไม้และพุ่มไม้ฟูแนวอนิเมะ */
-const mix=(a,b,t)=>a.clone().lerp(b,t),FOL=[['#1c6a4c','#4a9f43','#b4dc5a'],['#1f6f5e','#4fa652','#9bd568'],['#2c7042','#78b23e','#dce668']].map(r=>r.map(lin));
+const mix=(a,b,t)=>a.clone().lerp(b,t),FOL=[['#1c6a4c','#4a9f43','#b4dc5a'],['#1f6f5e','#4fa652','#9bd568'],['#2c7042','#78b23e','#dce668'],['#c2466e','#f48bab','#ffdbe6']].map(r=>r.map(lin));
 let NAT; // พื้นผิวและวัสดุ สร้างครั้งเดียว
 const natInit=()=>{if(NAT)return NAT;
   const lf=cv(256,256,x=>{for(let i=0;i<74;i++){const a=rnd(PI*2),r=Math.sqrt(rnd())*90,X=128+Math.cos(a)*r,Y=128+Math.sin(a)*r,g=206+rnd(49)|0;x.save();x.translate(X,Y);x.rotate(a+rnd(-.9,.9));x.fillStyle=`rgb(${g},${g},${g})`;x.beginPath();x.moveTo(-24,0);x.quadraticCurveTo(0,-19,27,0);x.quadraticCurveTo(0,19,-24,0);x.fill();x.restore()}});
