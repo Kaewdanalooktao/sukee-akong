@@ -29,7 +29,7 @@ const IMG={},JIMG={},JV={},im=(k,c='')=>`<img src="${IMG[k]}" alt="${M[k][0]}" c
 let R3,scene,camera,sun,world,D,T=[],guests=[],workers=[],kong,GP=[],KG,SG,lowq=0;
 const cam={x:0,y:0,z:0,d:20,e:.7,px:0,pz:0,zm:1};
 const place=(first)=>{ // สร้างร้านตามขนาดปัจจุบัน
-  if(world){scene.remove(world);world.traverse(o=>{if(o.geometry&&!Object.values(dishCache).flat(2).includes(o.geometry))o.geometry.dispose()})}
+  if(world){scene.remove(world);world.userData.tex.dispose();world.traverse(o=>{if(o.geometry&&!Object.values(dishCache).flat(2).includes(o.geometry))o.geometry.dispose()})}
   world=buildWorld(G.size,G.deco,G.set,G.own);scene.add(world);D=world.userData;
   while(T.length<G.tab){const t=tableMesh();scene.add(t.G);T.push({...t,i:T.length,st:'empty',need:[],inc:[],p:1,mx:1,g:null,key:''})}
   while(T.length>G.tab)scene.remove(T.pop().G);
@@ -257,11 +257,11 @@ const loop=n=>{const raw=last?(n-last)/1000:0,dt=Math.min(.1,raw);last=n;if(docu
 const boot=async()=>{$('lg').src=$('ava').src=LOGO;const wait=()=>new Promise(r=>setTimeout(r,0));await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
   try{R3=new THREE.WebGLRenderer({canvas:cv0,antialias:true,alpha:true})}catch(e){$('lt').textContent='เครื่องนี้เปิดภาพ 3D ไม่ได้ ลองเปิดในเบราว์เซอร์อื่นนะครับ';return}
   setup(R3);const env=envFor(R3),th=thumber(R3,env),K=Object.keys(M);for(let i=0;i<K.length;i++){IMG[K[i]]=th(K[i]);if(i%3==2){$('lb').style.transform=`scaleX(${(i+1)/K.length*.85})`;$('lt').textContent='กำลังเตรียม'+M[K[i]][0];await wait()}}
-  matP=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,side:THREE.DoubleSide});matP.envMapIntensity=.9;
+  const rp=cv(64,1,x=>{const g=x.createLinearGradient(0,0,64,0);for(const[p,c]of[[0,'#46506e'],[.47,'#5c6484'],[.54,'#b9b4c0'],[.66,'#cfc8cc'],[.73,'#ffffff'],[1,'#ffffff']])g.addColorStop(p,c);x.fillStyle=g;x.fillRect(0,0,64,1)});rp.generateMipmaps=false;rp.minFilter=THREE.LinearFilter;matP=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:rp,side:THREE.DoubleSide});
   try{await Promise.race([document.fonts.load('600 100px Mitr','ร้านสุกี้อากง'),new Promise(r=>setTimeout(r,2500))])}catch(e){}
   signMat=new THREE.MeshBasicMaterial({map:signTex()});logoTex=await new Promise(r=>{const i=new Image;i.onload=()=>r(cv(320,320,x=>x.drawImage(i,0,0)));i.onerror=()=>r(null);i.src=LOGO});
-  scene=new THREE.Scene;scene.environment=env;scene.fog=new THREE.Fog(lin('#b8705a').getHex(),30,60);camera=new THREE.PerspectiveCamera(32,1,.5,200);
-  sun=new THREE.DirectionalLight(0xffe0c4,1.0);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0008;sun.shadow.normalBias=.03;scene.add(sun,sun.target,new THREE.HemisphereLight(0xffeedd,0xa8604a,.38));
+  scene=new THREE.Scene;scene.environment=env;scene.fog=new THREE.Fog(lin('#9fd0c4').getHex(),30,60);camera=new THREE.PerspectiveCamera(32,1,.5,200);
+  sun=new THREE.DirectionalLight(0xfff1d6,.95);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0008;sun.shadow.normalBias=.03;scene.add(sun,sun.target,new THREE.HemisphereLight(0xcfe8ff,0x9ab07a,.42));
   SM.m=new THREE.SpriteMaterial({map:cv(64,64,x=>{const g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64)}),transparent:true,opacity:.42,depthWrite:false});
   for(let i=0;i<14;i++){const o={skin:SKN[i%4],hair:HAR[i*3%4],shirt:SHT[i%8],pants:['#3d4a66','#5a4638','#2f3440'][i%3],hs:[0,1,0,2,0,3,1][i%7]};GP.push({g:{idle:person(o),eat:person({...o,pose:'eat'}),hold:person({...o,pose:'hold'})},leg:legG(o)})}
   JK.forEach((k,n)=>{const j=JOB[k];JV[k]=[0,1].map(v=>{const o={skin:SKN[(n+v)%4],hair:HAR[(n*3+v)%4],hs:j.o.girl?[2,1][v]:[0,1][v],...j.o,x:j.x},c={},g={};for(const p of['idle','eat','hold'])Object.defineProperty(g,p,{get:()=>c[p]||(c[p]=person({...o,pose:p}))});return{g,leg:legG(o)}})});

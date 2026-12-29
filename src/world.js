@@ -1,7 +1,7 @@
 /* world.js: ร้าน โต๊ะ และตัวละคร */
 const SKN=['#ffd3ad','#f3bd92','#e0a075','#ffdcc0'],HAR=['#2c1a14','#4a2a1a','#1d1a20','#6b3b22'],SHT=['#f4f1ea','#8fb4d6','#f59ab0','#7fb08a','#f2c14e','#5b7fae','#e9e2d4','#c9a3d8'];
 const BODY=new THREE.SphereGeometry(1,13,9);
-const person=o=>{const keep=G3.sph;G3.sph=BODY;const r_=person_(o);G3.sph=keep;return r_};
+const person=o=>{const keep=G3.sph;G3.sph=BODY;const r_=person_(o),P=r_.attributes.position;G3.sph=keep;for(let i=0;i<P.count;i++){const y=P.getY(i);if(y>.84){P.setXYZ(i,P.getX(i)*.83,.84+(y-.84)*.86,P.getZ(i)*.83)}}return r_};
 const person_=o=>{const b=new B,h=1.14,k=o.kong;
   b.add(G3.sph,o.pants,0,.42,0,.24,.17,.19).add(G3.sph,o.shirt,0,.62,0,k?.32:.25,.27,k?.27:.2).add(G3.cyl,o.skin,0,.84,0,.08,.12,.08);
   const arm=(s,p)=>{const[ex,ey,ez,hx,hy,hz]=p,A=new V(.22*s*(k?1.2:1),.74,0),E=new V(ex*s,ey,ez),H=new V(hx*s,hy,hz);const seg=(P,Q,r,c)=>{const d=Q.clone().sub(P),l=d.length(),e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new V(0,1,0),d.normalize())),m=P.clone().add(Q).multiplyScalar(.5);b.add(G3.stem,c,m.x,m.y,m.z,r,l,r,e.x,e.y,e.z);b.add(G3.lo,c,Q.x,Q.y,Q.z,r*1.05)};seg(A,E,k?.1:.08,o.shirt);seg(E,H,k?.09:.06,k||o.long?o.shirt:o.skin);b.add(G3.sph,o.skin,H.x,H.y,H.z,k?.112:.075)};
@@ -50,9 +50,7 @@ const buildWorld=(l,deco,day,own)=>{ // สร้างร้านใหม่�
   const d=dim(l),{W,D,cx}=d,w=new THREE.Group(),b=new B,e=new B,hw=W/2,hd=D/2;
   const ft=cv(256,256,(x)=>{x.fillStyle='#d9ab8a';x.fillRect(0,0,256,256);for(const[i,j,c]of[[0,0,'#e9bfa6'],[1,0,'#e4b69c'],[0,1,'#e2b398'],[1,1,'#ecc4ad']]){x.fillStyle=c;x.fillRect(i*128+2,j*128+2,124,124);}});
   ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set(W/2,D/2);const fl=mesh(new THREE.PlaneGeometry(W,D),new THREE.MeshStandardMaterial({map:ft,roughness:.28}));fl.rotation.x=-PI/2;fl.position.y=.01;fl.castShadow=false;w.add(fl);
-  // ทางเท้า ถนน
-  b.add(G3.box,'#b79a86',0,-.1,hd+1.6,W+40,.18,3.4).add(G3.box,'#8f7768',0,-.2,-10,W+60,.18,2*hd+22).add(G3.box,'#5c4c48',0,-.25,hd+9,W+60,.16,12).add(G3.box,'#f2b63a',0,-.13,hd+3.55,W+40,.16,.28);
-  for(let i=-10;i<11;i++)b.add(G3.box,'#a3866f',i*1.8,-.005,hd+1.6,.04,.01,3.3);
+  d.tex=buildNature(w,b,W,D);
   b.add(G3.box,'#6b2a1c',0,.02,hd,W,.06,.14);
   // กำแพงหลัง
   b.add(G3.box,'#5a2f1e',0,.55,-hd-.1,W+.3,1.1,.2).add(G3.box,'#7c4128',0,1.13,-hd-.06,W+.3,.1,.3).add(G3.box,'#f0d6b4',0,2.2,-hd-.16,W+.3,2.1,.1).add(G3.box,'#5a2f1e',0,3.2,-hd-.06,W+.4,.24,.34);
@@ -107,10 +105,6 @@ const buildWorld=(l,deco,day,own)=>{ // สร้างร้านใหม่�
   if(deco.fish){const x=cx,z=-hd+.42;b.add(G3.box,'#5a2f1e',x,.4,z,1.15,.8,.6).add(G3.box,'#2c1a14',x,1.62,z,1.15,.08,.6);const q=mesh(new THREE.BoxGeometry(1.1,.78,.55),new THREE.MeshStandardMaterial({color:0x4fc3e0,transparent:true,opacity:.5,roughness:.05}),false);q.position.set(x,1.2,z);w.add(q);for(const[a,c,y]of[[-.25,'#ff6a1a',1.3],[.2,'#ff3a1a',1.1],[.05,'#ffd23a',1.42]])b.add(G3.sph,c,x+a,y,z,.12,.07,.05).add(G3.cone,c,x+a-.14,y,z,.07,.1,.03,0,0,-PI/2)}
   if(deco.cat){const x=kx+.75,z=hd+1;b.add(G3.cyl,'#9c1218',x,.4,z,.42,.8,.42).add(G3.sph,'#fff8ec',x,1.08,z,.3,.32,.26).add(G3.sph,'#fff8ec',x,1.55,z,.27,.24,.24).add(G3.sph,'#fff8ec',x+.27,1.6,z+.05,.09,.26,.09).add(G3.edge,'#d5161d',x,1.36,z,.2,.2,1,PI/2).add(G3.sph,'#f2b63a',x,1.32,z+.23,.07).add(G3.sph,'#f2b63a',x-.1,1.02,z+.23,.1,.15,.05);for(const s of[-1,1])b.add(G3.cone,'#fff8ec',x+s*.16,1.8,z,.09,.16,.07).add(G3.sph,'#2a1712',x+s*.1,1.58,z+.22,.03,.04,.02).add(G3.sph,'#ff9d86',x+s*.16,1.5,z+.2,.04,.03,.02);b.add(G3.sph,'#e0463a',x,1.52,z+.24,.03)}
   if(deco.neon){const s2=sh/2;for(let i=0;i<Math.round(sw/.3);i++){const x=-sw/2+(i+.5)*.3;e.add(G3.lo,i%2?'#fff2b0':'#ffb52e',x,3.95+sh+.17,-hd+.28,.07).add(G3.lo,i%2?'#ffb52e':'#fff2b0',x,3.78,-hd+.28,.07)}}
-  // ต้นไม้ริมทาง
-  for(const s of[-1,1])for(let i=0;i<4;i++){const x=s*(hw+3.4+i*2.6+(i%2)*.8),z=hd-1.2-(i%2)*3.2-i*.5,q=1+(i%3)*.18;b.add(G3.stem,'#6b3a22',x,.8*q,z,.12,1.6*q,.12).add(G3.box,'#9a7a64',x,.06,z,1.2,.12,1.2);for(const[a,y,c,r]of[[0,2.1,'#7a9a3f',.85],[.45,1.8,'#66883a',.6],[-.45,1.9,'#8dab4c',.62],[.05,2.7,'#9dba58',.55]])b.add(G3.sph,c,x+a*q,y*q,z+a*.3,r*q)}
-  // ตึกด้านหลัง
-  let sx=7;const rr=()=>(sx=(sx*16807)%2147483647)/2147483647;for(let i=-9;i<10;i++){const h=4+rr()*7,x=i*3.4,z=-hd-6-rr()*3;b.add(G3.box,['#8a5a4a','#75483e','#9a6a55','#6b4038'][i+9&3],x,h/2-.2,z,3.1,h,2.5);for(let y=1;y<h-1;y+=1.1)for(let q=-1;q<2;q++)if(rr()<.55)e.add(G3.box,rr()<.5?'#ffcf85':'#f0a868',x+q*.9,y,z+1.26,.5,.6,.03)}
   w.add(mesh(b.geo()));w.add(mesh(e.geo(),new THREE.MeshBasicMaterial({vertexColors:true}),false));
   w.userData=d;return w};
 let tblG,messG,mtlG,bitG,matM;
