@@ -48,7 +48,10 @@ const spring=(b,n,y=.7,R=.8)=>{for(let i=0;i<n;i++){const a=rnd(PI*2),r=Math.sqr
 const chili=(b,c,x,y,z,s=.3)=>{const a=rnd(PI*2);b.add(G3.sph,c,x,y,z,s,.055,.065,0,a,rnd(-.1,.1));b.add(G3.stem,'#4c7a24',x+Math.cos(a)*s,y+.02,z-Math.sin(a)*s,.018,.1,.018,0,a,PI/2)};
 const meats=(t,g=slice)=>{for(let r=0;r<2;r++)for(let i=0;i<5;i++)t.add(g,'#fff',-.6+i*.29,.17+(i%2)*.01,-.33+r*.62,1,1,.86,0,rnd(-.12,.12)+(r?.1:-.1),-.3)};
 const garnish=(b,g)=>{b.add(leaf,'#4e9a35',.55,.16,-.62,.5,.6,.5,0,-.8,0);b.add(leaf,'#62ad42',.78,.17,-.42,.42,.6,.42,0,-1.5,0);g.add(G3.sph,'#e02b20',.66,.27,-.44,.1)};
-const broth=(b,t,y=.6)=>{b.add(BOWL,'#24201f');b.add(G3.edge,'#c79a45',0,.71,0,1.02,1.02,.6,PI/2);t.add(G3.disc,'#fff',0,y,0,.94,.94,1,-PI/2)};
+// หม้อสเตนเลสมีหูจับ
+const POT_=[[0,0],[.8,0],[.9,.06],[.93,.6],[1.03,.66],[1.03,.7],[.9,.68],[.86,.1],[0,.08]];let POT=lathe(POT_);
+const handles=(m,c,s,x=0,y=0,z=0,ry=.6)=>{for(const q of[-1,1]){const a=ry+(q>0?0:PI),X=Math.cos(a),Z=Math.sin(a);m.add(G3.arc,c,x+X*s*.98,y,z+Z*s*.98,s*.26,s*.26,s*.26,PI/2,0,PI/2*0+a-PI/2)}};
+const broth=(b,t,y=.6)=>{b.add(POT,'#d3d9dc');b.add(G3.edge,'#f4f7f8',0,.69,0,1.01,1.01,.7,PI/2);handles(b,'#bfc7cb',1.03,0,.56);t.add(G3.disc,'#fff',0,y,0,.89,.89,1,-PI/2)};
 const nest=(b,cols)=>{for(let i=0;i<46;i++){const a=rnd(PI*2),r=rnd(.36);b.add(G3.thin,cols[i%cols.length],Math.cos(a)*r,.2+rnd(.3)*(1-r),Math.sin(a)*r,rnd(.24,.46),rnd(.24,.46),.62,PI/2+rnd(-.35,.35),rnd(-.35,.35),rnd(7))}};
 const T_=(f)=>{let t;return()=>t||(t=f())};
 const TX={
@@ -62,8 +65,10 @@ const TX={
  clear:T_(()=>soupTex('#f7d77c','#dba53c','#fff0b0')),black:T_(()=>soupTex('#5b2c16','#2b1009','#a5602c')),tomyum:T_(()=>soupTex('#ff8a3c','#dc4414','#ff3f1a',90)),mala:T_(()=>soupTex('#d5271a','#7d0b0b','#ff5a2a',120)),bone:T_(()=>soupTex('#fffaf0','#efe0c4','#f6e7bf')),kimchi:T_(()=>soupTex('#ff6a3a','#c9301a','#ffa04a',70)),coco:T_(()=>soupTex('#ffffff','#f7eee0','#ffffff',12)),tea:T_(()=>soupTex('#f59a4a','#d8702a','#ffc890',20))
 };
 const glass=(b,g,c,top)=>{b.add(PLATE,'#c98a4e');g.add(lathe([[0,.1],[.34,.1],[.38,.16],[.47,1.2]],24),c);g.add(G3.disc,top,0,1.17,0,.455,.455,1,-PI/2);b.add(G3.edge,'#ffffff',0,1.24,0,.48,.48,.6,PI/2);for(const[x,z]of[[-.16,-.1],[.16,.05],[.02,.2]])g.add(puff(.24,.24,.24,.05),'#f2f8fa',x,1.19,z,1,1,1,rnd(),rnd());b.add(G3.stem,'#fff',.2,1.3,-.1,.035,1,.035,0,0,-.22)};
-const TC='#74131f',lac=(g,X=1.02,Z=.88)=>{const H=.24,c=.24,w=.07;g.add(G3.box,'#5e0e19',0,.05,0,2*X-.1,.06,2*Z-.1);const wall=(x,z,l,ry,h=H)=>g.add(G3.box,TC,x,.03+h/2,z,l,h,w,0,ry);
-  for(const s of[-1,1]){wall(s*X,0,2*(Z-c),PI/2);const L=2*(X-c),n=L*.36,e=(L-n)/2;wall(-n/2-e/2,s*Z,e,0);wall(n/2+e/2,s*Z,e,0);wall(0,s*Z,n+.02,0,H*.5);for(const q of[-1,1])wall(q*(X-c/2),s*(Z-c/2),c*1.5,q*s*PI/4)}};
+// ถาดเมลามีนขอบแดงหรือส้ม ก้นดำ
+let LC='#d5281f';const lac=(g,X=1.02,Z=.88)=>{const H=.24,c=.26,w=.05,K='#1f1b1c';g.add(G3.box,K,0,.06,0,2*X-.08,.06,2*(Z-c)+.02).add(G3.box,K,0,.06,0,2*(X-c)+.02,.06,2*Z-.08);for(const s of[-1,1])for(const q of[-1,1])g.add(G3.cyl,K,s*(X-c),.06,q*(Z-c),c-.03,.06,c-.03);
+  const wall=(x,z,l,ry,nx,nz)=>{g.add(G3.box,LC,x,.03+H/2,z,l,H,w,0,ry).add(G3.box,K,x-nx*.034,.04+H/2,z-nz*.034,l*.97,H-.05,.03,0,ry).add(G3.box,LC,x+nx*.02,.03+H,z+nz*.02,l+.02,.035,w+.05,0,ry)};
+  for(const s of[-1,1]){wall(s*X,0,2*(Z-c),PI/2,s,0);wall(0,s*Z,2*(X-c),0,0,s);for(const q of[-1,1])for(const a of[PI/8,PI*3/8]){const u=q*(X-c+Math.sin(a)*c*.98),v=s*(Z-c+Math.cos(a)*c*.98);wall(u,v,c*.8,q*s*a,q*Math.sin(a),s*Math.cos(a))}}};
 const round=(()=>{const g=sheet(1,1,26,4,(u,v)=>{const a=u*PI*2,r=v*(.48+.025*Math.sin(a*3+1)+.015*Math.sin(a*5));return[Math.cos(a)*r,.012*Math.sin(a*2+v*4)+.012*v*Math.sin(a*5),Math.sin(a)*r]}),P=g.attributes.position,U=g.attributes.uv,N=g.attributes.normal;for(let i=0;i<P.count;i++){U.setXY(i,P.getX(i)+.5,P.getZ(i)+.5);if(N.getY(i)<0)N.setXYZ(i,-N.getX(i),-N.getY(i),-N.getZ(i))}return g})();
 const strip=sheet(1,1,24,5,(u,v)=>[(u-.5)*1.62,.02*Math.sin(u*9+v*2)+.016*Math.sin(u*21),(v-.5)*-.44+.012*Math.sin(u*13)]);
 // สไลซ์แผ่นบางวางซ้อนเป็นแถว
@@ -120,7 +125,7 @@ const TEXOF={veg:'leaf',morning:'dark',bualoi:'coco'};
 let matB,matG;const texMat={};
 const dishCache={};
 const dishMesh=(k,low)=>{const id=k+(low?'-':''); // แต่ละเมนูสร้างครั้งเดียว แล้วใช้ geometry ซ้ำ
-  if(!dishCache[id]){if(low)detail(LO);const b=new B,g=new B,t=new B;DISH[k](b,g,t);if(low)detail(HI);matB=matB||new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,side:THREE.DoubleSide});matG=matG||new THREE.MeshStandardMaterial({vertexColors:true,roughness:.2,side:THREE.DoubleSide});
+  if(!dishCache[id]){LC=({meat:'#d5281f',veg:'#d5281f',sea:'#f0702a',etc:'#f0702a'})[(typeof M=='undefined'?{}:M)[k]?.[1]]||'#d5281f';if(low)detail(LO);const b=new B,g=new B,t=new B;DISH[k](b,g,t);if(low)detail(HI);matB=matB||new THREE.MeshStandardMaterial({vertexColors:true,roughness:.55,side:THREE.DoubleSide});matG=matG||new THREE.MeshStandardMaterial({vertexColors:true,roughness:.2,side:THREE.DoubleSide});
    const L=[[b.geo(),matB]];if(g.p.length)L.push([g.geo(),matG]);if(t.p.length){const n=TEXOF[k]||k,liq=['clear','black','tomyum','mala','bone','kimchi','coco','tea'].includes(n);L.push([t.geo(),texMat[n]=texMat[n]||new THREE.MeshStandardMaterial({map:TX[n](),roughness:liq?.08:n=='leaf'||n=='dark'?.5:.36,side:THREE.DoubleSide})])}dishCache[id]=L}
   const G=new THREE.Group();dishCache[id].forEach(([g,m])=>{const x=new THREE.Mesh(g,m);x.castShadow=!low;x.receiveShadow=true;G.add(x)});return G};
 const envFor=r=>{const s=new THREE.Scene(),bx=(c,i,x,y,z,a,b,d)=>{const m=new THREE.Mesh(G3.box,new THREE.MeshBasicMaterial({color:lin(c).multiplyScalar(i*.42)}));m.position.set(x,y,z);m.scale.set(a,b,d);s.add(m)};

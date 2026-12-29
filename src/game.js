@@ -36,7 +36,7 @@ const cam={x:0,y:0,z:0,d:20,e:.7,px:0,pz:0,zm:1};
 const place=(first)=>{ // สร้างร้านตามขนาดปัจจุบัน
   if(world){scene.remove(world);world.userData.tex.dispose();world.traverse(o=>{if(o.geometry&&!Object.values(dishCache).flat(2).includes(o.geometry))o.geometry.dispose()})}
   world=buildWorld(G.size,G.deco,G.set,G.own);scene.add(world);D=world.userData;
-  while(T.length<G.tab){const t=tableMesh();scene.add(t.G);T.push({...t,i:T.length,st:'empty',need:[],inc:[],p:1,mx:1,g:null,key:''})}
+  while(T.length<G.tab){const t=tableMesh(T.length+1);scene.add(t.G);T.push({...t,i:T.length,st:'empty',need:[],inc:[],p:1,mx:1,g:null,key:''})}
   while(T.length>G.tab)scene.remove(T.pop().G);
   T.forEach((t,i)=>{Object.assign(t,D.tab(i));t.G.position.set(t.x,0,t.z)});
   const r=Math.max(D.W,D.D)*.75+2;Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:1,far:60});sun.shadow.camera.updateProjectionMatrix();sun.position.set(-9,17,11);
@@ -58,7 +58,7 @@ const route=(a,x,z,cb,extra=[])=>{const{cx,lx,al}=D,pt=[],p=a.G.position;let px=
 const JK=Object.keys(JOB),mkJob=k=>{const v=JV[k],i=v.length>1&&rnd()<.5?1:0;return v[i]};
 const mkGroup=()=>{const n=pick([1,2,2,2,3,3,4,4]);let kids=n>2?(rnd()<.55?1+(n>3&&rnd()<.5):0):n==2&&rnd()<.2?1:0;
   const job=pick(JK),J=JOB[job],same=!kids&&rnd()<.65,soups=G.set.filter(k=>M[k][1]=='soup'),mx=34*patK()*J.pm;
-  return{job,ps:[...Array(n)].map((_,i)=>{const cm=i&&kids-->0?Math.round(rnd(82,140)):0,v=cm?rnd()<.5?mkJob('student'):pick(GP):mkJob(!i||same?job:pick(JK)),a=actor(v.g,v.leg,cm?cm/165:.98);if(cm){a.kid=cm;a.sp=3}scene.add(a.G);guests.push(a);return a}),soup:pick(soups),p:mx,mx,sat:0,ph:0,rd:0}};
+  return{job,ps:[...Array(n)].map((_,i)=>{const cm=i&&kids-->0?Math.round(rnd(82,140)):0,v=cm?rnd()<.5?mkJob('student'):pick(GP):mkJob(!i||same?job:pick(JK)),a=actor(v.g,v.leg,cm?cm/165:.98);if(cm){a.kid=cm;a.sp=3}scene.add(a.G);guests.push(a);return a}),...(q=>({soup:q[0],soup2:q[1]||q[0]}))(soups.slice().sort(()=>rnd()-.5)),p:mx,mx,sat:0,ph:0,rd:0}};
 const newGroup=()=>{const g=mkGroup();g.ps.forEach(a=>a.grp=g);return g};
 const seatOut=g=>{const n=g.ps.length,used=new Set(S.q.flatMap(q=>q.seats||[]));for(let i=D.bench-n;i>=0;i--){const L=[...Array(n)].map((_,k)=>i+k);if(L.every(v=>!used.has(v)))return g.seats=L}return null};
 const bx=i=>-D.W/2+.66+i*.62;
@@ -69,7 +69,7 @@ const sitIn=a=>{const[x,z,r]=a.seat;a.G.position.set(x,0,z);a.G.rotation.y=r;a.s
 const kidK=cm=>!cm||cm>130?1:cm<100?0:.5,kidT=cm=>cm<100?'กินฟรี':cm<=130?'ครึ่งราคา':'ราคาเต็ม';
 const measure=(g,done)=>{const L=g.ps.filter(a=>a.kid),z=D.D/2;const one=()=>{const a=L.shift();if(!a)return done();const wait=()=>{if(S.meas){a.wait=.25;a.next=wait;return}S.meas={a,t:0};a.sit(false);a.path=[[a.G.position.x,z+1.55],[D.mx,z+1.55],[D.mx,z+.86]];a.mv=1;a.cb=()=>{a.G.rotation.y=0;S.meas.on=1;a.wait=1.5;a.next=()=>{S.meas=null;snd(880,1100);a.tz=z+1.55;if(L.length){a.path=[[D.mx-.1,z+1.7],[D.cx+.1,z+1.75]];a.mv=1;a.cb=null}one()}}};wait()};one()};
 const seatAt=(t,g,snap)=>{t.g=g;t.st='come';if(!snap&&g.ps.some(a=>a.kid))return measure(g,()=>enter(t,g));enter(t,g)};
-const enter=(t,g)=>{if(S){const f=!G.met[g.job];G.met[g.job]=(G.met[g.job]||0)+1;if(f){G.gem+=2;pop(t,`${JOB[g.job].n}มาครั้งแรก เพชร +2`,1);snd(660,880)}}let n=g.ps.length,c=0;const S2=n==2?[[-1,0],[1,0]]:n==1?[[-1,0]]:SEAT;g.ps.forEach((a,i)=>{const[sx,sz]=S2[i],x=t.x+sx*.98,z=t.z+sz*.33;a.sit(false);a.tz=D.D/2+1.55;a.seat=[x,z,-sx*PI/2];route(a,x,t.a,()=>{sitIn(a);if(++c==n){t.st='order';const J=JOB[g.job];t.need=[g.soup,...dishes(Math.min(3,1+(rnd()<.6||!!J.more)+(G.day>2&&rnd()<(J.more?.75:.4))),J.fav)];t.inc=[];t.sent=0;setP(t,46*J.pm*(1+G.u.tray*.1));snd(440)}},[[x,z]])})};
+const enter=(t,g)=>{if(S){const f=!G.met[g.job];G.met[g.job]=(G.met[g.job]||0)+1;if(f){G.gem+=2;pop(t,`${JOB[g.job].n}มาครั้งแรก เพชร +2`,1);snd(660,880)}}let n=g.ps.length,c=0;const S2=SEAT;g.ps.forEach((a,i)=>{const[sx,sz]=S2[i],x=t.x+sx*.98,z=t.z+sz*.33;a.sit(false);a.tz=D.D/2+1.55;a.seat=[x,z,-sx*PI/2];route(a,x,t.a,()=>{sitIn(a);if(++c==n){t.st='order';const J=JOB[g.job];t.need=[g.soup,...dishes(Math.min(3,1+(rnd()<.6||!!J.more)+(G.day>2&&rnd()<(J.more?.75:.4))),J.fav)];t.inc=[];t.sent=0;setP(t,46*J.pm*(1+G.u.tray*.1));snd(440)}},[[x,z]])})};
 const dishes=(n,fav)=>G.set.filter(k=>M[k][1]!='soup').map(k=>[rnd()-(M[k][1]==fav?.6:0),k]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1]);
 const setP=(t,s,f)=>{t.mx=t.p=s*(f?1:patK());t.claim=null};
 const gone=a=>{a.off=1;scene.remove(a.G);const i=guests.indexOf(a);if(i>=0)guests.splice(i,1)};
@@ -86,9 +86,11 @@ const take=late=>{const q=S.pay.shift(),g=q.g,n=g.ps.length,s=(g.sat+Math.max(0,
 const visit=(t,b)=>{const g=t.g,a=g.ps.find(a=>!a.away&&!a.been);if(!a)return;a.been=a.away=1;a.sit(false);a.pose('idle');a.tz=t.a;route(a,D.lx+rnd(-.12,.12),D.bar(b)+rnd(-.3,.3),()=>{a.G.rotation.y=-PI/2;a.wait=.9;a.next=()=>{const k=BARS[b][0],P={x:D.lx,z:D.bar(b)};if(S.st[b]>0){S.st[b]--;stock(b);const d=pick(G.own.filter(q=>M[q][1]==k));a.pose('hold');a.got=d;g.sat+=.12;pop(P,M[d][0],1)}else{g.sat-=.25;pop(P,'ของหมด!');snd(200)}
   route(a,a.seat[0],t.a,()=>{sitIn(a);a.away=0;a.pose('eat');if(a.got){(t.on=t.on||[]).push(a.got);a.got=null;visT(t)}},[[a.seat[0],a.seat[1]]])}})};
 const stock=b=>{const B_=D.bars[b],r=S?S.st[b]/stMax():1;B_.ms.forEach((m,i)=>m.visible=i<Math.ceil(r*B_.ms.length))};
-const SL=[[.57,.02],[-.57,-.02],[.02,.49],[0,-.49]];
-const setFood=t=>{t.fd.clear();(t.on||[]).filter(k=>M[k][1]!='soup').slice(-4).forEach((k,i)=>{const m=dishMesh(k,1),[x,z]=SL[i];m.scale.setScalar(.165);m.position.set(x,.775,z);t.fd.add(m)})};
-const visT=t=>{const on=t.on||[],hot=on.some(k=>M[k][1]=='soup');t.br.material.color.copy(lin(hot?M[t.g?t.g.soup:'clear'][6]:'#5d6468'));t.ms.visible=t.st=='dirty';t.steam=hot&&t.st!='dirty';t.bits.visible=t.steam&&t.st=='eat';setFood(t)};
+const SL=[[.5,-.01],[-.5,.01],[-.19,.46],[.19,.46]];
+const setFood=t=>{t.fd.clear();(t.on||[]).filter(k=>M[k][1]!='soup').slice(-4).forEach((k,i)=>{const m=dishMesh(k,1),[x,z]=SL[i];m.scale.setScalar(.165);m.position.set(x,.776,z);t.fd.add(m)})};
+// หม้อสองช่อง: ช่องซ้ายเป็นซุปที่สั่ง ช่องขวาเป็นซุปอีกอย่างในเมนูวันนี้
+const paint=(t,hot)=>{const a=t.g?t.g.soup:'clear',b=t.g&&t.g.soup2||a;t.br.material.color.copy(lin(hot?M[a][6]:'#5d6468'));t.br2.material.color.copy(lin(hot?M[b][6]:'#5d6468'))};
+const visT=t=>{const on=t.on||[],hot=on.some(k=>M[k][1]=='soup');paint(t,hot);t.ms.visible=t.st=='dirty';t.steam=hot&&t.st!='dirty';t.bits.visible=t.steam&&t.st=='eat';setFood(t)};
 
 /* ---------- งานของอากงและพนักงาน ---------- */
 const counter=()=>[D.cx+.2,D.cz];
@@ -99,7 +101,7 @@ const loadOn=(a,j)=>(j.m||[]).forEach(m=>{const i=a.load.children.length;a.load.
 const drop=j=>(j.m||[]).splice(0).forEach(m=>{m.parent&&m.parent.remove(m);PLT.splice(PLT.indexOf(m),1)});
 const freeBot=()=>workers.filter(a=>(a.kind=='robot'||a.kind=='wait')&&!a.job&&!a.ord).length>S.ready.length;
 // วางอาหารลงโต๊ะทีละจาน
-const serveOut=(a,t,q,done)=>{a.G.rotation.y=PI;a.pose('place');let i=0;const one=()=>{a.wait=a.glide?.26:.32;a.next=()=>{if(t.g!==q.g||t.st!='order')return done();const m=q.m.shift(),k=q.items[i++];if(m){m.parent&&m.parent.remove(m);PLT.splice(PLT.indexOf(m),1);if(M[k][1]=='soup'){t.br.material.color.copy(lin(M[k][6]));t.steam=true}else{const[x,z]=SL[Math.min(3,t.fd.children.length)];m.scale.setScalar(.165);m.position.set(x,.775,z);t.fd.add(m)}snd(480+i*70)}if(q.m.length)return one();perform(t,q,a);done()}};one()};
+const serveOut=(a,t,q,done)=>{a.G.rotation.y=PI;a.pose('place');let i=0;const one=()=>{a.wait=a.glide?.26:.32;a.next=()=>{if(t.g!==q.g||t.st!='order')return done();const m=q.m.shift(),k=q.items[i++];if(m){m.parent&&m.parent.remove(m);PLT.splice(PLT.indexOf(m),1);if(M[k][1]=='soup'){paint(t,true);t.steam=true}else{const[x,z]=SL[Math.min(3,t.fd.children.length)];m.scale.setScalar(.165);m.position.set(x,.776,z);t.fd.add(m)}snd(480+i*70)}if(q.m.length)return one();perform(t,q,a);done()}};one()};
 // ยกจานที่อากงจัดเสร็จแล้วเท่านั้นไปส่งโต๊ะ
 const deliver=(a,px,pz)=>{const q=a.job=S.ready.shift(),t=T[q.i],back=()=>{drop(q);a.job=null;a.pose('idle')},f=()=>{a.G.rotation.y=PI/2;a.wait=.35;a.next=()=>{loadOn(a,q);a.pose('carry');if(t.g!==q.g)return back();route(a,t.x+(a.glide?.1:-.2),t.a,()=>serveOut(a,t,q,back))}};Math.hypot(a.G.position.x-px,a.G.position.z-pz)<.3?f():route(a,px,pz,f)};
 const fill=b=>{const c=Math.round((stMax()-S.st[b])*4);S.st[b]=stMax();S.sale-=c;S.cost+=c;G.coin=Math.max(0,G.coin-c);stock(b);snd(500,630,760);pop({x:D.lx,z:D.bar(b)},'เติมแล้ว')};
@@ -258,7 +260,7 @@ document.querySelectorAll('.rotb').forEach(b=>b.onclick=flip);
 const size=()=>{view();R3.setPixelRatio(lowq?1:Math.min(devicePixelRatio||1,1.75));R3.setSize(VP.w,VP.h,false);camera.aspect=VP.w/VP.h;camera.updateProjectionMatrix();T.forEach(t=>t.bw=0)};
 
 /* ไอน้ำ */
-let SM=[];const steam=n=>{let c=0;T.forEach(t=>{if(!t.steam)return;for(let i=0;i<3;i++){let s=SM[c];if(!s){s=new THREE.Sprite(SM.m);SM.push(s);scene.add(s)}const q=(n/2300+i/3+t.i*.17)%1;s.visible=true;s.position.set(t.x+Math.sin(q*5+i*2)*.12,.95+q*.95,t.z);s.scale.setScalar(Math.sin(q*PI)*.62);c++}});for(;c<SM.length;c++)SM[c].visible=false};
+let SM=[];const steam=n=>{let c=0;T.forEach(t=>{if(!t.steam)return;for(let i=0;i<3;i++){let s=SM[c];if(!s){s=new THREE.Sprite(SM.m);SM.push(s);scene.add(s)}const q=(n/2300+i/3+t.i*.17)%1;s.visible=true;s.position.set(t.x+Math.sin(q*5+i*2)*.12,1+q*.95,t.z);s.scale.setScalar(Math.sin(q*PI)*.62);c++}});for(;c<SM.length;c++)SM[c].visible=false};
 
 // ประตูเลื่อน: คนแรกกดปุ่ม ประตูเปิดแล้วจึงเดินผ่าน
 const DR={o:0,req:0,press:0};
