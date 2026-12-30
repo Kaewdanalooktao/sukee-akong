@@ -54,8 +54,8 @@ const showSk=()=>{for(const k of G.set)if(D.trs[k])D.trs[k].visible=S.sk[k]>0;ba
 const useSk=k=>{S.sk[k]--;if(!S.sk[k])showSk();else badges()};
 /* ผู้ช่วยอากง: มาช่วยเมื่อผู้เล่นกดเรียกเท่านั้น หยิบของที่ยังขาดใส่ช่องให้ทีละอย่าง ผู้เล่นเป็นคนกดเสิร์ฟ */
 // กดเรียกหนึ่งครั้ง ช่วยจนครบโต๊ะที่กำลังจัด แล้วหยุดเอง กดซ้ำเพื่อให้หยุด
-const callHelp=()=>{if(!run)return;const t=curT();if(S.hg){S.hg=null;snd(330);msg('ผู้ช่วยหยุดแล้ว จัดเองต่อได้เลย')}else if(!t)return msg('ยังไม่มีโต๊ะสั่งอาหาร');else if(!lack(t).length)return msg('ครบทุกช่องแล้ว กดเสิร์ฟได้เลย');else{S.hg=t.g;S.hp=.5;snd(660,880);msg(`ผู้ช่วยมาแล้ว กำลังช่วยจัด${tn(t)}`)}drawHelp()};
-const drawHelp=()=>{const b=$('help'),v=!!(S&&S.hg);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);b.innerHTML=v?'กำลัง<br>ช่วย':'เรียก<br>ผู้ช่วย'};
+const callHelp=()=>{if(!run)return;if(S.team>0)return;if((S.hk||'')[0]=='s'){callTeam();return drawHelp()}const t=curT();if(S.hg){S.hg=null;snd(330);msg('ผู้ช่วยหยุดแล้ว จัดเองต่อได้เลย')}else if(!t)return msg('ยังไม่มีโต๊ะสั่งอาหาร');else if(!lack(t).length)return msg('ครบทุกช่องแล้ว กดเสิร์ฟได้เลย');else{S.hg=t.g;S.hp=.5;snd(660,880);msg(`ผู้ช่วยมาแล้ว กำลังช่วยจัด${tn(t)}`)}drawHelp()};
+const drawHelp=()=>{const b=$('help'),tm=S&&S.team>0,v=!!(S&&S.hg)||tm,sos=!!S&&!v&&(S.hk||'')[0]=='s';b.classList.toggle('on',v);b.classList.toggle('sos',sos);b.setAttribute('aria-pressed',v);b.innerHTML=tm?`ทีมช่วย<br>${Math.ceil(S.team)} วิ`:v?'กำลัง<br>ช่วย':sos?`งานล้น!<br>${S.tn>0?'ทีม 150฿':'เรียกทีม'}`:'เรียก<br>ผู้ช่วย'};
 const helpStep=dt=>{const a=workers.find(w=>w.kind=='help');if(!a||!S.hg)return;const t=curT();if(!t||t.g!==S.hg||!lack(t).length){S.hg=null;return drawHelp()}S.hp-=dt;if(S.hp>0)return;const k=lack(t).find(k=>S.sk[k]>0);if(!k){S.kp=S.kp||lack(t)[0];S.hp=.4;return}
   S.hp=[2.3,1.5,.95][G.u.help-1]||2.3;a.G.rotation.y=PI/2;a.pose('eat');a.wait=.35;a.next=()=>a.pose('idle');useSk(k);putIn(t,k);pop({x:D.kx-.2,z:D.cz+.5},'ผู้ช่วยหยิบ'+(SN[k]||M[k][0]),1)};
 /* ชุดเซตที่ลูกค้าสั่งบ่อย: กดทีเดียวลงครบทุกช่อง */
