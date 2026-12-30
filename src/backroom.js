@@ -1,4 +1,4 @@
-/* backroom.js: มุมล้างจานในครัว และห้องกินข้าวพนักงานต่อจากครัว และห้องน้ำแยกเป็นอาคารด้านนอก กว้าง D.B */
+/* backroom.js: มุมล้างจานในครัว และห้องกินข้าวพนักงานต่อจากครัว ห้องน้ำเป็นอาคารแยกฝั่งตรงข้ามครัว กว้าง D.B */
 const buildBack=(w,b,e,d,l)=>{const hw=d.W/2,hd=d.D/2,x1=hw+d.A,B0=d.B,x2=x1+B0,zp=d.zp,zr=d.zr,hx=x1+.9;
   // ---- มุมล้างจาน: อ่างสเตนเลสสองหลุม ก๊อก ฟองสบู่ ชั้นคว่ำจาน ----
   const sx=hw+2.52,sz=zp-.36;b.add(puff(1.44,.8,.56,.03),'#c3c9cc',sx,.45,sz).add(G3.box,'#dfe4e6',sx,.88,sz,1.48,.05,.6).add(G3.box,'#9fb0b8',sx,.4,sz-.285,1.3,.6,.01);
@@ -23,9 +23,14 @@ const buildBack=(w,b,e,d,l)=>{const hw=d.W/2,hd=d.D/2,x1=hw+d.A,B0=d.B,x2=x1+B0,
   plant(b,x2-.35,hd-.38,.62);
   // ราวแขวนผ้ากันเปื้อน: ถอดก่อนไปห้องน้ำ
   b.add(G3.box,'#8a5a34',x2-.07,1.3,zr+1.25,.04,.07,.95);for(let i=0;i<3;i++)b.add(G3.stem,'#d9dee0',x2-.12,1.28,zr+.95+i*.3,.012,.08,.012,0,0,PI/2).add(puff(.05,.46,.24,.02),['#fff1dc','#1f4f7a','#c8161d'][i],x2-.13,1.02,zr+.95+i*.3);b.add(G3.stem,'#8a5a34',x2-.07,1.12,zr+.8,.025,.4,.025).add(G3.stem,'#8a5a34',x2-.07,1.12,zr+1.7,.025,.4,.025);
-  // ---- ห้องน้ำพนักงาน: อาคารแยกด้านนอก มีสวนคั่นจากครัวและห้องกินข้าว ----
-  const zf=zr-1.35,zb=zf-1.55,wx0=hx+.12,ww=x2-wx0,wm=(wx0+x2)/2;
-  b.add(G3.box,'#7fb35a',(x1+x2)/2+.05,-.012,(zb+zr)/2-.1,B0+.3,.03,zr-zb+.2).add(G3.box,'#dcd6ca',(hx+x2)/2-.15,.004,zr-.68,x2-x1+.1,.02,.86);for(let i=0;i<6;i++)for(let j=0;j<2;j++)b.add(puff(.5,.03,.36,.012),(i+j)%2?'#efe9de':'#e4dccd',x1+.33+i*.565,.016,zr-.88+j*.4);
+  // ---- สวนผักหลังห้องกินข้าว และทางเดินไปซอยหลังร้าน ----
+  const gb=zr-2.9,gx0=hx+.1,gw=x2-gx0,gm=(gx0+x2)/2;
+  b.add(G3.box,'#7fb35a',(x1+x2)/2+.05,-.012,(gb+zr)/2-.1,B0+.3,.03,zr-gb+.2).add(G3.box,'#dcd6ca',(hx+x2)/2-.15,.004,zr-.62,x2-x1+.1,.02,.72);for(let i=0;i<6;i++)for(let j=0;j<2;j++)b.add(puff(.5,.03,.32,.012),(i+j)%2?'#efe9de':'#e4dccd',x1+.33+i*.565,.016,zr-.79+j*.34);
+  for(let z=zr-1.25;z>-hd-1.2;z-=.5)b.add(puff(.6,.03,.4,.02),'#e4dccd',x1+.45,.016,z);
+  for(let r=0;r<2;r++){const z=zr-1.45-r*.92;b.add(puff(gw-.1,.26,.62,.04),'#a8703f',gm,.13,z).add(G3.box,'#5a4038',gm,.262,z,gw-.22,.02,.5);const n=Math.round(gw/.3);for(let i=0;i<n;i++){const X=gx0+.2+i*(gw-.4)/(n-1);for(let k=0;k<4;k++)b.add(G3.lo,r?['#4f9a3c','#6fb84a','#3f8a34','#8acb5a'][k]:['#7cc04a','#9bd45f','#5fa83a','#b4e07a'][k],X+(k%2?.05:-.05),.33+k*.035,z+(k<2?.09:-.09),.085,.075,.085);if(r&&i%2)b.add(G3.sph,'#e0322e',X+.03,.42,z+.17,.04).add(G3.sph,'#f0602e',X-.06,.36,z+.18,.035)}}
+  // ---- ห้องน้ำพนักงาน: อาคารแยกคนละฝั่งกับครัว อยู่ซอยข้างร้านด้านซ้าย ----
+  const zf=d.wf,zb=zf-1.55,ww=1.86,wm=(d.wc[0]+d.wc[1])/2,wx0=wm-ww/2;
+  b.add(G3.box,'#dcd6ca',-hw-1.68,.004,zf+.75,2.9,.02,1.5);for(let i=0;i<5;i++)for(let j=0;j<3;j++)b.add(puff(.52,.03,.44,.012),(i+j)%2?'#efe9de':'#e4dccd',-hw-2.85+i*.58,.016,zf+.28+j*.48);
   b.add(puff(ww+.24,.12,1.75,.04),'#cfd6d4',wm,.05,(zb+zf)/2).add(G3.box,'#fbfaf5',wm,1.1,(zb+zf)/2,ww,2,1.5).add(G3.box,'#7fc4c9',wm,.42,(zb+zf)/2,ww+.02,.62,1.52);for(let i=0;i<ww/.22;i++)b.add(G3.box,'#a5dadd',wx0+.11+i*.22,.42,zf-.012,.012,.62,.012);
   b.add(puff(ww+.4,.12,2,.04),'#2f8f8a',wm,2.16,(zb+zf)/2+.04).add(puff(ww+.1,.08,1.5,.03),'#3aa8a2',wm,2.25,(zb+zf)/2).add(puff(ww+.34,.06,.5,.02),'#ffffff',wm,1.98,zf+.2);
   d.wl=[0,1].map(i=>{const X=d.wc[i],c=i?'#e0668c':'#3a7fc0';b.add(G3.box,'#ffffff',X,.9,zf+.0,.72,1.64,.05).add(puff(.6,1.54,.05,.02),c,X,.87,zf+.03).add(G3.box,'#ffffff',X,1.22,zf+.062,.26,.26,.01).add(G3.sph,'#e9eef0',X+.22,.84,zf+.075,.035);
@@ -33,12 +38,10 @@ const buildBack=(w,b,e,d,l)=>{const hw=d.W/2,hd=d.D/2,x1=hw+d.A,B0=d.B,x2=x1+B0,
     b.add(G3.cyl,c,X,1.305,zf+.07,.032,.012,.032,PI/2);i?b.add(G3.cone,c,X,1.205,zf+.07,.062,.13,.012):b.add(G3.box,c,X,1.21,zf+.07,.07,.12,.012);
     const m=mesh(G3.sph,new THREE.MeshBasicMaterial({color:lin('#39c46a'),toneMapped:false}),false);m.scale.set(.05,.05,.025);m.position.set(X,1.78,zf+.04);w.add(m);return m});
   // อ่างล้างมือกลางแจ้ง
-  const kz=d.ws[1];b.add(G3.box,'#fbfaf5',x2-.03,.85,kz,.08,1.7,.9).add(G3.box,'#2f8f8a',x2-.03,1.73,kz,.14,.06,1).add(puff(.4,.12,.72,.04),'#ffffff',x2-.26,.8,kz).add(G3.stem,'#e9eef0',x2-.26,.4,kz,.06,.8,.06).add(G3.cyl,'#cfe4ea',x2-.28,.865,kz,.13,.01,.2).add(G3.stem,'#c9d2d5',x2-.12,.96,kz,.015,.2,.015).add(puff(.07,.15,.07,.02),'#ff9fb4',x2-.15,.93,kz+.26);e.add(G3.box,'#cfeef4',x2-.075,1.32,kz,.012,.5,.6);
-  // แนวไม้คั่นจากครัว
-  for(let i=0;i<3;i++)plant(b,x1+.4,zf-.25-i*.62,.8);flowerBox(b,wx0+ww/2,zf+.2,.34);
+  const kz=d.ws[1],kx=d.ws[0]-.78;b.add(G3.box,'#fbfaf5',kx+.03,.85,kz,.08,1.7,.9).add(G3.box,'#2f8f8a',kx+.03,1.73,kz,.14,.06,1).add(puff(.4,.12,.72,.04),'#ffffff',kx+.26,.8,kz).add(G3.stem,'#e9eef0',kx+.26,.4,kz,.06,.8,.06).add(G3.cyl,'#cfe4ea',kx+.28,.865,kz,.13,.01,.2).add(G3.stem,'#c9d2d5',kx+.12,.96,kz,.015,.2,.015).add(puff(.07,.15,.07,.02),'#ff9fb4',kx+.15,.93,kz-.26);e.add(G3.box,'#cfeef4',kx+.075,1.32,kz,.012,.5,.6);
   sign3(w,'srm','ห้องกินข้าวพนักงาน','#2f7a6a',(x1+x2)/2+.3,2.5,hd,l>1?2.1:1.9);sign3(w,'swc','ห้องน้ำพนักงาน','#2f8f8a',wm,2.55,zf,l>1?1.7:1.5);
-  halo(tx,2,tz,1.3,'#ffd9a0',.35);pool(tx,tz,1.5,'#ffc070',.25,.04);pool(wm,zr-.7,1.5,'#dff6ff',.2,.05);
-  for(const[x,z,a,c]of[[tx,tz,1.7,2.3],[dx,zr+.35,dw+.3,1],[wm,(zb+zf)/2+.15,ww+.9,2.4],[sx,sz,2,1.1]]){const q=shade(a,c,.026);q.position.x=x;q.position.z=z;w.add(q)}};
+  halo(tx,2,tz,1.3,'#ffd9a0',.35);pool(tx,tz,1.5,'#ffc070',.25,.04);pool(wm,zf+.7,1.5,'#dff6ff',.2,.05);
+  for(const[x,z,a,c]of[[tx,tz,1.7,2.3],[dx,zr+.35,dw+.3,1],[wm,(zb+zf)/2+.15,ww+.9,2.4],[sx,sz,2,1.1],[gm,zr-1.9,gw+.3,1.9]]){const q=shade(a,c,.026);q.position.x=x;q.position.z=z;w.add(q)}};
 
 /* ---- คนล้างจาน ---- */
 const DDX=12;const showDd=()=>{D.dirty.forEach((m,i)=>m.visible=!!S&&i<S.dd);D.clean.forEach((m,i)=>m.visible=!S?i<7:i<S.dcl%13)};
@@ -49,10 +52,10 @@ const washDo=a=>{if(!S.dd){a.pose('idle');return}a.G.rotation.y=0;a.pose('eat');
 /* ---- พนักงานที่กำลังพัก: กินข้าว แล้วสลับไปเข้าห้องน้ำทีละคน ---- */
 let REST=[],WCB=[0,0];
 const restSit=(a,first)=>{const[x,z,r]=a.seat;a.G.visible=true;a.G.position.set(x,0,z);a.G.rotation.y=r;a.sit(true);a.pose('eat');later(a,first?rnd(4,16):rnd(12,24),()=>restGo(a))};
-const restGo=a=>{const i=WCB.indexOf(0);if(i<0||REST.filter(q=>q.trip).length)return later(a,4,()=>restGo(a));WCB[i]=1;a.trip=1;const[x,z]=a.seat,hall=D.W/2+D.A+.45,dz=D.D/2-1.35,wx=D.wc[i],wz=D.zr-1.02,ez=D.zr-.62,side=z>D.rt[1]?D.rt[1]+1.02:D.rt[1]-.98,go=(p,f)=>{a.path=p;a.mv=1;a.cb=f};
-  a.sit(false);a.pose('idle');const out=[[x,side],[hall+.8,dz],[hall,dz],[hall,ez],[hall+.85,ez]];
+const restGo=a=>{const i=WCB.indexOf(0);if(i<0||REST.filter(q=>q.trip).length)return later(a,4,()=>restGo(a));WCB[i]=1;a.trip=1;const[x,z]=a.seat,hall=D.W/2+D.A+.45,dz=D.D/2-1.35,wx=D.wc[i],wz=D.wf+.42,ez=D.zr-.62,bk=-D.D/2-1.05,al=-D.W/2-.92,ap=D.wf+.95,side=z>D.rt[1]?D.rt[1]+1.02:D.rt[1]-.98,go=(p,f)=>{a.path=p;a.mv=1;a.cb=f};
+  a.sit(false);a.pose('idle');const out=[[x,side],[hall+.8,dz],[hall,dz],[hall,ez],[hall,bk],[al,bk],[al,ap]]; // อ้อมซอยหลังร้าน ไม่ผ่านลูกค้า
   go([...out,[wx,wz]],()=>{a.G.rotation.y=PI;later(a,.3,()=>{a.G.visible=false;D.wl[i].material.color.copy(lin('#e0322e'));later(a,rnd(3,5),()=>{a.G.visible=true;D.wl[i].material.color.copy(lin('#39c46a'));WCB[i]=0;
-    go([[D.ws[0],D.ws[1]]],()=>{a.G.rotation.y=PI/2;a.pose('wash');later(a,1.4,()=>{a.pose('idle');go(out.slice().reverse().concat([[x,z]]),()=>{a.trip=0;restSit(a)})})})})})})};
+    go([[D.ws[0],D.ws[1]]],()=>{a.G.rotation.y=-PI/2;a.pose('wash');later(a,1.4,()=>{a.pose('idle');go(out.slice().reverse().concat([[x,z]]),()=>{a.trip=0;restSit(a)})})})})})})};
 const restStaff=()=>{REST.forEach(a=>scene.remove(a.G));WCB=[0,0];REST=D.rs.slice(0,G.size>1?4:3).map((s,i)=>{const a=actor(SG.rest[i%SG.rest.length],SG.leg,1.02);a.seat=s;a.sp=2.4;scene.add(a.G);restSit(a,1);return a})};
 
 /* ---- รถเข็นเก็บจาน ---- */
