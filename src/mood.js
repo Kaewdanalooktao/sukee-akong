@@ -1,6 +1,6 @@
 /* mood.js: แสงบรรยากาศ บ่ายแดดทอง > พลบค่ำ > กลางคืนไฟอุ่น และของแต่งร้าน */
 let MD=null,GLOW,gloM,niteM,skyM,PET=null;
-const glowMat=()=>{if(!gloM){gloM=new THREE.MeshBasicMaterial({map:cv(128,128,x=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fff');g.addColorStop(.18,'#999');g.addColorStop(.5,'#2c2c2c');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,128,128)}),vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,fog:false});
+const glowMat=()=>{if(!gloM){gloM=new THREE.MeshBasicMaterial({map:cv(128,128,x=>{const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fff');g.addColorStop(.18,'#999');g.addColorStop(.5,'#2c2c2c');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,128,128)}),vertexColors:true,transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,depthWrite:false,toneMapped:false,fog:false});
   niteM=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,toneMapped:false});skyM=new THREE.MeshBasicMaterial({vertexColors:true})}return gloM};
 const UPV=new V(0,.8,-.6);
 // ดวงแสงฟุ้งรอบหลอดไฟ และวงแสงบนพื้น

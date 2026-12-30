@@ -66,9 +66,10 @@ const buildWorld=(l,deco,day,own)=>{ // สร้างร้านใหม่�
   const nb=Math.round(W/2.1),bw=W/nb;for(let i=0;i<=nb;i++)b.add(G3.box,'#9c1218',-hw+i*bw,1.7,-hd,.17,3.3,.24);
   for(let i=0;i<nb;i++){const x=-hw+(i+.5)*bw;if(Math.abs(x)<1.1&&nb%2)continue;e.add(G3.box,'#ffdf9e',x,2.15,-hd-.08,bw-.5,1.4,.04);for(const q of[-.25,0,.25])b.add(G3.box,'#5a2f1e',x+q*bw,2.15,-hd-.04,.045,1.45,.05);b.add(G3.box,'#5a2f1e',x,2.45,-hd-.04,bw-.45,.045,.05)}
   // กันสาด + ป้าย
-  for(let i=0;i<Math.round(W/.6);i++){const n=Math.round(W/.6),s=(W+.6)/n;b.add(G3.box,i%2?'#fff3e4':'#c8161d',-hw-.3+(i+.5)*s,3.42,-hd+.38,s,.07,1.1,.42)}
+  for(let i=0;i<Math.round(W/.6);i++){const n=Math.round(W/.6),s=(W+.6)/n;b.add(G3.box,(brNow().aw||['#fff3e4','#c8161d'])[i%2?0:1],-hw-.3+(i+.5)*s,3.42,-hd+.38,s,.07,1.1,.42)}
   const sw=Math.min(W-1.2,l?8.4:7.2),sh=sw*.219;b.add(puff(sw+.3,sh+.3,.3,.1),'#f2b63a',0,3.95+sh/2,-hd+.1);
   const sg=mesh(new THREE.PlaneGeometry(sw,sh),signMat,false);sg.position.set(0,3.95+sh/2,-hd+.27);w.add(sg);
+  if(G.at!='home')sign3(w,'br'+G.at,brNow().n,brNow().col,sw/2-1.1,3.82,-hd+.5,2.5);
   const lgM=new THREE.MeshBasicMaterial({map:logoTex,toneMapped:false}),lr=sh*.78,lo=mesh(new THREE.CircleGeometry(lr,40),lgM,false);lo.position.set(-sw/2+lr*.6,3.98+sh/2,-hd+.42);w.add(lo);b.add(G3.cyl,'#d98a14',-sw/2+lr*.6,3.98+sh/2,-hd+.34,lr*1.05,.14,lr*1.05,PI/2);
   if(nb%2){const p=mesh(new THREE.CircleGeometry(.72,36),lgM,false);p.position.set(0,2.15,-hd+.02);w.add(p)}
   // โคมไฟ
