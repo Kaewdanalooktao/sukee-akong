@@ -11,11 +11,19 @@ const MUSIC=(()=>{
            'C6 . A5 . E5 . A5 C6','A5 . F5 . C5 . F5 A5','G5 E5 . G5 . C6 . G5','B5 . G5 . D5 G5 B5 .','A5 A5 . C6 A5 . F5 .','B5 B5 . D6 B5 . G5 .','E6 . D6 C6 . G5 E5 G5','C6 . G5 . C6 . . .'],
       hat:'x.xxx.xx',kick:'x...x...',clap:'..x...x.'}};
   const CH={C:['C','E','G'],Am:['A','C','E'],F:['F','A','C'],G:['G','B','D'],Dm:['D','F','A'],Em:['E','G','B']},S={C:0,D:2,E:4,F:5,G:7,A:9,B:11},hz=(n,o)=>440*Math.pow(2,(S[n]+(o+1)*12-69)/12);
-  let ctx=null,out=null,noise=null,on=true,name='',bar=0,step=0,next=0,timer=0,rush=1,duck=1,dead=false,tag=null;
+  let ctx=null,out=null,noise=null,on=true,name='',bar=0,step=0,next=0,timer=0,rush=1,duck=1,dead=false;
   // iPad/iPhone: เสียงเว็บจะเงียบตามโหมดปิดเสียงของเครื่อง จึงขอเล่นแบบเดียวกับแอปเพลง
   const ios=/iP(ad|hone|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
-  const session=()=>{try{if(navigator.audioSession){navigator.audioSession.type='playback';return}}catch(e){}
-    if(!ios)return;if(!tag){const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);tag=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));tag.loop=true;tag.setAttribute('playsinline','')}if(tag.paused){const p=tag.play();p&&p.catch(()=>{})}};
+  /* iPad และ iPhone: เล่นทุกเสียงผ่านตัวเล่นเสียงปกติของเครื่อง (<audio>) แบบเดียวกับเว็บเพลง เพราะระบบเสียงสดของเว็บอาจเงียบ
+     เพลงใช้ไฟล์ snd/*.mp3 ถ้าโหลดไม่ได้จะสร้างเพลงในเครื่องแทน */
+  const EL={m:null,u:{},p:[],c:{},i:0,cur:null,err:''};
+  const wav=(a,sr)=>{const n=a.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,a[i]))*32767,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))};
+  const beep=ns=>{const k=ns.join();if(EL.c[k])return EL.c[k];const sr=22050,a=new Float32Array(sr*(ns.length*.08+.2)|0);ns.forEach((f,i)=>{if(!f)return;const s=i*.08*sr|0;for(let j=0;j<.2*sr&&s+j<a.length;j++){const t=j/sr,p=f*t%1;a[s+j]+=(4*Math.abs(p-.5)-1)*.5*Math.exp(-t*25)*Math.min(1,j/60)}});return EL.c[k]=wav(a,sr)};
+  const go=a=>{const p=a.play();if(p)p.then(()=>{EL.err=''},e=>{if(e.name!='AbortError')EL.err=e.name})};
+  const elSong=()=>{const a=EL.m;if(!a||!EL.ok)return;const u=EL.u[name];if(!on||!name||duck<1||document.hidden||!u){a.pause();return}if(EL.cur!=name){EL.cur=name;a.src=u}a.playbackRate=rush;if(a.paused)go(a)};
+  const elWake=()=>{if(document.hidden)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+    if(!EL.ok){EL.ok=true;const q=wav(new Float32Array(2205),22050),mk=()=>{const a=new Audio;a.setAttribute('playsinline','');a.preload='auto';a.src=q;go(a);return a};EL.m=mk();EL.m.loop=true;for(let i=0;i<4;i++)EL.p.push(mk())}elSong()};
+  const elLoad=async()=>{for(const n of['home','play']){try{const r=await fetch(`snd/${n}.mp3`);if(!r.ok||!/audio|octet/.test(r.headers.get('content-type')||''))throw 0;EL.u[n]=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'audio/mpeg'}))}catch(e){try{const d=await API.render(n);let k=0;for(const v of d)k=Math.max(k,Math.abs(v));EL.u[n]=wav(d.map(v=>v*.5/(k||1)),44100)}catch(x){EL.err='render'}}elSong()}};
   const make=()=>{if(ctx)return ctx;ctx=new (window.AudioContext||window.webkitAudioContext)();wire(ctx);return ctx};
   const wire=c=>{out=c.createGain();out.gain.value=0;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6500;const cp=c.createDynamicsCompressor();cp.threshold.value=-18;out.connect(lp).connect(cp).connect(c.destination);
     // ก้องเบาๆ ให้เสียงนุ่ม
@@ -33,14 +41,19 @@ const MUSIC=(()=>{
     if(sg.kick[s]=='x')kick(t);if(sg.clap[s]=='x')hit(t,1700,1.2,.12,.09);if(sg.hat[s]=='x')hit(t,7200,1.4,s%4==2?.075:.04,.04);if(b%8==7&&s>5)hit(t,1150,9,.22,.06)};
   const pump=()=>{if(!name||ctx.state!='running')return;const sg=SONG[name];if(next<ctx.currentTime)next=ctx.currentTime+.05;while(next<ctx.currentTime+.22){const e=30/(sg.bpm*rush);play(next+(step%2?e*sg.swing:0),sg,bar,step,e);next+=e;if(++step>7){step=0;bar=(bar+1)%16}}};
   const level=()=>out&&out.gain.setTargetAtTime(on&&name?.7*duck:0,ctx.currentTime,.12);
-  const wake=()=>{if(document.hidden||!ctx&&!(on&&name))return;try{if(dead){dead=false;try{ctx.close()}catch(e){}ctx=null;next=0}session();make();if(ctx.state!='running'){const p=ctx.resume();p&&p.catch(()=>{})}
+  const wake=()=>{if(ios)return elWake();if(document.hidden||!ctx&&!(on&&name))return;try{if(dead){dead=false;try{ctx.close()}catch(e){}ctx=null;next=0}make();if(ctx.state!='running'){const p=ctx.resume();p&&p.catch(()=>{})}
     // บางครั้ง iPad บอกว่าเล่นอยู่แต่เสียงค้าง ถ้าเวลาไม่เดินให้สร้างระบบเสียงใหม่ตอนแตะครั้งถัดไป
     const c=ctx,t0=c.currentTime;clearTimeout(wake.t);wake.t=setTimeout(()=>{if(c==ctx&&!document.hidden&&c.currentTime==t0)dead=true},900);if(!on||!name)return;if(!timer)timer=setInterval(pump,70);level()}catch(e){}};
   // เบราว์เซอร์ให้เริ่มเสียงได้หลังผู้เล่นแตะครั้งแรก
-  for(const k of['pointerup','touchend','click','keydown'])addEventListener(k,wake,{capture:true,passive:true});
-  document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden){clearTimeout(wake.t);ctx.suspend();if(tag)tag.pause()}else wake()});
+  for(const k of ios?['touchend','click','keydown']:['pointerup','touchend','click','keydown'])addEventListener(k,wake,{capture:true,passive:true});
+  document.addEventListener('visibilitychange',()=>{if(ios)return elSong();if(!ctx)return;if(document.hidden){clearTimeout(wake.t);ctx.suspend()}else wake()});
   addEventListener('pageshow',()=>ctx&&wake());
-  return{ctx:make,wake,ios,live:()=>!!ctx&&ctx.state=='running'&&!dead,song:n=>{rush=1;duck=1;if(n!=name){name=n;bar=step=0;next=0}if(ctx){wake();level()}},rush:v=>rush=v,duck:v=>{duck=v?.3:1;if(ctx)level()},set:v=>{on=v;if(v)wake();else{if(ctx)level();clearInterval(timer);timer=0}},get on(){return on},
+  const API={ctx:make,wake,ios,sfx:n=>{if(!EL.ok)return;const a=EL.p[EL.i++%EL.p.length];a.src=beep(n);go(a)},
+    report:()=>{const p=EL.p[(EL.i+EL.p.length-1)%EL.p.length],ok=p&&!EL.err&&p.currentTime>0;return(ok?'เครื่องกำลังเล่นเสียงอยู่ ถ้ายังเงียบ ให้กดปุ่มเพิ่มเสียงข้างเครื่อง และดูว่าไม่ได้ต่อหูฟังบลูทูธ':'เครื่องยังไม่ยอมเล่นเสียง ลองกดอีกครั้ง หรือเปิดเกมใน Safari')+` (รหัส ${ok?'OK':'NO'}-${EL.err||'0'}-${EL.m&&!EL.m.paused?'เพลงเล่น':'เพลงหยุด'}-${Object.keys(EL.u).length})`},
+    live:()=>!!ctx&&ctx.state=='running'&&!dead,song:n=>{rush=1;duck=1;if(n!=name){name=n;bar=step=0;next=0}if(ios)return elSong();if(ctx){wake();level()}},rush:v=>{rush=v;if(ios)elSong()},duck:v=>{duck=v?.3:1;if(ios)elSong();else if(ctx)level()},set:v=>{on=v;if(ios)return elSong();if(v)wake();else{if(ctx)level();clearInterval(timer);timer=0}},get on(){return on},
     // ใช้ทดสอบ: เรนเดอร์เพลงเป็นข้อมูลเสียง
-    render:async n=>{const sg=SONG[n],e=30/sg.bpm,L=e*128+1,keep=[ctx,out,noise],oc=new OfflineAudioContext(1,Math.ceil(L*22050),22050);ctx=oc;wire(oc);out.gain.value=.5;for(let i=0;i<128;i++)play(i*e+.02+(i%2?e*sg.swing:0),sg,i/8|0,i%8,e);const b=await oc.startRendering();[ctx,out,noise]=keep;return b.getChannelData(0)}};
+    render:async n=>{const sg=SONG[n],e=30/sg.bpm,N=Math.round(e*128*44100),keep=[ctx,out,noise],oc=new OfflineAudioContext(1,N+44100,44100);ctx=oc;try{wire(oc);out.gain.value=.5;for(let i=0;i<128;i++)play(i*e+.02+(i%2?e*sg.swing:0),sg,i/8|0,i%8,e)}finally{[ctx,out,noise]=keep}
+      const d=(await oc.startRendering()).getChannelData(0),o=d.slice(0,N);for(let i=N;i<d.length;i++)o[i-N]+=d[i];return o}};
+  if(ios)setTimeout(elLoad,0);
+  return API;
 })();
