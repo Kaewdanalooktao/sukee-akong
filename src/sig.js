@@ -1,6 +1,6 @@
 /* sig.js: เอกลักษณ์ประจำสาขา เมนูเฉพาะสาขา สีร้าน โคมไฟ และหุ่นยักษ์บนหลังคา */
-const SGB={home:['akball','fupi'],uni:['chmama','octosau'],office:['wagyu','edamame'],river:['pakang','antegg'],north:['khaosoi','saiua'],sea:['lobster','oyster'],air:['ikura','truffle'],tokyo:['miso','naruto']},SGK=Object.fromEntries(Object.entries(SGB).flatMap(([b,L])=>L.map(k=>[k,b])));
-const SGM={
+const SGB={home:['akball','fupi'],uni:['chmama','octosau'],office:['wagyu','edamame'],river:['pakang','antegg'],north:['khaosoi','saiua'],sea:['lobster','oyster'],air:['ikura','truffle'],tokyo:['miso','naruto'],...Object.fromEntries(Object.entries(SG2).map(([b,k])=>[b,[k]]))},SGK=Object.fromEntries(Object.entries(SGB).flatMap(([b,L])=>L.map(k=>[k,b])));
+const SGM={...SGM2,
  akball:['ลูกชิ้นยักษ์อากง','etc',7,0,1,'ลูกเท่ากำปั้น ผ่าแล้วไส้ไข่เค็มเยิ้ม'],fupi:['ฟองเต้าหู้ทอด','etc',6,0,1,'ม้วนกรอบ จุ่มซุป 3 วินาที'],
  chmama:['มาม่าชีสยืด','etc',9,0,1,'ชีสละลายคลุมบะหมี่ ยืดไม่ขาด'],octosau:['ไส้กรอกหมึกน้อย','meat',8,0,1,'ไส้กรอกหน้ายิ้ม 8 ขา'],
  wagyu:['วากิวม้วนผัก','meat',24,0,1,'เนื้อลายหิมะม้วนหน่อไม้ฝรั่ง'],edamame:['ถั่วแระญี่ปุ่น','veg',8,0,1,'กินเล่นระหว่างประชุม'],
@@ -9,7 +9,7 @@ const SGM={
  lobster:['กุ้งมังกร','sea',34,0,1,'ตัวแดงเต็มจาน พระเอกของโต๊ะ'],oyster:['หอยนางรมสด','sea',20,0,1,'ตัวอวบ บีบมะนาว'],
  ikura:['ไข่ปลาแซลมอน','sea',28,0,1,'เม็ดใสแตกในปาก บินตรงถึงครัว'],truffle:['เห็ดทรัฟเฟิล','veg',26,0,1,'สไลซ์บาง หอมทั้งโต๊ะ'],
  miso:['ซุปมิโสะ','soup',22,0,1,'เต้าเจี้ยวหมัก สาหร่าย เต้าหู้','#c99a5a'],naruto:['ลูกชิ้นซากุระ','etc',16,0,1,'คามาโบโกะลายดอกไม้สีชมพู']};
-const SGN={akball:'ลูกชิ้นยักษ์',fupi:'ฟองเต้าหู้',chmama:'มาม่าชีส',octosau:'หมึกน้อย',wagyu:'วากิว',edamame:'ถั่วแระ',pakang:'ปลาคัง',antegg:'ไข่มดแดง',khaosoi:'ข้าวซอย',oyster:'หอยนางรม',ikura:'ไข่แซลมอน',truffle:'ทรัฟเฟิล',miso:'ซุปมิโสะ',naruto:'ซากุระ'};
+const SGN={...SGN2,akball:'ลูกชิ้นยักษ์',fupi:'ฟองเต้าหู้',chmama:'มาม่าชีส',octosau:'หมึกน้อย',wagyu:'วากิว',edamame:'ถั่วแระ',pakang:'ปลาคัง',antegg:'ไข่มดแดง',khaosoi:'ข้าวซอย',oyster:'หอยนางรม',ikura:'ไข่แซลมอน',truffle:'ทรัฟเฟิล',miso:'ซุปมิโสะ',naruto:'ซากุระ'};
 // ใส่เมนูของสาขานี้ และเก็บเมนูของสาขาอื่นออก
 const sgFix=g=>{const mine=SGB[g.at]||[];g.set=byCat([...g.set.filter(k=>!SGK[k]),...mine]);g.own=[...new Set([...g.own.filter(k=>!SGK[k]),...mine])];return g};
 Object.assign(TX,{khaosoi:T_(()=>soupTex('#f2a84a','#cf6f1e','#ff7a2a',80)),miso:T_(()=>soupTex('#d9ae72','#a87840','#f3dcae',36))});
@@ -36,7 +36,7 @@ Object.assign(DISH,{
  naruto:(b,g)=>{lac(g);[[-.5,-.28,0],[0,-.34,0],[.5,-.26,0],[-.5,.3,0],[.02,.28,0],[.52,.32,0],[-.22,0,1],[.28,.02,1]].forEach(([x,z,l],i)=>{const y=.25+l*.17;for(let k=0;k<5;k++){const a=k*1.257+i;g.add(G3.cyl,'#ff9fbe',x+Math.cos(a)*.11,y,z+Math.sin(a)*.11,.115,.13,.115);b.add(G3.cyl,'#fff',x+Math.cos(a)*.1,y+.004,z+Math.sin(a)*.1,.092,.132,.092)}b.add(G3.arc,'#ff6f9a',x,y+.072,z,.09,.09,.16,-PI/2,0,i).add(G3.arc,'#ff6f9a',x,y+.072,z,.045,.045,.1,-PI/2,0,i+PI)});tagLeaf(b,.82,.02)}
 });
 // สีร้าน: p เสา, w ผนัง, c เก้าอี้ [หลัก, เข้ม], f พื้น, l โคม [ทรง, สีนอก, สีใน], t ข้อความนีออน, k สีนีออน
-const STY={
+const STY={...STY2,
  home:{p:'#9c1218',w:'#f0d6b4',c:['#d5281f','#b81820'],f:'#ffffff',l:['r','#ff4a2a','#ff9a4a'],t:'อิ่มท้อง อุ่นใจ',k:'#ff5a8a'},
  uni:{p:'#24508f',w:'#fdf3dc',c:['#2f6fc0','#24508f'],f:'#fff4dc',l:['b','#ffd23a','#fff3b0'],t:'สอบผ่าน กินสุกี้',k:'#4ab0ff'},
  office:{p:'#2b3a42',w:'#e2e8ea',c:['#1f7a8c','#175c6a'],f:'#c9ccd0',l:['p','#2b3036','#ffe6b0'],t:'เลิกงานแล้วจ้า',k:'#4affd8'},
@@ -73,4 +73,4 @@ const ROOF={
   a=>{a(G3.stem,'#c9d0d4',0,.35,0,.07,.7,.07);a(G3.sph,'#fff',0,1.15,0,1.12,.32,.32,0,0,.16);a(G3.sph,'#3a4a8a',0,1.05,.02,1.05,.24,.3,0,0,.16);a(G3.box,'#e0463a',-.92,1.42,0,.4,.7,.06,0,0,.5);a(G3.box,'#dfe6ec',-.85,1.08,0,.3,.05,.9,0,0,.16);a(G3.box,'#dfe6ec',-.05,1.02,.55,.5,.07,1.1,0,.35,.16);a(G3.cyl,'#e0463a',.12,.9,.62,.14,.4,.14,0,0,PI/2+.16);for(let i=0;i<7;i++)a(G3.lo,'#26405a',-.5+i*.17,1.16+i*.027,.3,.05);a(G3.sph,'#26405a',.88,1.36,.1,.16,.09,.18)}],
  tokyo:[a=>{const w='#fffaf2';a(G3.sph,w,0,.55,0,.6,.56,.5);a(G3.sph,w,0,1.35,.05,.52,.46,.46);for(const s of[-1,1]){a(G3.cone,w,s*.32,1.84,.05,.18,.32,.12,0,0,-s*.2);a(G3.cone,'#ff9fb4',s*.32,1.82,.11,.1,.2,.08,0,0,-s*.2);a(G3.arc,'#17161a',s*.19,1.4,.48,.08,.07,.2);a(G3.sph,'#ff9fb4',s*.32,1.24,.42,.08,.05,.03)}a(G3.stem,w,.58,1.4,.12,.15,.8,.15);a(G3.sph,w,.58,1.85,.16,.19);a(G3.sph,w,-.42,.6,.36,.17);a(G3.edge,'#d5281f',0,.98,.03,.42,.38,1.3,PI/2);a(G3.sph,'#f2b63a',0,.9,.42,.12);a(puff(.34,.5,.08,.04),'#f2b63a',0,.48,.5);a(G3.lo,'#ff7a90',0,1.28,.5,.05)},
   a=>{a(G3.sph,'#d8281e',0,.9,0,.85,.88,.72);a(G3.sph,'#fff3e4',0,1.12,.36,.56,.42,.42);for(const s of[-1,1]){a(G3.sph,'#fff',s*.22,1.18,.72,.15,.15,.07);a(G3.sph,'#17161a',s*.22,1.18,.78,.075);a(G3.sph,'#17161a',s*.24,1.4,.68,.22,.07,.06,0,0,s*.3);a(G3.sph,'#17161a',s*.36,.98,.68,.13,.06,.05,0,0,-s*.6);a(G3.arc,'#f2b63a',s*.5,.45,.52,.18,.22,.5,.2,s*.6,s*.4)}a(G3.lo,'#d8281e',0,1.06,.8,.05);a(G3.box,'#17161a',0,.92,.77,.2,.035,.02);a(puff(.3,.42,.05,.02),'#f2b63a',0,.42,.62,1,1,1,.35)}]};
-const sigRoof=(b,d,l)=>{const hw=d.W/2,sw=Math.min(d.W-1.2,l?8.4:7.2),lr=sw*.219*.78,L0=sw/2+lr*.4,R0=sw/2+.15,z=-d.D/2+.3;[[-1,L0],[1,R0]].forEach(([s,e0],i)=>{const av=hw+.35-e0,k=Math.min(1.2,av/2),X=s*(e0+av/2);b.add(puff(av-.1,.16,1.1,.05),sty().p,X,3.55,z);ROOF[G.at][i]((g,c,x,y,q,sx=1,sy=sx,sz=sx,...r)=>b.add(g,c,X+x*k,3.62+y*k,z+q*k,sx*k,sy*k,sz*k,...r));halo(X,3.7+k,z+.6*k,1.5*k,'#ffb050',.22)})};
+const sigRoof=(b,d,l)=>{const hw=d.W/2,sw=Math.min(d.W-1.2,l?8.4:7.2),lr=sw*.219*.78,L0=sw/2+lr*.4,R0=sw/2+.15,z=-d.D/2+.3;[[-1,L0],[1,R0]].forEach(([s,e0],i)=>{const av=hw+.35-e0,k=Math.min(1.2,av/2),X=s*(e0+av/2);b.add(puff(av-.1,.16,1.1,.05),sty().p,X,3.55,z);(ROOF[G.at]||[LM[G.at],ROOF.home[1]])[i]((g,c,x,y,q,sx=1,sy=sx,sz=sx,...r)=>b.add(g,c,X+x*k,3.62+y*k,z+q*k,sx*k,sy*k,sz*k,...r));halo(X,3.7+k,z+.6*k,1.5*k,'#ffb050',.22)})};

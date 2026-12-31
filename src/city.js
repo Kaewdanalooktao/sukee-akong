@@ -33,20 +33,20 @@ const buildCity=(w,b,e,W,D,A=0)=>{const sky=new B;NW=new B;const N=natInit(),hw=
   // ช่องจอดรถส่งวัตถุดิบ
   {const x=slots[n-1],w1=bw-.16;b.add(G3.box,'#f2a51c',x,-.011,hd+4.4,w1,.02,2.8);for(let i=0;i<5;i++)b.add(G3.box,'#fff3dc',x,-.007,hd+3.25+i*.58,w1*.86,.02,.13,0,.35);sign3(w,'dock','จุดส่งของ','#d9820f',x,.62,hd+3.02,1.25)}
   // ถนนและทางม้าลาย
-  for(let i=-16;i<16;i++)b.add(G3.box,'#f7f7f2',i*2,-.008,hd+9.1,1.1,.02,.1);b.add(G3.box,'#f2c230',0,-.008,hd+12.1,XW,.02,.1);for(let i=0;i<8;i++)b.add(G3.box,'#f7f7f2',hw+A+2.6,-.006,hd+6.3+i*.75,2.2,.02,.4);
+  for(let i=-16;i<16;i++)b.add(G3.box,'#f7f7f2',i*2,-.008,hd+9.52,1.1,.02,.1);b.add(G3.box,'#f2c230',0,-.008,hd+12.1,XW,.02,.1);for(let i=0;i<8;i++)b.add(G3.box,'#f7f7f2',hw+A+2.6,-.006,hd+6.3+i*.75,2.2,.02,.4);
   // ตึกข้างร้านและหลังร้าน
-  const th=brNow(),op=OPEN[G.at];const C=th.C||['#f3d3a6','#e9a98f','#b7d3c6','#f2e2b8','#c9bfe0','#a9cbe0','#efc0b8'];
+  const th=brNow(),op=openAt();const C=th.C||['#f3d3a6','#e9a98f','#b7d3c6','#f2e2b8','#c9bfe0','#a9cbe0','#efc0b8'];
   let x=-29,i=0;while(!op&&x<29){const q=[4,4.6,3.6,5.2][i%4],h=[7.2,8.8,6.2,10.2,7.8][i%5];bld(w,b,x+q/2,-hd-5.6,q-.08,4,h,C[i%C.length],i);x+=q;i++}
   for(const s of[-1,1])for(let k=0;k<4;k++){const q=4.4,X=s*(hs(s)+(s<0?5.4:5.2)+k*4.5);bld(w,b,X,-1.2-hd*.25,q-.1,Math.min(6,D*.7),[4.7,6.2,7.8,6.2][k],C[(k*2+(s>0?3:1))%C.length],k+(s>0?4:1))}
-  if(LAND[G.at])LAND[G.at](w,b,sky,-hd);
-  if(!op&&G.at!='office')for(let k=0;k<17;k++){const X=-40+k*5,h=11+((k*7)%5)*2.6;sky.add(G3.box,['#a8c4d8','#b7cfdf','#9dbcd3'][k%3],X,h/2,-hd-17-(k%3)*2,4,h,3);for(let r=0;r<h/1.4-1;r++)for(let c=-1;c<2;c++)if((r*3+c+k)%4){sky.add(G3.box,'#d5e6ef',X+c*1.15,1.5+r*1.4,-hd-15.45-(k%3)*2,.7,.7,.05);if((r*5+c*3+k)%3==0)NW.add(G3.box,'#ffd27a',X+c*1.15,1.5+r*1.4,-hd-15.4-(k%3)*2,.7,.7,.05)}}
+  {const sc=brNow().sc||G.at;if(LAND[sc])LAND[sc](w,b,sky,-hd);if(LM[G.at])LM[G.at]((g,c,x,y,q,sx=1,sy=sx,sz=sx,...r)=>sky.add(g,c,9.5+x*5,y*5,-hd-(sc=='sea'||sc=='river'?13.5:sc=='office'?8:11.5)+q*5,sx*5,sy*5,sz*5,...r))}
+  if(!op)for(let k=0;k<17;k++){const X=-40+k*5,h=11+((k*7)%5)*2.6;sky.add(G3.box,['#a8c4d8','#b7cfdf','#9dbcd3'][k%3],X,h/2,-hd-17-(k%3)*2,4,h,3);for(let r=0;r<h/1.4-1;r++)for(let c=-1;c<2;c++)if((r*3+c+k)%4){sky.add(G3.box,'#d5e6ef',X+c*1.15,1.5+r*1.4,-hd-15.45-(k%3)*2,.7,.7,.05);if((r*5+c*3+k)%3==0)NW.add(G3.box,'#ffd27a',X+c*1.15,1.5+r*1.4,-hd-15.4-(k%3)*2,.7,.7,.05)}}
   // ต้นไม้ริมทาง เสาไฟ สายไฟ ของข้างทาง
   const pit=(X,Z,s,p)=>{b.add(puff(1.1,.3,1.1,.08),'#e6ded0',X,.12,Z).add(G3.box,'#5a4038',X,.27,Z,.86,.04,.86);tree(F,b,X,Z,s,th.tree!=null?th.tree:p)};
   for(const s of[-1,1]){if(s>0)pit(hs(s)+2.3,-hd+1,.76,3);for(let k=0;k<4;k++)pit(s*(hs(s)+3.8+k*5),hd+.3,.66,k?(k+1)%3:3);for(let k=0;k<3;k++)lamp(b,e,s*(hs(s)+1.35+k*6),hd+2.4);bush(F,s*(hs(s)+1.6),hd-1.2,.42,1);if(s>0)bush(F,hs(s)+1.5,-.2,.38,0)}
   if(!op)for(const X of[-24,-12,0,12,24]){b.add(G3.stem,'#8a8f94',X+3,3.2,-hd-2.6,.09,6.4,.09).add(G3.box,'#6d7378',X+3,5.9,-hd-2.6,1.3,.08,.1).add(G3.cyl,'#9aa4aa',X+3.3,5.2,-hd-2.6,.18,.5,.18)}if(!op)for(const y of[5.98,5.84,5.5])for(let k=-26;k<27;k+=1.5){const f=v=>y-.22*Math.sin(PI*(((v-3)%12+12)%12)/12);b.add(G3.box,'#3a4048',k,(f(k-.75)+f(k+.75))/2,-hd-2.55+(y-5.8)*.8,1.52,.025,.025,0,0,Math.atan2(f(k+.75)-f(k-.75),1.5))}
   const VX=-hw-2.75,VZ=hd-.75;b.add(puff(.8,1.5,.62,.06),'#d5383a',VX,.77,VZ).add(G3.box,'#e8f6fa',VX-.05,.95,VZ+.32,.52,.85,.02);for(let r=0;r<3;r++)for(let c=0;c<4;c++)b.add(G3.stem,['#f2c230','#2f9a5f','#e8752e','#2f6fc0'][(r+c)%4],VX-.24+c*.125,.68+r*.27,VZ+.35,.035,.16,.035);
   b.add(G3.cyl,'#2f8f5a',hw+A+1.5,.4,hd+.9,.2,.8,.2).add(G3.cyl,'#f2c230',hw+A+1.95,.4,hd+.9,.2,.8,.2);
-  w.add(mesh(sky.geo(),skyM,false),mesh(NW.geo(),niteM,false));const fm=F.mesh(N.leaf);fm.castShadow=true;fm.customDepthMaterial=N.dep;w.add(fm);return{tex:t,slots,bay:hd+4.45,lane:hd+7.4,far:hd+10.6}};
+  w.add(mesh(sky.geo(),skyM,false),mesh(NW.geo(),niteM,false));const fm=F.mesh(N.leaf);fm.castShadow=true;fm.customDepthMaterial=N.dep;w.add(fm);return{tex:t,slots,bay:hd+4.4,lane:hd+8.15,far:hd+10.9}};
 
 /* รถ: หันหน้าไปทาง +z เหมือนตัวละคร */
 const CARC=['#e2483f','#3f86c9','#f4f1ea','#f2b632','#5aa98a','#8a6fb8','#4a5360'],CG={};
@@ -57,12 +57,19 @@ const carGeo=k=>{if(CG[k])return CG[k];const b=new B,[ty,c]=k.split('|'),W2='#26
     lt(.56,1.33);b.add(puff(.62,.12,.05,.02),'#2f353d',0,.44,1.35).add(G3.box,'#fff',0,.4,-1.36,.34,.12,.02);for(const s of[-1,1])b.add(puff(.14,.1,.1,.03),c,s*.72,.82,.5);wh(.82);wh(-.82)}
   return CG[k]=b.geo()};
 const CARS=[];
-const newCar=(ty,c)=>{const G=mesh(carGeo((ty||pick(['hatch','hatch','hatch','pick']))+'|'+(c||pick(CARC))));G.add(shade(2.1,3.5));G.scale.setScalar(1.12);const a={G,path:[],v:0,vm:5};scene.add(G);CARS.push(a);return a};
+let carNo=0;const behind=(z,x)=>{while(CARS.some(b=>Math.abs(b.G.position.z-z)<1.5&&Math.abs(b.G.position.x-x)<5.2))x-=5.4;return x};
+const newCar=(ty,c)=>{const G=mesh(carGeo((ty||pick(['hatch','hatch','hatch','pick']))+'|'+(c||pick(CARC))));G.add(shade(2.1,3.5));G.scale.setScalar(1.12);const a={G,path:[],v:0,vm:5,no:carNo++};scene.add(G);CARS.push(a);return a};
 const dropCar=a=>{scene.remove(a.G);const i=CARS.indexOf(a);if(i>=0)CARS.splice(i,1)};
-const drive=(a,dt)=>{const p=a.G.position;if(!a.path.length){if(a.cb){const f=a.cb;a.cb=null;f()}return}
-  const[x,z]=a.path[0],dx=x-p.x,dz=z-p.z,l=Math.hypot(dx,dz),end=a.path.length==1&&!a.go;a.v+=clamp((end?Math.min(a.vm,.5+l*1.8):a.vm*(a.path.length>1&&l<2.2?.6:1))-a.v,-9*dt,5*dt);const d=a.v*dt;
-  if(l<=Math.max(d,.05)){p.x=x;p.z=z;a.path.shift();return}p.x+=dx/l*d;p.z+=dz/l*d;let q=Math.atan2(dx,dz)+(a.rev?PI:0)-a.G.rotation.y;q=Math.atan2(Math.sin(q),Math.cos(q));a.G.rotation.y+=q*Math.min(1,dt*(a.rev?3:5))};
-const carIn=(s,cb)=>{const a=newCar(),x=D.slots[s];a.slot=s;a.G.position.set(-D.W/2-17,0,D.lane);a.G.rotation.y=PI/2;a.path=[[x-2.1,D.lane],[x-.55,D.lane-.75],[x,D.lane-1.7],[x,D.bay]];a.cb=()=>{a.G.rotation.y=PI;a.in=1;cb()};return a};
-const carOut=a=>{if(a.gone)return;a.gone=1;const x=a.G.position.x;a.rev=1;a.path=[[x,D.lane-1.6],[x-.8,D.lane-.2]];a.cb=()=>{a.slot=null;a.rev=0;a.go=1;a.vm=6;a.path=[[x+3,D.lane],[D.W/2+24,D.lane]];a.cb=()=>dropCar(a)}};
+/* การจราจร: ทุกคันมองทางข้างหน้า เว้นระยะ หยุดให้คันที่กำลังถอยหรือคนเดินข้าม และรอถนนว่างก่อนถอยออกจากช่องจอด */
+const cBody=a=>a.truck?[1.25,1.08]:a.bike?[.55,.5]:[1.02,.95],cDisc=a=>{const p=a.G.position,r=a.G.rotation.y,[o,R]=cBody(a),s=Math.sin(r)*o,c=Math.cos(r)*o,L=[[p.x+s,p.z+c,R],[p.x-s,p.z-c,R]];if(a.ko)L.push(a.ko);return L};
+const laneBusy=(a,x)=>{const long=(a.gw||0)>10;return CARS.some(b=>{if(b===a||b.in)return false;const dx=b.G.position.x-x,k=b.truck?1.2:0;if(long)return Math.abs(b.G.position.z-D.lane)<2.4&&dx<4&&dx>-6-k;if(b.rev&&Math.abs(dx)<9)return true;return Math.abs(b.G.position.z-D.lane)<2.4&&dx<3+k&&dx>-(b.v<.3?6.6:11)-k&&!(b.wt>2.5&&dx<-6.4-k)})};
+const blocked=(a,Q,W)=>{const p=a.G.position,[o,R]=cBody(a),reach=.5+a.v*a.v/16+a.v*.12;let x=p.x,z=p.z,left=reach,pi=0;while(left>0&&pi<a.path.length){const n=a.path[pi],dx=n[0]-x,dz=n[1]-z,l=Math.hypot(dx,dz);if(l<.02){pi++;continue}const st=Math.min(.45,l,left),ux=dx/l,uz=dz/l;x+=ux*st;z+=uz*st;left-=st;if(st>=l-.001)pi++;const X=x+ux*o,Z=z+uz*o;
+    for(const[b,L]of Q){if(b===a||b.in)continue;for(const[bx,bz,br]of L){const d=Math.hypot(X-bx,Z-bz);if(d<R+br-.06&&d<Math.hypot(p.x+ux*o-bx,p.z+uz*o-bz)-.01&&!(b.by===a&&(a.rev&&!b.rev||!a.rev==!b.rev&&a.no<b.no)))return b}}
+    for(const g of W){const q=g.G.position;if(Math.hypot(X-q.x,Z-q.z)<R+.3)return g}}return null};
+const drive=(a,dt)=>{const p=a.G.position;if(a.gate){a.gw=(a.gw||0)+dt;if(a.gate()){a.v=0;return}a.gate=null;a.gw=0}if(!a.path.length){if(a.cb){const f=a.cb;a.cb=null;f()}return}
+  const[x,z]=a.path[0],dx=x-p.x,dz=z-p.z,l=Math.hypot(dx,dz),end=a.path.length==1&&!a.go;if(a.by){a.v=Math.max(0,a.v-16*dt);a.wt=(a.wt||0)+dt}else a.wt=0;a.v+=a.by?0:clamp((end?Math.min(a.vm,.5+l*1.8):a.vm*(a.path.length>1&&l<2.2?.6:1))-a.v,-9*dt,5*dt);const d=a.v*dt;
+  if(l<=Math.max(d,.05)){p.x=x;p.z=z;a.path.shift();return}p.x+=dx/l*d;p.z+=dz/l*d;let q=Math.atan2(dx,dz)+(a.rev?PI:0)-a.G.rotation.y;q=Math.atan2(Math.sin(q),Math.cos(q));a.G.rotation.y+=q*Math.min(1,dt*(a.rev?3.4:7))};
+const carIn=(s,cb)=>{const a=newCar(),x=D.slots[s];a.slot=s;a.G.position.set(-900,0,0);a.G.position.set(behind(D.lane,-D.W/2-17),0,D.lane);a.v=4.5;a.G.rotation.y=PI/2;a.path=[[x-2.7,D.lane+.15],[x-1.1,D.lane-.1],[x-.15,D.lane-.8],[x,D.lane-1.7],[x,D.bay]];a.cb=()=>{a.G.rotation.y=PI;a.in=1;a.v=0;cb()};return a};
+const carOut=a=>{if(a.gone)return;a.gone=1;const x=a.G.position.x;a.rev=1;a.vm=3;a.gate=()=>{if(laneBusy(a,x))return true;a.in=0;a.ko=[x-4.6,D.lane,1.1];return false};a.path=[[x,D.lane-2.1],[x-.5,D.lane-.95],[x-1.3,D.lane-.2],[x-2.1,D.lane]];a.cb=()=>{a.slot=null;a.ko=null;a.rev=0;a.go=1;a.vm=6;a.path=[[x+3,D.lane],[D.W/2+24,D.lane]];a.cb=()=>dropCar(a)}};
 const freeSlot=()=>{const u=new Set(CARS.map(a=>a.slot)),L=D.slots.map((_,i)=>i).filter(i=>!u.has(i)&&i<D.slots.length-1);return L.length?pick(L):null};
-let trT=0;const traffic=dt=>{CARS.slice().forEach(a=>drive(a,dt));if((trT-=dt)<0){trT=rnd(3,6.5);const a=newCar(...pick([['taxi','#2f9a5f'],['tuk','#2f6fc0'],['hatch'],['pick'],['taxi','#e8699a']]));a.G.position.set(D.W/2+24,0,D.far);a.G.rotation.y=-PI/2;a.go=1;a.v=a.vm=rnd(5.5,7.5);a.path=[[-D.W/2-24,D.far]];a.cb=()=>dropCar(a)}};
+let trT=0;const traffic=dt=>{const Q=CARS.map(b=>[b,cDisc(b)]),W=guests.filter(g=>g.G.visible&&!g.sd&&g.G.position.z>D.D/2+2.75);CARS.slice().forEach(a=>{if(!a.path.length||a.gate){a.by=null;return}a.by=a.wt>7?null:blocked(a,Q,W);if(a.wt>7&&(a.skp=(a.skp||0)+dt)>1.2){a.wt=0;a.skp=0}});CARS.slice().forEach(a=>drive(a,dt));if((trT-=dt)<0){trT=rnd(3,6.5);const a=newCar(...pick([['taxi','#2f9a5f'],['tuk','#2f6fc0'],['hatch'],['pick'],['taxi','#e8699a']]));a.G.position.set(-900,0,0);{let x=D.W/2+24;while(CARS.some(b=>b!==a&&Math.abs(b.G.position.z-D.far)<1&&Math.abs(b.G.position.x-x)<6))x+=6.5;a.G.position.set(x,0,D.far)}a.G.rotation.y=-PI/2;a.go=1;a.v=a.vm=rnd(5.5,7.5);a.path=[[-D.W/2-24,D.far]];a.cb=()=>dropCar(a)}};

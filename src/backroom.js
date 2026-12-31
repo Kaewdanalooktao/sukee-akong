@@ -68,9 +68,16 @@ const cartAt=(a,side)=>a.cart.position.set(side?-.66:0,0,side?.05:.66);
 /* ---- แม่บ้าน: ถูคราบบนพื้น ถ้าพื้นเลอะ ทิปจะลดลง ---- */
 let mpG,stM;const mopMesh=()=>{if(!mpG){const b=new B;b.add(G3.stem,'#e9c48e',0,.62,.06,.022,1.3,.022,.32).add(puff(.3,.07,.14,.03),'#2f7fc0',0,.06,.27);for(let i=0;i<9;i++)b.add(G3.stem,'#f4f1ea',-.13+i*.033,.035,.31,.018,.16,.018,PI/2.2);mpG=b.geo()}const m=mesh(mpG);m.position.set(.05,0,.3);return m};
 const messClean=()=>1-Math.min(.3,(S?S.mess.length:0)*.06);
-const spill=t=>{if(S.mess.length>=6||rnd()>.55)return;if(!stM)stM=new THREE.MeshStandardMaterial({color:lin('#7a3a16'),transparent:true,opacity:.62,roughness:.12,depthWrite:false});const g=new THREE.Group;for(let i=0;i<4;i++){const c=new THREE.Mesh(G3.disc,stM),r=i?rnd(.05,.1):.2;c.scale.set(r*1.3,r,1);c.rotation.x=-PI/2;c.position.set(i?rnd(-.3,.3):0,.032+i*.001,i?rnd(-.2,.2):0);c.renderOrder=2;g.add(c)}g.position.set(clamp(t.x+rnd(-.7,.7),D.lx+.7,D.cx-.3),0,t.a);scene.add(g);PLT.push(g);S.mess.push({g,x:g.position.x,z:t.a,ti:t.i})};
+const spill=t=>{if(S.mess.length>=6||rnd()>.55)return;mkMess('soup',clamp(t.x+rnd(-.7,.7),D.lx+.7,D.cx-.3),t.a,t.i)};
+// คราบ 4 แบบ: น้ำซุปหก รอยเท้า ขยะ แก้วแตก
+const MSN={soup:'น้ำซุปหก',foot:'รอยเท้าเปื้อน',trash:'เศษทิชชู',glass:'แก้วแตก'};
+const mkMess=(k,x,z,ti)=>{if(!stM)stM={soup:new THREE.MeshStandardMaterial({color:lin('#7a3a16'),transparent:true,opacity:.62,roughness:.12,depthWrite:false}),foot:new THREE.MeshBasicMaterial({color:lin('#4a3222'),transparent:true,opacity:.5,depthWrite:false})};const g=new THREE.Group,ds=(m,X,Z,sx,sz,i)=>{const c=new THREE.Mesh(G3.disc,m);c.scale.set(sx,sz,1);c.rotation.x=-PI/2;c.position.set(X,.032+i*.001,Z);c.renderOrder=2;g.add(c)};
+  if(k=='soup')for(let i=0;i<4;i++){const r=i?rnd(.05,.1):.2;ds(stM.soup,i?rnd(-.3,.3):0,i?rnd(-.2,.2):0,r*1.3,r,i)}
+  else if(k=='foot')for(let i=0;i<5;i++){ds(stM.foot,-.5+i*.25,(i%2?.1:-.1),.09,.055,i);ds(stM.foot,-.5+i*.25+.11,(i%2?.1:-.1),.04,.045,i)}
+  else{const b=new B;for(let i=0;i<(k=='trash'?6:9);i++)k=='trash'?b.add(G3.sph,['#ffffff','#f3efe6','#ffd9d9'][i%3],rnd(-.3,.3),.05,rnd(-.2,.2),.07,.045,.06):b.add(G3.cone,i%2?'#a9dcf2':'#d9f3fb',rnd(-.28,.28),.05,rnd(-.2,.2),.045,.09,.02,rnd(3),0,rnd(3));g.add(mesh(b.geo()))}
+  g.position.set(x,0,z);scene.add(g);PLT.push(g);S.mess.push({g,x,z,ti,k})};
 const mop=(a,s,f)=>{a.G.rotation.y=PI/2;a.pose('eat');a.mop=1;later(a,s,()=>{a.mop=0;a.body.rotation.y=0;a.stick.rotation.y=0;f&&f()})};
-const maidDo=a=>{const m=S.mess.find(m=>!m.cl&&!zk(m.ti,'clean'));if(m){m.cl=1;return route(a,m.x-.55,m.z,()=>mop(a,1.7,()=>{const i=S?S.mess.indexOf(m):-1;if(i>=0){S.mess.splice(i,1);scene.remove(m.g);const p=PLT.indexOf(m.g);if(p>=0)PLT.splice(p,1);snd(700,940)}}))}
+const maidDo=a=>{const m=S.mess.find(m=>!m.cl&&rk()!='maid');if(m){m.cl=1;return route(a,m.x-.55,m.z,()=>mop(a,1.7,()=>{const i=S?S.mess.indexOf(m):-1;if(i>=0){S.mess.splice(i,1);scene.remove(m.g);const p=PLT.indexOf(m.g);if(p>=0)PLT.splice(p,1);snd(700,940)}}))}
   if((a.rm=(a.rm||0)+1)%2)return mop(a,rnd(1.2,2));route(a,rnd(D.lx+.4,D.cx-.4),pick(D.al),()=>{})};
 
 /* ---- พนักงานต้อนรับหน้าร้าน ---- */
