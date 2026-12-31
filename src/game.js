@@ -1,5 +1,5 @@
 /* game.js: ระบบเกม */
-const VER='2.7';
+const VER='2.8';
 const VP={w:innerWidth,h:innerHeight,rot:false,side:false};
 const $=i=>document.getElementById(i),F=n=>Math.round(n).toLocaleString('en-US'),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // รหัส: [ชื่อ, หมวด, บวกราคาต่อหัว, ค่าปลดล็อก, เลเวล, คำบรรยาย, สีน้ำซุป]
@@ -37,7 +37,7 @@ const DC=[['plant','สวนกระถาง',1200,0,'ลูกค้าร�
 try{const d=JSON.parse(localStorage.getItem('sukee-snd'));if(d){mute=!!d.fx;MUSIC.set(!d.mu)}}catch(e){}
 const sndRows=()=>[['m1','เพลงประกอบ',MUSIC.on],['s1','เสียงเอฟเฟกต์',!mute]].map(([i,n,v])=>`<div class="up"><b>${n}</b><button class="buy" id="${i}" aria-pressed="${v}">${v?'เปิดอยู่':'ปิดอยู่'}</button></div>`).join('')+`<div class="up"><div><b>ไม่ได้ยินเสียง?</b><small id="m4" role="status">แตะเพื่อทดสอบ</small></div><button class="buy" id="m3">ทดสอบเสียง</button></div>${document.querySelector('link[rel=manifest]')?'<p style="margin:0 0 12px"><a href="sound.html" style="color:#a80f16;font-weight:600">ยังไม่ได้ยิน เปิดหน้าตรวจเสียงแบบละเอียด</a></p>':''}`;
 const sndBind=re=>{const keep=()=>{try{localStorage.setItem('sukee-snd',JSON.stringify({fx:mute,mu:!MUSIC.on}))}catch(e){}re()};$('m1').onclick=()=>{MUSIC.set(!MUSIC.on);keep()};$('s1').onclick=()=>{mute=!mute;snd(600);keep()};$('m3').onclick=()=>{MUSIC.wake();const q=mute;mute=false;snd(523,659,784,1046);mute=q;setTimeout(()=>{const e=$('m4');if(e)e.textContent=MUSIC.ios?MUSIC.report():!MUSIC.live()?'ระบบเสียงยังไม่เริ่ม แตะปุ่มนี้อีกครั้ง ถ้าไม่ได้ให้ปิดเกมแล้วเปิดใหม่':`เกมกำลังส่งเสียงอยู่ ถ้ายังเงียบ ให้${MUSIC.ios?'กดปุ่มเพิ่มเสียงข้างเครื่อง ปิดโหมดเงียบในศูนย์ควบคุม และดูว่าไม่ได้ต่อหูฟังบลูทูธ':'เพิ่มเสียงเครื่อง และดูว่าไม่ได้ต่อหูฟังบลูทูธ'}`},1000)}};
-const snd=(...n)=>{if(mute)return;if(MUSIC.ios)return MUSIC.sfx(n);try{const AC=MUSIC.ctx();n.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.08;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.11,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.2)})}catch(e){}};
+const snd=(...ns)=>{if(mute)return;const c=MUSIC.cue(ns);if(!c)return;const[n,soft]=c;if(MUSIC.ios)return MUSIC.sfx(n,soft);try{const AC=MUSIC.ctx();if(!soft)MUSIC.dip();n.forEach((f,i)=>{if(!f)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.08;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(soft?.04:.13,t+.005);g.gain.exponentialRampToValueAtTime(.0008,t+.25);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.27)})}catch(e){}};
 const IMG={},JIMG={},JV={},im=(k,c='')=>`<img src="${IMG[k]}" alt="${M[k][0]}" class="${c}" draggable="false">`;
 
 /* ---------- ฉาก ---------- */
