@@ -46,7 +46,7 @@ const buildBack=(w,b,e,d,l)=>{const hw=d.W/2,hd=d.D/2,x1=hw+d.A,B0=d.B,x2=x1+B0,
 /* ---- คนล้างจาน ---- */
 const DDX=12;const showDd=()=>{D.dirty.forEach((m,i)=>m.visible=!!S&&i<S.dd);D.clean.forEach((m,i)=>m.visible=!S?i<7:i<S.dcl%13)};
 // พนักงานเก็บจานเดินเอาจานเปื้อนไปส่งที่อ่าง
-const toWash=(a,pile)=>{const hw=D.W/2,wz=D.wz;a.pose('carry');route(a,D.cx,wz,()=>{const put=()=>{if(S.dd>=DDX){a.wait=.5;a.next=put;return}a.G.rotation.y=PI/2;a.pose('place');a.wait=.4;a.next=()=>{S.dd=Math.min(DDX,S.dd+a.dirt);a.dirt=0;pile();showDd();a.pose('idle');snd(330,300);a.out=[[hw+1.15,wz],[D.cx,wz]]}};put()},[[hw+1.15,wz],[hw+1.42,D.zp-.62]])};
+const toWash=(a,pile)=>{const hw=D.W/2,wz=D.wz;a.pose('carry');route(a,D.cx,wz,()=>{const put=()=>{if(S.dd>=DDX){a.wait=.5;a.next=put;return}a.G.rotation.y=PI/2;a.pose('place');a.wait=.4;a.next=()=>{S.dd=Math.min(DDX,S.dd+a.dirt);a.dirt=0;pile();showDd();a.pose('idle');snd(330,300);rkRes(a,1,a.kind=='clean'?5:0);a.out=[[hw+1.15,wz],[D.cx,wz]]}};put()},[[hw+1.15,wz],[hw+1.42,D.zp-.62]])};
 const washDo=a=>{if(!S.dd){a.pose('idle');return}a.G.rotation.y=0;a.pose('eat');a.chop=1;later(a,1.5-G.u.wash*.1,()=>{a.chop=0;a.body.rotation.x=0;if(S&&S.dd>0){S.dd--;S.dcl++;showDd()}})};
 
 /* ---- พนักงานที่กำลังพัก: กินข้าว แล้วสลับไปเข้าห้องน้ำทีละคน ---- */
