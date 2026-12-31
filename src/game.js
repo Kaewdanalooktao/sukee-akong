@@ -1,5 +1,5 @@
 /* game.js: ระบบเกม */
-const VER='2.6';
+const VER='2.7';
 const VP={w:innerWidth,h:innerHeight,rot:false,side:false};
 const $=i=>document.getElementById(i),F=n=>Math.round(n).toLocaleString('en-US'),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // รหัส: [ชื่อ, หมวด, บวกราคาต่อหัว, ค่าปลดล็อก, เลเวล, คำบรรยาย, สีน้ำซุป]
@@ -101,7 +101,11 @@ const SL=[[.5,-.01],[-.5,.01],[-.19,.46],[.19,.46]];
 const setFood=t=>{t.fd.clear();(t.on||[]).filter(k=>M[k][1]!='soup').slice(-4).forEach((k,i)=>{const m=dishMesh(k,1),[x,z]=SL[i];m.scale.setScalar(.165);m.position.set(x,.776,z);t.fd.add(m)})};
 // หม้อสองช่อง: ช่องซ้ายเป็นซุปที่สั่ง ช่องขวาเป็นซุปอีกอย่างในเมนูวันนี้
 const paint=(t,hot)=>{const a=t.g?t.g.soup:'clear',b=t.g&&t.g.soup2||a;t.br.material.color.copy(lin(hot?M[a][6]:'#5d6468'));t.br2.material.color.copy(lin(hot?M[b][6]:'#5d6468'))};
-const visT=t=>{const on=t.on||[],hot=on.some(k=>M[k][1]=='soup');paint(t,hot);t.ms.visible=t.st=='dirty';t.steam=hot&&t.st!='dirty';t.bits.visible=t.steam&&t.st=='eat';setFood(t)};
+// หม้อไม่ตั้งค้างบนโต๊ะ: ยกมาตั้งใหม่เมื่อลูกค้านั่งครบ และเก็บไปพร้อมจานตอนเคลียร์โต๊ะ
+const setPot=t=>{if(t.pot)return;t.pot=1;t.pt.visible=true;t.pt.position.y=.22;if(S)snd(330,247)};
+const potGo=(a,px,pz)=>{const t=T.filter(t=>t.st=='order'&&!t.pot&&!t.pc).sort((p,q)=>p.p-q.p)[0];if(!t)return false;const g=t.g,ok=()=>t.g===g&&t.st=='order'&&!t.pot;let m=null;a.job={t:'pot'};t.pc=g;const end=()=>{if(m&&m.parent)m.parent.remove(m);if(t.pc===g)t.pc=null;a.job=null;a.pose('idle')};
+  route(a,px,pz,()=>{a.G.rotation.y=PI/2;a.wait=.3;a.next=()=>{if(!ok())return end();m=mesh(mtlG,matM);m.position.set(0,-POTY+.02,0);a.load.add(m);a.pose('carry');route(a,t.x-.2,t.a,()=>{a.G.rotation.y=PI;a.pose('place');a.wait=.35;a.next=()=>{if(ok())setPot(t);end()}})}});return true};
+const visT=t=>{if(t.st=='empty'){t.pot=0;t.pc=null}if(t.st=='eat')t.pot=1;t.pt.visible=!!t.pot;if(!t.pot)t.pt.position.y=0;const on=t.on||[],hot=on.some(k=>M[k][1]=='soup');paint(t,hot);t.ms.visible=t.st=='dirty';t.steam=hot&&t.st!='dirty';t.bits.visible=t.steam&&t.st=='eat';setFood(t)};
 
 /* ---------- งานของอากงและพนักงาน ---------- */
 const counter=()=>[D.cx+.2,D.cz];
@@ -112,7 +116,7 @@ const loadOn=(a,j)=>(j.m||[]).forEach(m=>{const i=a.load.children.length;a.load.
 const drop=j=>(j.m||[]).splice(0).forEach(m=>{m.parent&&m.parent.remove(m);PLT.splice(PLT.indexOf(m),1)});
 const freeBot=()=>workers.filter(a=>(a.kind=='robot'||a.kind=='wait')&&!a.job&&!a.ord).length>S.ready.length;
 // วางอาหารลงโต๊ะทีละจาน
-const serveOut=(a,t,q,done)=>{a.G.rotation.y=PI;a.pose('place');let i=0;const one=()=>{a.wait=a.glide?.26:.32;a.next=()=>{if(t.g!==q.g||t.st!='order')return done();const m=q.m.shift(),k=q.items[i++];if(m){m.parent&&m.parent.remove(m);PLT.splice(PLT.indexOf(m),1);if(M[k][1]=='soup'){paint(t,true);t.steam=true}else{const[x,z]=SL[Math.min(3,t.fd.children.length)];m.scale.setScalar(.165);m.position.set(x,.776,z);t.fd.add(m)}snd(480+i*70)}if(q.m.length)return one();perform(t,q,a);done()}};one()};
+const serveOut=(a,t,q,done)=>{a.G.rotation.y=PI;a.pose('place');let i=0;const one=()=>{a.wait=a.glide?.26:.32;a.next=()=>{if(t.g!==q.g||t.st!='order')return done();const m=q.m.shift(),k=q.items[i++];if(m){m.parent&&m.parent.remove(m);PLT.splice(PLT.indexOf(m),1);if(M[k][1]=='soup'){setPot(t);paint(t,true);t.steam=true}else{const[x,z]=SL[Math.min(3,t.fd.children.length)];m.scale.setScalar(.165);m.position.set(x,.776,z);t.fd.add(m)}snd(480+i*70)}if(q.m.length)return one();perform(t,q,a);done()}};one()};
 // ยกจานที่อากงจัดเสร็จแล้วเท่านั้นไปส่งโต๊ะ
 const deliver=(a,px,pz)=>{const q=a.job=S.ready.shift(),t=T[q.i],back=()=>{drop(q);a.job=null;a.pose('idle')},f=()=>{a.G.rotation.y=PI/2;a.wait=.35;a.next=()=>{loadOn(a,q);a.pose('carry');if(t.g!==q.g)return back();route(a,t.x+(a.glide?.1:-.2),t.a,()=>serveOut(a,t,q,back))}};Math.hypot(a.G.position.x-px,a.G.position.z-pz)<.3?f():route(a,px,pz,f)};
 const fill=b=>{const c=Math.round((stMax()-S.st[b])*4);S.st[b]=stMax();S.sale-=c;S.cost+=c;G.coin=Math.max(0,G.coin-c);stock(b);snd(500,630,760);pop({x:D.lx,z:D.bar(b)},'เติมแล้ว')};
@@ -159,7 +163,7 @@ const staffDo=a=>{if(a.path.length||a.wait>0)return;if(a.kind=='help')return;if(
   if(a.kind=='cash'){if(S.pay[0]&&S.pay[0].here){a.wait=1.2;a.next=()=>{if(S.pay[0]&&S.pay[0].here)take()}}return}
   if(a.kind=='bar'){const b=[0,1,2].filter(b=>S.st[b]<stMax()*.6&&!S.bc[b]&&!S.J.some(j=>j.t=='fill'&&j.i==b)).sort((x,y)=>S.st[x]-S.st[y])[0];if(b!=null){S.bc[b]=1;const[x,z]=counter();return route(a,x-.1,z-.8,()=>{a.wait=.8;a.next=()=>{const q={};G.own.filter(k=>M[k][1]==BARS[b][0]).slice(-4).forEach(k=>plate1(q,k));loadOn(a,q);a.pose('carry');route(a,D.lx,D.bar(b),()=>{a.G.rotation.y=-PI/2;a.pose('place');a.wait=.5;a.next=()=>{drop(q);fill(b);S.bc[b]=0;a.pose('idle')}})}})}}
   else 
-  if(a.kind=='wait'){const[x,z]=counter();if(S.ready.length)return deliver(a,x-.2,z-.75)}
+  if(a.kind=='wait'){const[x,z]=counter();if(S.ready.length)return deliver(a,x-.2,z-.75);if(potGo(a,x-.2,z-.75))return}
   else{const pile=()=>a.pile.forEach((m,i)=>m.visible=i<a.dirt),d=T.filter(t=>t.st=='dirty'&&f(t));t=a.dirt<CTN&&d[0];cartAt(a,0);
     if(t){t.claim=a;j={t:'clean',i:t.i,g:t.g};a.pose(a.dirt?'carry':'idle');return route(a,t.x-.1,t.a,()=>{a.G.rotation.y=PI;cartAt(a,1);a.pose('place');a.wait=.7;a.next=()=>{perform(t,j,a);if(t.claim===a)t.claim=null;a.dirt++;pile();cartAt(a,0);a.pose('carry')}})}
     if(a.dirt)return toWash(a,pile)}
@@ -302,7 +306,7 @@ const DR={o:0,req:0,press:0};
 const gate=a=>{const p=a.G.position,n=a.path[0],h=D.D/2;if(!n||Math.abs(p.x-D.cx)>.5||Math.abs(p.z-h)>1||(n[1]-h)*(p.z-h)>=0)return false;if(DR.req<=0&&DR.o<.1){DR.press=.3;a.pose('eat');a.pr=1;snd(988,1318)}DR.req=.7;if(DR.o<.7&&Math.abs(p.z-h)>.4){a.L.rotation.x=a.R.rotation.x=0;return true}if(a.pr){a.pr=0;a.pose('idle')}return false};
 const moveDoor=dt=>{DR.req-=dt;DR.press-=dt;const to=DR.req>0&&DR.press<=0?1:DR.req>0?DR.o:0;DR.o+=clamp(to-DR.o,-dt*1.8,dt*2.6);D.door.forEach(g=>g.position.x=D.cx+g.s*(.38+DR.o*.72));const c=DR.req>0?'#2fbf5a':'#d5161d';if(DR.c!==c||DR.b!==D.btn){DR.c=c;DR.b=D.btn;D.btn.material.color.copy(lin(c));D.btn.material.emissive.copy(lin(c))}
   const m=S&&S.meas;if(m&&m.on)m.t+=dt;const y=m&&m.on?m.a.kid/110+.1:1.72;D.ptr.position.y+=(y-D.ptr.position.y)*Math.min(1,dt*7)};
-const tick=dt=>{if(run)step(dt);if(S&&!run)return;traffic(dt);trStep(dt);const hold=a=>{if(a.wait>0){a.wait-=dt;if(a.wait<=0&&a.next){const f=a.next;a.next=null;f()}}};guests.slice().forEach(a=>{hold(a);if(!gate(a))walk(a,dt,a.kid?3:3.3)});moveDoor(dt);workers.forEach(a=>{hold(a);walk(a,dt,a===kong?4.3*(1+G.u.shoe*.18):a.sp*(a.glide?1:1+G.u.wel*.06))});REST.forEach(a=>{hold(a);walk(a,dt)})};
+const tick=dt=>{if(run)step(dt);if(S&&!run)return;traffic(dt);trStep(dt);for(const t of T)if(t.pt.position.y>0)t.pt.position.y=Math.max(0,t.pt.position.y-dt*.9);const hold=a=>{if(a.wait>0){a.wait-=dt;if(a.wait<=0&&a.next){const f=a.next;a.next=null;f()}}};guests.slice().forEach(a=>{hold(a);if(!gate(a))walk(a,dt,a.kid?3:3.3)});moveDoor(dt);workers.forEach(a=>{hold(a);walk(a,dt,a===kong?4.3*(1+G.u.shoe*.18):a.sp*(a.glide?1:1+G.u.wel*.06))});REST.forEach(a=>{hold(a);walk(a,dt)})};
 let last=0,slow=0,hu=0;
 const loop=n=>{const raw=last?(n-last)/1000:0,dt=Math.min(.1,raw);last=n;if(document.hidden)return void requestAnimationFrame(loop);
   if(raw>.034&&raw<1){if(++slow>70&&lowq<3){lowq++;slow=0;if(sun.shadow.map&&sun.shadow.mapSize.x>2048){sun.shadow.mapSize.set(2048,2048);sun.shadow.map.dispose();sun.shadow.map=null}size();if(lowq>2)sun.castShadow=false}}else slow=Math.max(0,slow-2);
