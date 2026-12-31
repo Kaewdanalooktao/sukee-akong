@@ -20,7 +20,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 const save = (e, key, r) => { if (r.ok || r.type === 'opaque') { const x = r.clone(); e.waitUntil(caches.open(C).then(c => c.put(key, x))); } return r; };
 self.addEventListener('fetch', e => {
   const q = e.request, u = new URL(q.url);
-  if (q.method !== 'GET') return;
+  if (q.method !== 'GET' || u.pathname.includes('/snd/')) return; // เพลงให้เครื่องโหลดเองเป็นช่วงๆ iPad ต้องการแบบนี้
   if (u.origin === location.origin) {
     const key = q.mode === 'navigate' ? new URL('./', location).href : q;
     e.respondWith((async () => {

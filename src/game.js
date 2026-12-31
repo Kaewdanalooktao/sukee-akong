@@ -1,5 +1,5 @@
 /* game.js: ระบบเกม */
-const VER='2.5';
+const VER='2.6';
 const VP={w:innerWidth,h:innerHeight,rot:false,side:false};
 const $=i=>document.getElementById(i),F=n=>Math.round(n).toLocaleString('en-US'),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // รหัส: [ชื่อ, หมวด, บวกราคาต่อหัว, ค่าปลดล็อก, เลเวล, คำบรรยาย, สีน้ำซุป]
@@ -35,7 +35,7 @@ const DC=[['plant','สวนกระถาง',1200,0,'ลูกค้าร�
 
 // เพลงและเสียงเอฟเฟกต์เปิดปิดแยกกัน จำค่าไว้ในเครื่อง
 try{const d=JSON.parse(localStorage.getItem('sukee-snd'));if(d){mute=!!d.fx;MUSIC.set(!d.mu)}}catch(e){}
-const sndRows=()=>[['m1','เพลงประกอบ',MUSIC.on],['s1','เสียงเอฟเฟกต์',!mute]].map(([i,n,v])=>`<div class="up"><b>${n}</b><button class="buy" id="${i}" aria-pressed="${v}">${v?'เปิดอยู่':'ปิดอยู่'}</button></div>`).join('')+`<div class="up"><div><b>ไม่ได้ยินเสียง?</b><small id="m4" role="status">แตะเพื่อทดสอบ</small></div><button class="buy" id="m3">ทดสอบเสียง</button></div>`;
+const sndRows=()=>[['m1','เพลงประกอบ',MUSIC.on],['s1','เสียงเอฟเฟกต์',!mute]].map(([i,n,v])=>`<div class="up"><b>${n}</b><button class="buy" id="${i}" aria-pressed="${v}">${v?'เปิดอยู่':'ปิดอยู่'}</button></div>`).join('')+`<div class="up"><div><b>ไม่ได้ยินเสียง?</b><small id="m4" role="status">แตะเพื่อทดสอบ</small></div><button class="buy" id="m3">ทดสอบเสียง</button></div>${document.querySelector('link[rel=manifest]')?'<p style="margin:0 0 12px"><a href="sound.html" style="color:#a80f16;font-weight:600">ยังไม่ได้ยิน เปิดหน้าตรวจเสียงแบบละเอียด</a></p>':''}`;
 const sndBind=re=>{const keep=()=>{try{localStorage.setItem('sukee-snd',JSON.stringify({fx:mute,mu:!MUSIC.on}))}catch(e){}re()};$('m1').onclick=()=>{MUSIC.set(!MUSIC.on);keep()};$('s1').onclick=()=>{mute=!mute;snd(600);keep()};$('m3').onclick=()=>{MUSIC.wake();const q=mute;mute=false;snd(523,659,784,1046);mute=q;setTimeout(()=>{const e=$('m4');if(e)e.textContent=MUSIC.ios?MUSIC.report():!MUSIC.live()?'ระบบเสียงยังไม่เริ่ม แตะปุ่มนี้อีกครั้ง ถ้าไม่ได้ให้ปิดเกมแล้วเปิดใหม่':`เกมกำลังส่งเสียงอยู่ ถ้ายังเงียบ ให้${MUSIC.ios?'กดปุ่มเพิ่มเสียงข้างเครื่อง ปิดโหมดเงียบในศูนย์ควบคุม และดูว่าไม่ได้ต่อหูฟังบลูทูธ':'เพิ่มเสียงเครื่อง และดูว่าไม่ได้ต่อหูฟังบลูทูธ'}`},1000)}};
 const snd=(...n)=>{if(mute)return;if(MUSIC.ios)return MUSIC.sfx(n);try{const AC=MUSIC.ctx();n.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.08;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.11,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.2)})}catch(e){}};
 const IMG={},JIMG={},JV={},im=(k,c='')=>`<img src="${IMG[k]}" alt="${M[k][0]}" class="${c}" draggable="false">`;
@@ -260,7 +260,7 @@ $('ov').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b|
   if(k=='size'){$('ov').hidden=true;cam.boom=1;say.innerHTML='ร้านเราใหญ่<br>ขึ้นแล้ว!';setTimeout(()=>say.innerHTML='ยินดีต้อนรับ<br>จ้าาา!',5000);return}
   PAN[P]();$('ov').querySelector('.bd').scrollTop=sc});
 const note=s=>{const p=$('ov').querySelector('.bd');let n=$('nt');if(!n){n=document.createElement('p');n.id='nt';n.setAttribute('role','alert');n.style.cssText='position:sticky;top:-14px;z-index:3;margin:-14px -14px 10px;padding:10px 14px;background:#3a1c12;color:#fff';p.prepend(n)}n.textContent=s;p.scrollTop=0};
-$('home').onclick=e=>{const b=e.target.closest('[data-p]');if(b){snd(600);b.dataset.p=='mk'?openMk():PAN[b.dataset.p]()}};$('go').onclick=startDay;$('me').onclick=()=>{snd(600);PAN.lv()};$('bk').onclick=()=>{snd(600);PAN.bank()};$('gear').onclick=()=>PAN.set();
+$('home').onclick=e=>{const b=e.target.closest('[data-p]');if(b){snd(600);b.dataset.p=='mk'?openMk():PAN[b.dataset.p]()}};$('go').onclick=startDay;$('me').onclick=()=>{snd(600);PAN.lv()};$('bk').onclick=()=>{snd(600);PAN.bank()};$('gear').onclick=()=>PAN.set();if(MUSIC.ios){const b=$('snb');b.onclick=()=>MUSIC.wake();setInterval(()=>{b.hidden=MUSIC.ok()||!$('ov').hidden||!!$('load')},700)}
 $('items').onclick=e=>{const b=e.target.closest('button');if(b&&run)put(b.dataset.k)};
 $('sets').onclick=e=>{const b=e.target.closest('button');if(b&&run)putSet(b.dataset.s)};
 $('slots').onclick=e=>{const b=e.target.closest('.in'),t=curT();if(!b||!run||!t)return;t.inc.splice(t.inc.indexOf(b.dataset.k),1);S.sk[b.dataset.k]++;showSk();setBoard();snd(300);drawSlots()};

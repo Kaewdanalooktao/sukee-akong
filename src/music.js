@@ -17,13 +17,15 @@ const MUSIC=(()=>{
   /* iPad และ iPhone: เล่นทุกเสียงผ่านตัวเล่นเสียงปกติของเครื่อง (<audio>) แบบเดียวกับเว็บเพลง เพราะระบบเสียงสดของเว็บอาจเงียบ
      เพลงใช้ไฟล์ snd/*.mp3 ถ้าโหลดไม่ได้จะสร้างเพลงในเครื่องแทน */
   const EL={m:null,u:{},p:[],c:{},i:0,cur:null,err:''};
-  const wav=(a,sr)=>{const n=a.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,a[i]))*32767,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))};
+  const wav=(a,sr)=>{const n=a.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,a[i]))*32767,true);if(n<60000){let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return'data:audio/wav;base64,'+btoa(s)}return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))};
   const beep=ns=>{const k=ns.join();if(EL.c[k])return EL.c[k];const sr=22050,a=new Float32Array(sr*(ns.length*.08+.2)|0);ns.forEach((f,i)=>{if(!f)return;const s=i*.08*sr|0;for(let j=0;j<.2*sr&&s+j<a.length;j++){const t=j/sr,p=f*t%1;a[s+j]+=(4*Math.abs(p-.5)-1)*.5*Math.exp(-t*25)*Math.min(1,j/60)}});return EL.c[k]=wav(a,sr)};
-  const go=a=>{const p=a.play();if(p)p.then(()=>{EL.err=''},e=>{if(e.name!='AbortError')EL.err=e.name})};
+  const go=a=>{const p=a.play();if(p)p.then(()=>{EL.err='';a.ok=1},e=>{if(e.name!='AbortError')EL.err=e.name})};
   const elSong=()=>{const a=EL.m;if(!a||!EL.ok)return;const u=EL.u[name];if(!on||!name||duck<1||document.hidden||!u){a.pause();return}if(EL.cur!=name){EL.cur=name;a.src=u}a.playbackRate=rush;if(a.paused)go(a)};
   const elWake=()=>{if(document.hidden)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-    if(!EL.ok){EL.ok=true;const q=wav(new Float32Array(2205),22050),mk=()=>{const a=new Audio;a.setAttribute('playsinline','');a.preload='auto';a.src=q;go(a);return a};EL.m=mk();EL.m.loop=true;for(let i=0;i<4;i++)EL.p.push(mk())}elSong()};
-  const elLoad=async()=>{for(const n of['home','play']){try{const r=await fetch(`snd/${n}.mp3`);if(!r.ok||!/audio|octet/.test(r.headers.get('content-type')||''))throw 0;EL.u[n]=URL.createObjectURL(new Blob([await r.arrayBuffer()],{type:'audio/mpeg'}))}catch(e){try{const d=await API.render(n);let k=0;for(const v of d)k=Math.max(k,Math.abs(v));EL.u[n]=wav(d.map(v=>v*.5/(k||1)),44100)}catch(x){EL.err='render'}}elSong()}};
+    if(EL.ok&&EL.p.some(a=>!a.ok&&a.paused))for(const a of EL.p)if(!a.ok&&a.paused)go(a);
+    if(!EL.ok){EL.ok=true;const q=wav(new Float32Array(2205),22050),mk=()=>{const a=new Audio;a.setAttribute('playsinline','');a.preload='auto';a.src=q;document.body.append(a);go(a);return a};EL.m=mk();EL.m.loop=true;for(let i=0;i<4;i++)EL.p.push(mk())}elSong()};
+  // บนเว็บจริงใช้ไฟล์เพลงตรงๆ (iPad บางรุ่นเล่นเพลงจากหน่วยความจำไม่ได้) นอกนั้นสร้างเพลงในเครื่อง
+  const elLoad=async()=>{for(const n of['home','play']){if(document.querySelector('link[rel=manifest]'))EL.u[n]=`snd/${n}.mp3`;else{try{const d=await API.render(n);let k=0;for(const v of d)k=Math.max(k,Math.abs(v));EL.u[n]=wav(d.map(v=>v*.5/(k||1)),44100)}catch(x){EL.err='render'}}elSong()}};
   const make=()=>{if(ctx)return ctx;ctx=new (window.AudioContext||window.webkitAudioContext)();wire(ctx);return ctx};
   const wire=c=>{out=c.createGain();out.gain.value=0;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6500;const cp=c.createDynamicsCompressor();cp.threshold.value=-18;out.connect(lp).connect(cp).connect(c.destination);
     // ก้องเบาๆ ให้เสียงนุ่ม
@@ -48,7 +50,7 @@ const MUSIC=(()=>{
   for(const k of ios?['touchend','click','keydown']:['pointerup','touchend','click','keydown'])addEventListener(k,wake,{capture:true,passive:true});
   document.addEventListener('visibilitychange',()=>{if(ios)return elSong();if(!ctx)return;if(document.hidden){clearTimeout(wake.t);ctx.suspend()}else wake()});
   addEventListener('pageshow',()=>ctx&&wake());
-  const API={ctx:make,wake,ios,sfx:n=>{if(!EL.ok)return;const a=EL.p[EL.i++%EL.p.length];a.src=beep(n);go(a)},
+  const API={ok:()=>!ios||!on||!name||duck<1||!!(EL.m&&!EL.m.paused&&EL.m.currentTime>0&&EL.cur),ctx:make,wake,ios,sfx:n=>{if(!EL.ok)return;const a=EL.p[EL.i++%EL.p.length];a.src=beep(n);go(a)},
     report:()=>{const p=EL.p[(EL.i+EL.p.length-1)%EL.p.length],ok=p&&!EL.err&&p.currentTime>0;return(ok?'เครื่องกำลังเล่นเสียงอยู่ ถ้ายังเงียบ ให้กดปุ่มเพิ่มเสียงข้างเครื่อง และดูว่าไม่ได้ต่อหูฟังบลูทูธ':'เครื่องยังไม่ยอมเล่นเสียง ลองกดอีกครั้ง หรือเปิดเกมใน Safari')+` (รหัส ${ok?'OK':'NO'}-${EL.err||'0'}-${EL.m&&!EL.m.paused?'เพลงเล่น':'เพลงหยุด'}-${Object.keys(EL.u).length})`},
     live:()=>!!ctx&&ctx.state=='running'&&!dead,song:n=>{rush=1;duck=1;if(n!=name){name=n;bar=step=0;next=0}if(ios)return elSong();if(ctx){wake();level()}},rush:v=>{rush=v;if(ios)elSong()},duck:v=>{duck=v?.3:1;if(ios)elSong();else if(ctx)level()},set:v=>{on=v;if(ios)return elSong();if(v)wake();else{if(ctx)level();clearInterval(timer);timer=0}},get on(){return on},
     // ใช้ทดสอบ: เรนเดอร์เพลงเป็นข้อมูลเสียง
