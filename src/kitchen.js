@@ -55,7 +55,7 @@ const useSk=k=>{S.sk[k]--;if(!S.sk[k])showSk();else badges()};
 /* ผู้ช่วยอากง: มาช่วยเมื่อผู้เล่นกดเรียกเท่านั้น หยิบของที่ยังขาดใส่ช่องให้ทีละอย่าง ผู้เล่นเป็นคนกดเสิร์ฟ */
 // กดเรียกหนึ่งครั้ง ช่วยจนครบโต๊ะที่กำลังจัด แล้วหยุดเอง กดซ้ำเพื่อให้หยุด
 const callHelp=()=>{if(!run)return;if(S.team>0)return;if((S.hk||'')[0]=='s'){callTeam();return drawHelp()}const t=curT();if(S.hg){S.hg=null;snd(330);msg('ผู้ช่วยหยุดแล้ว จัดเองต่อได้เลย')}else if(!t)return msg('ยังไม่มีโต๊ะสั่งอาหาร');else if(!lack(t).length)return msg('ครบทุกช่องแล้ว กดเสิร์ฟได้เลย');else{S.hg=t.g;S.hp=.5;snd(660,880);msg(`ผู้ช่วยมาแล้ว กำลังช่วยจัด${tn(t)}`)}drawHelp()};
-const drawHelp=()=>{const b=$('help'),tm=S&&S.team>0,v=!!(S&&S.hg)||tm,sos=!!S&&!v&&(S.hk||'')[0]=='s';b.classList.toggle('on',v);b.classList.toggle('sos',sos);b.setAttribute('aria-pressed',v);b.innerHTML=tm?`ทีมช่วย<br>${Math.ceil(S.team)} วิ`:v?'กำลัง<br>ช่วย':sos?`งานล้น!<br>${S.tn>0?'ทีม 150฿':'เรียกทีม'}`:'เรียก<br>ผู้ช่วย'};
+const drawHelp=()=>{const b=$('help'),tm=S&&S.team>0,v=!!(S&&S.hg)||tm,sos=!!S&&!v&&(S.hk||'')[0]=='s';b.classList.toggle('on',v);b.classList.toggle('sos',sos);b.setAttribute('aria-pressed',v);b.innerHTML=tm?`ทีมช่วย<br>${Math.ceil(S.team/spd())} วิ`:v?'กำลัง<br>ช่วย':sos?`งานล้น!<br>${S.tn>0?'ทีม 150฿':'เรียกทีม'}`:'เรียก<br>ผู้ช่วย'};
 const helpStep=dt=>{const a=workers.find(w=>w.kind=='help');if(!a||!S.hg)return;const t=curT();if(!t||t.g!==S.hg||!lack(t).length){S.hg=null;return drawHelp()}S.hp-=dt;if(S.hp>0)return;const k=lack(t).find(k=>S.sk[k]>0);if(!k){S.kp=S.kp||lack(t)[0];S.hp=.4;return}
   S.hp=[2.3,1.5,.95][G.u.help-1]||2.3;a.G.rotation.y=PI/2;a.pose('eat');a.wait=.35;a.next=()=>a.pose('idle');useSk(k);putIn(t,k);pop({x:D.kx-.2,z:D.cz+.5},'ผู้ช่วยหยิบ'+(SN[k]||M[k][0]),1)};
 /* ชุดเซตที่ลูกค้าสั่งบ่อย: กดทีเดียวลงครบทุกช่อง */
@@ -78,7 +78,7 @@ const cookDo=a=>{const mx=skMax(),free=k=>!S.kc[k]&&S.sk[k]<mx;let k=S.kp&&free(
 const dvMax=()=>Math.min(DVN,1+G.u.deliv);
 const newDv=()=>{const u=new Set(S.dv.map(o=>o.slot)),s=[0,1,2].find(i=>!u.has(i));if(s==null)return;S.dno++;
   const n=1+(rnd()<.55)+(G.day>3&&rnd()<.3),soup=pick(G.set.filter(k=>M[k][1]=='soup'));
-  S.dv.push({dv:1,no:S.dno,i:100+S.dno,slot:s,st:'ring',...(q=>({set:q?q[0]:null,need:q?q[2].slice():[soup,...dishes(n)]}))(rollSet()),inc:[],sent:0,p:1,mx:1,g:{job:'rider'},el:null,x:D.bk(s),z:D.D/2});snd(1318,1568,1318);msg('มีออเดอร์เดลิเวอรี่เข้ามา!')};
+  S.dv.push({dv:1,no:S.dno,i:100+S.dno,slot:s,st:'ring',...(q=>({set:q?q[0]:null,need:q?q[2].slice():[soup,...dishes(n)]}))(rollSet()),inc:[],sent:0,p:1,mx:1,g:{job:'rider'},el:null,x:D.bk(s),z:D.D/2});msg('มีออเดอร์เดลิเวอรี่เข้ามา!')};
 const dvRider=o=>{o.bike=bikeIn(o.slot,()=>{const b=o.bike;if(o.off)return bikeOut(b);const v=b.jv,a=o.r=actor(v.g,v.leg,.98);a.sp=3.4;a.rd=1;const x=o.x;a.G.position.set(x+.4,0,D.bay-.3);scene.add(a.G);guests.push(a);a.bag=bagMesh();a.bag.position.set(0,.5,.4);a.bag.visible=false;a.G.add(a.bag);a.path=[[x,D.D/2+2.3],[x,D.D/2+.55]];a.mv=1;a.cb=()=>{a.G.rotation.y=PI;o.here=1}})};
 const dvGo=o=>{const a=o.r;if(!a)return;a.path=[[o.x,D.D/2+2.3],[o.x+.4,D.bay-.3]];a.mv=1;a.cb=()=>{gone(a);bikeOut(o.bike)}};
 const dvEnd=o=>{o.off=1;const i=S.dv.indexOf(o);if(i>=0)S.dv.splice(i,1)};
@@ -91,5 +91,5 @@ const packIt=(t,j)=>{t.sent=1;t.st='pack';t.items=j.items;t.q=t.p/t.mx;t.m=j.m;j
 const delivDo=a=>{const hd=D.D/2,o=S.dv.find(o=>o.st=='pack'&&!o.cl)||S.dv.find(o=>o.st=='ring'&&!o.cl);
   if(!o){if(Math.hypot(a.G.position.x-a.hx,a.G.position.z-a.hz)>.2)kgo(a,a.hx,a.hz,a.hr);return}
   o.cl=1;
-  if(o.st=='ring')return kgo(a,D.W/2+.75,hd-1,0,()=>{a.pose('eat');later(a,.8,()=>{a.pose('idle');o.cl=0;o.st='order';o.p=o.mx=62*(1+G.u.tray*.1);snd(784,988);dvRider(o);keepCur()})});
+  if(o.st=='ring')return kgo(a,D.W/2+.75,hd-1,0,()=>{a.pose('eat');later(a,.8,()=>{a.pose('idle');o.cl=0;o.st='order';o.p=o.mx=62*(1+G.u.tray*.1);dvRider(o);keepCur()})});
   kgo(a,D.ps[0]+.62,D.ps[1],-PI/2,()=>{a.pose('eat');later(a,.7,()=>{drop(o);a.bag.visible=true;a.pose('carry');snd(420,500);kgo(a,o.x,hd-.95,0,()=>{a.pose('eat');later(a,.35,()=>{a.bag.visible=false;a.pose('idle');o.bag=bagMesh();o.bag.position.set(o.x,1.04,hd-.12);scene.add(o.bag);PLT.push(o.bag);o.st='ready'})})})})};

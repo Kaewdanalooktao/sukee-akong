@@ -6,7 +6,7 @@ const MUSIC=(()=>{
       mel:['E5 . G5 . A5 G5 E5 .','C5 . E5 . D5 C5 A4 .','A4 . C5 . F5 E5 C5 .','D5 . . G4 B4 . D5 .','E5 . G5 . A5 G5 C6 .','B5 A5 . E5 . C5 . .','D5 . F5 . A5 . F5 D5','G5 . . . . D5 G5 .',
            'A5 . C6 A5 . F5 A5 .','G5 . B5 G5 . D5 G5 .','E5 G5 . B5 . G5 E5 .','A5 . . E5 C5 . E5 .','F5 . A5 . G5 F5 . D5','E5 D5 . B4 . D5 . G5','C5 . E5 G5 . E5 C5 .','C6 . . . . . . .'],
       hat:'..x...x.',kick:'x.......',clap:'....x...'},
-    play:{k:.7,o:.5,bpm:128,swing:.05,lead:'pluck',chords:'C C F G C Am F G Am F C G F G C C',
+    play:{k:.7,o:.5,bpm:106,swing:.05,lead:'pluck',chords:'C C F G C Am F G Am F C G F G C C',
       mel:['G5 E5 G5 . C6 . G5 .','E5 G5 . E5 D5 C5 . .','F5 . A5 F5 . C5 F5 A5','G5 . D5 . G5 A5 B5 .','C6 . G5 E5 . G5 C6 .','A5 . E5 . C5 E5 A5 .','F5 A5 . C6 . A5 F5 .','D5 . G5 . B5 . D6 .',
            'C6 . A5 . E5 . A5 C6','A5 . F5 . C5 . F5 A5','G5 E5 . G5 . C6 . G5','B5 . G5 . D5 G5 B5 .','A5 A5 . C6 A5 . F5 .','B5 B5 . D6 B5 . G5 .','E6 . D6 C6 . G5 E5 G5','C6 . G5 . C6 . . .'],
       hat:'x.xxx.xx',kick:'x...x...',clap:'..x...x.'}};
@@ -32,7 +32,7 @@ const MUSIC=(()=>{
     if(EL.ok&&EL.p.some(a=>!a.ok&&a.paused))for(const a of EL.p)if(!a.ok&&a.paused)go(a);
     if(!EL.ok){EL.ok=true;const q=wav(new Float32Array(2205),22050),mk=()=>{const a=new Audio;a.setAttribute('playsinline','');a.preload='auto';a.src=q;document.body.append(a);go(a);return a};EL.m=mk();EL.m.loop=true;for(let i=0;i<4;i++)EL.p.push(mk())}elSong()};
   // บนเว็บจริงใช้ไฟล์เพลงตรงๆ (iPad บางรุ่นเล่นเพลงจากหน่วยความจำไม่ได้) นอกนั้นสร้างเพลงในเครื่อง
-  const elLoad=async()=>{for(const n of['home','play']){if(document.querySelector('link[rel=manifest]'))EL.u[n]=`snd/${n}.mp3?v=2`;else{try{const d=await API.render(n);let k=0;for(const v of d)k=Math.max(k,Math.abs(v));EL.u[n]=wav(d.map(v=>v*.36/(k||1)),44100)}catch(x){EL.err='render'}}elSong()}};
+  const elLoad=async()=>{for(const n of['home','play']){if(document.querySelector('link[rel=manifest]'))EL.u[n]=`snd/${n}.mp3?v=3`;else{try{const d=await API.render(n);let k=0;for(const v of d)k=Math.max(k,Math.abs(v));EL.u[n]=wav(d.map(v=>v*.36/(k||1)),44100)}catch(x){EL.err='render'}}elSong()}};
   const make=()=>{if(ctx)return ctx;ctx=new (window.AudioContext||window.webkitAudioContext)();wire(ctx);return ctx};
   const wire=c=>{out=c.createGain();out.gain.value=0;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6500;const cp=c.createDynamicsCompressor();cp.threshold.value=-18;out.connect(lp).connect(cp).connect(c.destination);
     // ก้องเบาๆ ให้เสียงนุ่ม
