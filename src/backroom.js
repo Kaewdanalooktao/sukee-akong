@@ -68,9 +68,9 @@ const cartAt=(a,side)=>a.cart.position.set(side?-.66:0,0,side?.05:.66);
 /* ---- แม่บ้าน: ถูคราบบนพื้น ถ้าพื้นเลอะ ทิปจะลดลง ---- */
 let mpG,stM;const mopMesh=()=>{if(!mpG){const b=new B;b.add(G3.stem,'#e9c48e',0,.62,.06,.022,1.3,.022,.32).add(puff(.3,.07,.14,.03),'#2f7fc0',0,.06,.27);for(let i=0;i<9;i++)b.add(G3.stem,'#f4f1ea',-.13+i*.033,.035,.31,.018,.16,.018,PI/2.2);mpG=b.geo()}const m=mesh(mpG);m.position.set(.05,0,.3);return m};
 const messClean=()=>1-Math.min(.3,(S?S.mess.length:0)*.06);
-const spill=t=>{if(S.mess.length>=6||rnd()>.55)return;if(!stM)stM=new THREE.MeshStandardMaterial({color:lin('#7a3a16'),transparent:true,opacity:.62,roughness:.12,depthWrite:false});const g=new THREE.Group;for(let i=0;i<4;i++){const c=new THREE.Mesh(G3.disc,stM),r=i?rnd(.05,.1):.2;c.scale.set(r*1.3,r,1);c.rotation.x=-PI/2;c.position.set(i?rnd(-.3,.3):0,.032+i*.001,i?rnd(-.2,.2):0);c.renderOrder=2;g.add(c)}g.position.set(clamp(t.x+rnd(-.7,.7),D.lx+.7,D.cx-.3),0,t.a);scene.add(g);PLT.push(g);S.mess.push({g,x:g.position.x,z:t.a})};
+const spill=t=>{if(S.mess.length>=6||rnd()>.55)return;if(!stM)stM=new THREE.MeshStandardMaterial({color:lin('#7a3a16'),transparent:true,opacity:.62,roughness:.12,depthWrite:false});const g=new THREE.Group;for(let i=0;i<4;i++){const c=new THREE.Mesh(G3.disc,stM),r=i?rnd(.05,.1):.2;c.scale.set(r*1.3,r,1);c.rotation.x=-PI/2;c.position.set(i?rnd(-.3,.3):0,.032+i*.001,i?rnd(-.2,.2):0);c.renderOrder=2;g.add(c)}g.position.set(clamp(t.x+rnd(-.7,.7),D.lx+.7,D.cx-.3),0,t.a);scene.add(g);PLT.push(g);S.mess.push({g,x:g.position.x,z:t.a,ti:t.i})};
 const mop=(a,s,f)=>{a.G.rotation.y=PI/2;a.pose('eat');a.mop=1;later(a,s,()=>{a.mop=0;a.body.rotation.y=0;a.stick.rotation.y=0;f&&f()})};
-const maidDo=a=>{const m=S.mess.find(m=>!m.cl);if(m){m.cl=1;return route(a,m.x-.55,m.z,()=>mop(a,1.7,()=>{const i=S?S.mess.indexOf(m):-1;if(i>=0){S.mess.splice(i,1);scene.remove(m.g);const p=PLT.indexOf(m.g);if(p>=0)PLT.splice(p,1);snd(700,940)}}))}
+const maidDo=a=>{const m=S.mess.find(m=>!m.cl&&!zk(m.ti,'clean'));if(m){m.cl=1;return route(a,m.x-.55,m.z,()=>mop(a,1.7,()=>{const i=S?S.mess.indexOf(m):-1;if(i>=0){S.mess.splice(i,1);scene.remove(m.g);const p=PLT.indexOf(m.g);if(p>=0)PLT.splice(p,1);snd(700,940)}}))}
   if((a.rm=(a.rm||0)+1)%2)return mop(a,rnd(1.2,2));route(a,rnd(D.lx+.4,D.cx-.4),pick(D.al),()=>{})};
 
 /* ---- พนักงานต้อนรับหน้าร้าน ---- */

@@ -66,30 +66,30 @@ const putSet=id=>{const t=curT(),q=SETO[id];if(!t)return msg('ยังไม่
   if(t.set!=id){S.combo=0;return no(t.set?`${tn(t)} สั่ง${SETO[t.set][1]}`:`${tn(t)} ไม่ได้สั่งเป็นชุด เลือกทีละอย่างนะ`)}
   const w=lack(t),out=w.filter(k=>!S.sk[k]);w.forEach(k=>{if(S.sk[k]>0){useSk(k);putIn(t,k)}});if(out.length){S.kp=out[0];msg(`${out.map(k=>M[k][0]).join(' ')}หมด บอกครัวให้รีบทำแล้ว`)}else{snd(523,659,784,988);msg(`${q[1]}ครบแล้ว กด${t.dv?'แพ็กส่ง':'เสิร์ฟ'}ได้เลย`)}};
 const cookDo=(a,only)=>{const mx=skMax(),free=k=>!S.kc[k]&&S.sk[k]<mx;let k=S.kp&&free(S.kp)?S.kp:null;if(S.kp&&!k&&!S.kc[S.kp])S.kp=null;
-  if(!k&&only)return rkRes(a,0);if(!k)k=G.set.filter(q=>free(q)&&S.sk[q]<=mx*.6).sort((p,q)=>S.sk[p]-S.sk[q])[0];
+  if(!k&&only)return rkRes(a,0);if(!k)k=G.set.filter((q,i)=>free(q)&&S.sk[q]<=mx*.6&&(rk()!='cook'||i%2||!S.sk[q])).sort((p,q)=>S.sk[p]-S.sk[q])[0];
   if(!k){if(Math.hypot(a.G.position.x-a.hx,a.G.position.z-a.hz)>.2)kgo(a,a.hx,a.hz,a.hr);return}
   S.kc[k]=1;a.dish=k;if(S.kp==k)S.kp=null;const hw=D.W/2,x1=hw+D.A,soup=M[k][1]=='soup',q={},T1=1.5*(1-G.u.fridge*.08);
-  const out=()=>{loadOn(a,q);a.pose('carry');const m=D.trs[k];kgo(a,hw+.42,m?m.position.z:D.cz,-PI/2,()=>{a.pose('place');later(a,.35,()=>{drop(q);a.pose('idle');S.sk[k]=mx;delete S.kc[k];a.dish=null;showSk();snd(620,820);rkRes(a,1,a.rlow?10:0)})})};
+  const out=()=>{loadOn(a,q);a.pose('carry');const m=D.trs[k];kgo(a,hw+.42,m?m.position.z:D.cz,-PI/2,()=>{a.pose('place');later(a,.35,()=>{drop(q);a.pose('idle');S.sk[k]=a===ME&&rk()=='cook'?Math.max(S.sk[k],Math.round(mx*(.6+.4*a.q))):mx;delete S.kc[k];a.dish=null;showSk();snd(620,820);rkRes(a,1,a.rlow?10:0)})})};
   const make=(x,z,r,px,pz)=>kgo(a,x,z,r,()=>{const m=dishMesh(k,1);m.scale.setScalar(.2);m.position.set(px,soup?1.36:.99,pz);if(!soup){scene.add(m);PLT.push(m);q.m=[m]}a.pose('eat');a.chop=1;later(a,T1,()=>{a.chop=0;a.body.rotation.x=0;if(soup){scene.add(m);PLT.push(m);q.m=[m]}out()})});
   if(soup)return make(hw+1.15,-D.D/2+1.12,PI,hw+1.15,-D.D/2+.5);
   kgo(a,x1-.75,-D.D/2+1.12,PI,()=>{a.pose('eat');later(a,.3,()=>{a.pose('idle');make(x1-1.12,a.hz,PI/2,x1-.48,a.hz)})})};
 
 /* เดลิเวอรี่: พนักงานรับออเดอร์ > ผู้เล่นจัดลงช่อง > พนักงานแพ็กใส่ถุง > ไรเดอร์รับไปส่ง */
-const dvMax=()=>Math.min(DVN,1+G.u.deliv);
+const dvMax=()=>Math.min(DVN,1+G.u.deliv+(rk()=='deliv'?1:0));
 const newDv=()=>{const u=new Set(S.dv.map(o=>o.slot)),s=[0,1,2].find(i=>!u.has(i));if(s==null)return;S.dno++;
   const n=1+(rnd()<.55)+(G.day>3&&rnd()<.3),soup=pick(G.set.filter(k=>M[k][1]=='soup'));
-  S.dv.push({dv:1,no:S.dno,i:100+S.dno,slot:s,st:'ring',...(q=>({set:q?q[0]:null,need:q?q[2].slice():[soup,...dishes(n)]}))(rollSet()),inc:[],sent:0,p:1,mx:1,g:{job:'rider'},el:null,x:D.bk(s),z:D.D/2});msg('มีออเดอร์เดลิเวอรี่เข้ามา!')};
+  S.dv.push({dv:1,no:S.dno,i:100+S.dno,slot:s,auto:rk()=='deliv'&&G.u.deliv>1&&s==2,st:'ring',...(q=>({set:q?q[0]:null,need:q?q[2].slice():[soup,...dishes(n)]}))(rollSet()),inc:[],sent:0,p:1,mx:1,g:{job:'rider'},el:null,x:D.bk(s),z:D.D/2});msg('มีออเดอร์เดลิเวอรี่เข้ามา!')};
 const dvRider=o=>{o.bike=bikeIn(o.slot,()=>{const b=o.bike;if(o.off)return bikeOut(b);const v=b.jv,a=o.r=actor(v.g,v.leg,.98);a.sp=3.4;a.rd=1;const x=o.x;a.G.position.set(x+.4,0,D.bay-.3);scene.add(a.G);guests.push(a);a.bag=bagMesh();a.bag.position.set(0,.5,.4);a.bag.visible=false;a.G.add(a.bag);a.path=[[x,D.D/2+2.3],[x,D.D/2+.55]];a.mv=1;a.cb=()=>{a.G.rotation.y=PI;o.here=1}})};
 const dvGo=o=>{const a=o.r;if(!a)return;a.path=[[o.x,D.D/2+2.3],[o.x+.4,D.bay-.3]];a.mv=1;a.cb=()=>{gone(a);bikeOut(o.bike)}};
 const dvEnd=o=>{o.off=1;const i=S.dv.indexOf(o);if(i>=0)S.dv.splice(i,1)};
 const dvAmt=o=>Math.round((110+o.items.reduce((s,k)=>s+38+M[k][2]*4,0))/5)*5;
 const dvStep=dt=>{
-  if(S.t>16&&(S.dn-=dt)<=0){if(S.dv.length<dvMax())newDv();S.dn=rnd(15,24)/(1+(G.u.deliv-1)*.45)}
+  if(S.t>16&&(S.dn-=dt)<=0){if(S.dv.length<dvMax())newDv();S.dn=rnd(15,24)*(rk()=='deliv'?.6:1)/(1+(G.u.deliv-1)*.45)}
   S.dv.slice().forEach(o=>{if(o.st=='order'&&!o.sent&&(o.p-=dt)<=0){S.dx++;S.combo=0;snd(220,160);pop(o,'ยกเลิก!');msg(`เดลิเวอรี่ #${o.no} รอนานเกินไป ลูกค้ายกเลิก`);dvEnd(o);if(o.here)dvGo(o);else if(o.r)o.r.cb=()=>dvGo(o);return}
-    if(o.st=='ready'&&o.here){o.st='done';const a=o.r;a.pose('eat');a.wait=.5;a.next=()=>{o.bag.parent&&o.bag.parent.remove(o.bag);PLT.splice(PLT.indexOf(o.bag),1);a.bag.visible=true;const n=dvAmt(o),tip=Math.round(clamp(o.q,0,1)*40*(1+G.u.prep*.1));earn(n+tip);S.tip+=tip;S.dc++;S.ds+=n+tip;G.xp+=12;pop(o,'+'+F(n+tip));snd(660,880,1100);dvEnd(o);dvGo(o);lvl()}}})};
+    if(o.st=='ready'&&o.here&&(rk()!='deliv'||o.auto||o.ok)){o.st='done';const a=o.r;a.pose('eat');a.wait=.5;a.next=()=>{o.bag.parent&&o.bag.parent.remove(o.bag);PLT.splice(PLT.indexOf(o.bag),1);a.bag.visible=true;const n=dvAmt(o),tip=Math.round(clamp(o.q,0,1)*40*(1+G.u.prep*.1));earn(n+tip);S.tip+=tip;S.dc++;S.ds+=n+tip;G.xp+=12;pop(o,'+'+F(n+tip));snd(660,880,1100);dvEnd(o);dvGo(o);lvl()}}})};
 const packIt=(t,j)=>{t.sent=1;t.st='pack';t.items=j.items;t.q=t.p/t.mx;t.m=j.m;j.m.forEach((m,i)=>{m.scale.setScalar(.15);m.position.set(D.ps[0]+(i%2?.14:-.14),.985,D.ps[1]+(i<2?-.13:.15))});if(!rk()){S.combo++;S.maxc=Math.max(S.maxc,S.combo)}};
-const delivDo=(a,o0)=>{const hd=D.D/2,o=o0||S.dv.find(o=>o.st=='pack'&&!o.cl)||S.dv.find(o=>o.st=='ring'&&!o.cl);
+const delivDo=(a,o0)=>{const hd=D.D/2,fr=o=>!o.cl&&(rk()!='deliv'||o.auto),o=o0||S.dv.find(o=>o.st=='pack'&&fr(o))||S.dv.find(o=>o.st=='ring'&&fr(o));
   if(!o){if(Math.hypot(a.G.position.x-a.hx,a.G.position.z-a.hz)>.2)kgo(a,a.hx,a.hz,a.hr);return}
   o.cl=1;
   if(o.st=='ring')return kgo(a,D.W/2+.75,hd-1,0,()=>{a.pose('eat');later(a,.8,()=>{a.pose('idle');o.cl=0;o.st='order';o.p=o.mx=62*(1+G.u.tray*.1);dvRider(o);keepCur();rkRes(a,1)})});
-  kgo(a,D.ps[0]+.62,D.ps[1],-PI/2,()=>{a.pose('eat');later(a,.7,()=>{drop(o);a.bag.visible=true;a.pose('carry');snd(420,500);kgo(a,o.x,hd-.95,0,()=>{a.pose('eat');later(a,.35,()=>{a.bag.visible=false;a.pose('idle');o.bag=bagMesh();o.bag.position.set(o.x,1.04,hd-.12);scene.add(o.bag);PLT.push(o.bag);o.st='ready';rkRes(a,1,10)})})})})};
+  kgo(a,D.ps[0]+.62,D.ps[1],-PI/2,()=>{a.pose('eat');later(a,.7,()=>{drop(o);a.bag.visible=true;a.pose('carry');snd(420,500);kgo(a,o.x,hd-.95,0,()=>{a.pose('eat');later(a,.35,()=>{a.bag.visible=false;a.pose('idle');o.bag=bagMesh();o.bag.position.set(o.x,1.04,hd-.12);scene.add(o.bag);PLT.push(o.bag);o.st='ready';o.cl=0;rkRes(a,1,10)})})})})};
