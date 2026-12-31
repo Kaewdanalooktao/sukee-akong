@@ -78,7 +78,7 @@ const buildWorld=(l,deco,day,own)=>{ // สร้างร้านใหม่�
   const nl=(deco.lan?2:1)*d.c+1;for(let i=0;i<nl;i++){const x=-hw+.7+i*(W-1.4)/(nl-1);sigLan(b,e,x,2.95,-hd+.95,deco.lan?.95:.8)}
   sigRoof(b,d,l);
   // รั้วซ้าย เสา
-  b.add(G3.box,'#6b3a22',-hw,.45,0,.16,.12,D).add(G3.box,'#6b3a22',-hw,.85,0,.2,.1,D);for(let i=0;i<=d.r*2;i++)b.add(G3.box,'#5a2f1e',-hw,.42,-hd+i*D/(d.r*2),.14,.84,.14);
+  b.add(G3.box,'#6b3a22',-hw,.45,-.72,.16,.12,D-1.44).add(G3.box,'#6b3a22',-hw,.85,-.72,.2,.1,D-1.44);for(let i=0;i<=d.r*2;i++)b.add(G3.box,'#5a2f1e',-hw,.42,-hd+i*D/(d.r*2),.14,.84,.14);
   for(const s of[-1,1])b.add(G3.box,sty().p,s*hw,.6,hd,.24,1.2,.24).add(G3.sph,'#f2b63a',s*hw,1.28,hd,.16);
   // เคาน์เตอร์บุฟเฟต์
   const kx=hw-.62,kl=d.kl,k0=-hd+.55+kl/2;b.add(G3.box,'#7c4a2e',kx,.45,k0,1.05,.9,kl).add(G3.box,'#d9d9d6',kx,.93,k0,1.2,.08,kl+.12);for(let i=0;i<kl/.5-.5;i++)b.add(G3.box,'#5a2f1e',kx-.54,.45,k0-kl/2+.3+i*.5,.03,.8,.05);
@@ -104,7 +104,7 @@ const buildWorld=(l,deco,day,own)=>{ // สร้างร้านใหม่�
   sign3(w,'pay','จ่ายเงิน','#a80f16',kx-.35,2.1,d.pz,1.6);
   // ผนังกระจกรอบร้านและประตูเลื่อน
   const gm=glassM=glassM||new THREE.MeshStandardMaterial({map:cv(256,256,x=>{x.fillStyle='rgba(190,232,236,.3)';x.fillRect(0,0,256,256);x.fillStyle='rgba(255,255,255,.34)';for(const[q,t]of[[40,46],[104,16],[190,30]]){x.beginPath();x.moveTo(q,256);x.lineTo(q+t,256);x.lineTo(q+t+90,0);x.lineTo(q+90,0);x.fill()}}),transparent:true,roughness:.03,depthWrite:false,side:THREE.DoubleSide}),pane=(w1,h1,x,y,z,ry=0)=>{const m=mesh(new THREE.PlaneGeometry(w1,h1),gm,false);m.position.set(x,y,z);m.rotation.y=ry;m.renderOrder=3;w.add(m);return m},DH=2.35,dl=cx-.78,dr=cx+.78;
-  pane(dl+hw,DH,(dl-hw)/2,DH/2,hd);pane(hw-dr,DH,(dr+hw)/2,DH/2,hd);pane(D,DH-.8,-hw,.85+(DH-.8)/2,0,PI/2);for(const s of[-1,1])b.add(G3.box,'#5a2f1e',s*hw,DH,0,.09,.09,D);
+  pane(dl+hw,DH,(dl-hw)/2,DH/2,hd);pane(hw-dr,DH,(dr+hw)/2,DH/2,hd);pane(D-1.44,DH-.8,-hw,.85+(DH-.8)/2,-.72,PI/2);for(const s of[-1,1])b.add(G3.box,'#5a2f1e',s*hw,DH,0,.09,.09,D);
   b.add(G3.box,sty().p,0,DH,hd,W,.13,.13);const nm=Math.max(2,Math.round((dl+hw)/2));for(let i=0;i<=nm;i++)b.add(G3.box,sty().p,-hw+i*(dl+hw)/nm,DH/2,hd,.08,DH,.08);b.add(G3.box,sty().p,dr,DH/2,hd,.08,DH,.08);
   for(let i=0;i<nm;i++)b.add(G3.box,'#fff',-hw+(i+.5)*(dl+hw)/nm,1.25,hd,(dl+hw)/nm-.3,.035,.01);
   d.door=[-1,1].map(s=>{const g=new THREE.Group,m=mesh(new THREE.PlaneGeometry(.76,DH-.1),gm,false),f=new B;m.renderOrder=4;for(const q of[-1,1])f.add(G3.box,'#e9ecec',q*.37,0,0,.04,DH-.1,.05).add(G3.box,'#e9ecec',0,q*(DH/2-.07),0,.76,.05,.05);f.add(G3.box,'#c8161d',-s*.29,-.05,.04,.035,.5,.04).add(G3.box,'#fff',0,.1,0,.6,.035,.01);g.add(m,mesh(f.geo()));g.position.set(cx+s*.38,DH/2,hd+.05*s);g.s=s;w.add(g);return g});
@@ -115,7 +115,7 @@ const buildWorld=(l,deco,day,own)=>{ // สร้างร้านใหม่�
   // ม้านั่งรอคิว
   const bl=d.bench*.62,b0=-hw+.35;b.add(puff(bl,.14,.5,.06),'#c8161d',b0+bl/2,.44,hd+.62).add(puff(bl,.42,.1,.045),'#b81820',b0+bl/2,.78,hd+.36);for(let i=0;i<=d.bench/3;i++)b.add(G3.box,'#5a2f1e',clamp(b0+.2+i*1.86,b0,b0+bl-.15),.19,hd+.62,.1,.38,.42);sign3(w,'wait','ที่นั่งรอ','#7a4a2c',b0+.7,1.3,hd+.62,1.5);
   // ต้นไม้และของตกแต่ง
-  plant(b,-hw-.55,hd-.4,1.15);plant(b,hw+d.A+d.B+.6,hd-.3,1.15);if(deco.plant){plant(b,hw+d.A+d.B+.65,-hd+1.4,1.4);plant(b,-hw+.2,hd+2.7,.9);plant(b,hw+d.A+d.B+.7,hd+1.6,.9)}
+  plant(b,-hw-.62,hd+.62,1);plant(b,hw+d.A+d.B+.6,hd-.3,1.15);if(deco.plant){plant(b,hw+d.A+d.B+.65,-hd+1.4,1.4);plant(b,-hw+.2,hd+2.7,.9);plant(b,hw+d.A+d.B+.7,hd+1.6,.9)}
   if(deco.fish){const x=cx,z=-hd+.42;b.add(G3.box,'#5a2f1e',x,.4,z,1.15,.8,.6).add(G3.box,'#2c1a14',x,1.62,z,1.15,.08,.6);const q=mesh(new THREE.BoxGeometry(1.1,.78,.55),new THREE.MeshStandardMaterial({color:0x4fc3e0,transparent:true,opacity:.5,roughness:.05}),false);q.position.set(x,1.2,z);w.add(q);for(const[a,c,y]of[[-.25,'#ff6a1a',1.3],[.2,'#ff3a1a',1.1],[.05,'#ffd23a',1.42]])b.add(G3.sph,c,x+a,y,z,.12,.07,.05).add(G3.cone,c,x+a-.14,y,z,.07,.1,.03,0,0,-PI/2)}
   if(deco.cat){const x=kx+.75,z=hd+1;b.add(G3.cyl,'#9c1218',x,.4,z,.42,.8,.42).add(G3.sph,'#fff8ec',x,1.08,z,.3,.32,.26).add(G3.sph,'#fff8ec',x,1.55,z,.27,.24,.24).add(G3.sph,'#fff8ec',x+.27,1.6,z+.05,.09,.26,.09).add(G3.edge,'#d5161d',x,1.36,z,.2,.2,1,PI/2).add(G3.sph,'#f2b63a',x,1.32,z+.23,.07).add(G3.sph,'#f2b63a',x-.1,1.02,z+.23,.1,.15,.05);for(const s of[-1,1])b.add(G3.cone,'#fff8ec',x+s*.16,1.8,z,.09,.16,.07).add(G3.sph,'#2a1712',x+s*.1,1.58,z+.22,.03,.04,.02).add(G3.sph,'#ff9d86',x+s*.16,1.5,z+.2,.04,.03,.02);b.add(G3.sph,'#e0463a',x,1.52,z+.24,.03)}
   if(deco.neon){const s2=sh/2;for(let i=0;i<Math.round(sw/.3);i++){const x=-sw/2+(i+.5)*.3;e.add(G3.lo,i%2?'#fff2b0':'#ffb52e',x,3.95+sh+.17,-hd+.28,.07).add(G3.lo,i%2?'#ffb52e':'#fff2b0',x,3.78,-hd+.28,.07)}}

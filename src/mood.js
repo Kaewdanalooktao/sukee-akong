@@ -18,7 +18,7 @@ const dressUp=(w,b,e,d,l)=>{const{W,D,cx,A}=d,hw=W/2,hd=D/2,x1=hw+A;
   strand(b,e,[xs[0],yh,zf],[-hw,2.42,hd],5,.2);strand(b,e,[xs[3],yh,zf],[x1,2.42,hd],5,.2);strand(b,e,[-hw,2.44,hd],[-hw,3.25,-hd+.3],Math.round(D/.6),.45);strand(b,e,[x1,2.44,hd],[x1,3,-hd+.2],Math.round(D/.6),.45);
   strand(b,e,[-hw,3.25,-hd+.95],[hw,3.25,-hd+.95],Math.round(W/.55),.3);strand(b,e,[-hw,2.42,hd+.08],[cx-.95,2.42,hd+.08],Math.round((W-3)/.5),.13);
   // กระบะดอกไม้ใต้กระจก และข้างทาง
-  const bl=-hw+.35+d.bench*.62;flowerBox(b,(hw+cx+1.75)/2+.1,hd+.32,Math.max(.4,hw-cx-1.9));flowerBox(b,-hw-.42,hd-1.6,.5);for(let i=0;i<d.r;i++)flowerBox(b,-hw-.36,-hd+1.6+i*1.9,.55);
+  const bl=-hw+.35+d.bench*.62;flowerBox(b,(hw+cx+1.75)/2+.1,hd+.32,Math.max(.4,hw-cx-1.9));for(let i=0;i<d.r;i++)flowerBox(b,-hw-.36,-hd+1.6+i*1.9,.55);
   // พรมแดงหน้าประตู
   b.add(G3.box,sty().p,cx,.02,hd+.85,1.25,.03,1.35).add(G3.box,'#f2b63a',cx-.55,.037,hd+.85,.04,.005,1.25).add(G3.box,'#f2b63a',cx+.55,.037,hd+.85,.04,.005,1.25);
   // ป้ายตั้งหน้าร้าน
