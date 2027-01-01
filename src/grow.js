@@ -18,13 +18,13 @@ const boxH=()=>clamp((Date.now()-(G.bt||Date.now()))/36e5,0,8),boxAmt=()=>Math.f
 
 /* ---- ฉากหลังประจำสาขา ---- */
 const openAt=()=>OPEN[brNow().sc||G.at];
-const OPEN={river:1,sea:1,north:1,air:1,uni:1,office:1,park:1,tokyo:1};
+const OPEN={rail:1,river:1,sea:1,north:1,air:1,uni:1,office:1,park:1,tokyo:1};
 const palm=(b,x,z,s)=>{for(let i=0;i<5;i++)b.add(G3.cyl,i%2?'#9a7048':'#875f3a',x+i*i*.03*s,(.35+i*.68)*s,z,.13*s,.7*s,.13*s,0,0,-.08*i);const X=x+.62*s,Y=3.45*s;for(let i=0;i<9;i++)b.add(leaf,i%2?'#3f9a45':'#5cb552',X,Y,z,.55*s,1.9*s,1.2*s,1.1+(i%3)*.16,i*.7,0);for(let i=0;i<3;i++)b.add(G3.sph,'#7a4f2a',X+Math.cos(i*2)*.15*s,Y-.12*s,z+Math.sin(i*2)*.15*s,.12*s)};
 const boat=(b,x,z,c,s=1)=>{b.add(puff(2.6*s,.34*s,.8*s,.14*s),c,x,.22*s,z).add(G3.cone,c,x+1.55*s,.34*s,z,.2*s,.8*s,.34*s,0,0,-1.25).add(G3.box,'#fff3e4',x-.2*s,.95*s,z,1.5*s,.07*s,.8*s);for(const p of[-.85,.45])b.add(G3.stem,'#5a4038',x+p*s,.65*s,z,.03,.6*s,.03)};
 const water=(sky,z0,c0,c1)=>{sky.add(G3.box,c0,0,.0,z0-20,90,.04,40);for(let i=0;i<46;i++)sky.add(G3.box,i%3?c1:'#e4f4f6',(i*17.3%66)-33,.03,z0-.8-(i*7.1%22),1.2+(i*3.7%2.4),.02,.07)};
 const rail=(b,z)=>{b.add(G3.box,'#e9dfcf',0,.12,z,66,.26,.4);for(let i=-16;i<17;i++)b.add(G3.box,'#f6efe2',i*2,.62,z,.16,.8,.16).add(G3.sph,'#f2b63a',i*2,1.08,z,.11);for(const y of[.55,.92])b.add(G3.box,'#f6efe2',0,y,z,66,.07,.08)};
 const hill=(sky,x,z,w,h,c)=>sky.add(G3.sph,c,x,0,z,w,h,w*.5);
-const LAND={
+const LAND={rail:(...q)=>railLand(...q),
  park(w,b,sky,z){sky.add(G3.box,'#9cc77a',0,.0,z-20,90,.04,34);b.add(G3.box,'#8fc06a',0,-.004,z-4.7,66,.03,2.8);for(let i=0;i<26;i++){const x=-31+i*2.5+(i%2)*.6,q=z-5.5-(i*5%4)*1.6;if(x>4.5&&x<15)continue;b.add(G3.cyl,'#7a5a3a',x,.7,q,.14,1.4,.14);for(const[h,r]of[[1.8,1.1],[2.7,.8]])b.add(G3.sph,(i+h|0)%2?'#5fa845':'#7fbf4a',x,h,q,r,r*.85,r)}for(let i=0;i<9;i++)hill(sky,-34+i*8.5,z-27,8,2.4+(i*5%4)*.8,['#8fb08a','#a0bc92','#7fa37c'][i%3]);for(let i=-5;i<6;i++)b.add(G3.box,'#e9dfcf',9.5+i*.9,.02,z-5.5,.8,.03,.8)},
  river(w,b,sky,z){water(sky,z-3.6,'#7fa9b8','#a5c8d2');rail(b,z-3.4);for(let i=0;i<9;i++)hill(sky,-34+i*8.5,z-27,8,2.6+(i*5%4)*.9,['#6f9a78','#86ad84','#5f8c74'][i%3]);for(let i=0;i<24;i++)sky.add(G3.sph,i%2?'#4f8a52':'#6aa45c',-34+i*3,.7,z-19.5,1.5,.9,.8);
   for(const[x,s]of[[-13,1],[9,1.25]]){sky.add(G3.box,'#fff6e0',x,.9,z-19,3*s,1.2,2).add(G3.sph,'#e8b23a',x,1.6,z-19,1.05*s,1.1*s,1.05*s).add(G3.cone,'#f2c23f',x,3.7*s,z-19,.5*s,3.4*s,.5*s)}boat(b,-9,z-6,'#2f7f8a');boat(b,2.6,z-8.6,'#b5452a',1.1);boat(b,12,z-6.6,'#3f7a4a')},

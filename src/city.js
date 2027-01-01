@@ -37,8 +37,8 @@ const buildCity=(w,b,e,W,D,A=0)=>{const sky=new B;NW=new B;const N=natInit(),hw=
   // ตึกข้างร้านและหลังร้าน
   const th=brNow(),op=openAt();const C=th.C||['#f3d3a6','#e9a98f','#b7d3c6','#f2e2b8','#c9bfe0','#a9cbe0','#efc0b8'];
   let x=-29,i=0;while(!op&&x<29){const q=[4,4.6,3.6,5.2][i%4],h=[7.2,8.8,6.2,10.2,7.8][i%5];bld(w,b,x+q/2,-hd-5.6,q-.08,4,h,C[i%C.length],i);x+=q;i++}
-  for(const s of[-1,1])for(let k=0;k<4;k++){const q=4.4,X=s*(hs(s)+(s<0?5.4:5.2)+k*4.5);bld(w,b,X,-1.2-hd*.25,q-.1,Math.min(6,D*.7),[4.7,6.2,7.8,6.2][k],C[(k*2+(s>0?3:1))%C.length],k+(s>0?4:1))}
-  {const sc=brNow().sc||G.at;if(LAND[sc])LAND[sc](w,b,sky,-hd);if(LM[G.at])LM[G.at]((g,c,x,y,q,sx=1,sy=sx,sz=sx,...r)=>sky.add(g,c,9.5+x*5,y*5,-hd-(sc=='sea'||sc=='river'?13.5:sc=='office'?8:11.5)+q*5,sx*5,sy*5,sz*5,...r))}
+  for(const s of[-1,1])for(let k=0;k<4;k++){if(G.at=='rail'&&s<0&&k==2)continue;const q=4.4,X=s*(hs(s)+(s<0?5.4:5.2)+k*4.5);bld(w,b,X,-1.2-hd*.25,q-.1,Math.min(6,D*.7),[4.7,6.2,7.8,6.2][k],C[(k*2+(s>0?3:1))%C.length],k+(s>0?4:1))}
+  {const sc=brNow().sc||G.at;if(LAND[sc])LAND[sc](w,b,sky,-hd,hw,hd);if(LM[G.at])LM[G.at]((g,c,x,y,q,sx=1,sy=sx,sz=sx,...r)=>sky.add(g,c,9.5+x*5,y*5,-hd-(sc=='sea'||sc=='river'?13.5:sc=='office'?8:11.5)+q*5,sx*5,sy*5,sz*5,...r))}
   if(!op)for(let k=0;k<17;k++){const X=-40+k*5,h=11+((k*7)%5)*2.6;sky.add(G3.box,['#a8c4d8','#b7cfdf','#9dbcd3'][k%3],X,h/2,-hd-17-(k%3)*2,4,h,3);for(let r=0;r<h/1.4-1;r++)for(let c=-1;c<2;c++)if((r*3+c+k)%4){sky.add(G3.box,'#d5e6ef',X+c*1.15,1.5+r*1.4,-hd-15.45-(k%3)*2,.7,.7,.05);if((r*5+c*3+k)%3==0)NW.add(G3.box,'#ffd27a',X+c*1.15,1.5+r*1.4,-hd-15.4-(k%3)*2,.7,.7,.05)}}
   // ต้นไม้ริมทาง เสาไฟ สายไฟ ของข้างทาง
   const pit=(X,Z,s,p)=>{b.add(puff(1.1,.3,1.1,.08),'#e6ded0',X,.12,Z).add(G3.box,'#5a4038',X,.27,Z,.86,.04,.86);tree(F,b,X,Z,s,th.tree!=null?th.tree:p)};
