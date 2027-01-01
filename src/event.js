@@ -27,7 +27,7 @@ function oE(L){return Object.fromEntries(L.map(([k,n,t,i,m])=>[k,{k,n,t,i,...m}]
 const evPick=(K,old)=>{const L=K.filter(k=>!old.includes(k));return pick(L.length?L:K)};
 // เรื่องของวันนี้ สุ่มครั้งเดียวแล้วจำไว้ ออกเกมแล้วกลับมาก็ยังเป็นวันเดิม
 const evToday=()=>{if(G.evd&&G.evd.d==G.day&&THM[G.evd.k])return G.evd;if(G.day<2)return G.evd=null;const f=(G.evf||[]).findIndex(q=>q.d<=G.day&&THM[q.k]);let k;if(f>=0)k=G.evf.splice(f,1)[0].k;else k=evPick(Object.keys(THM).filter(k=>!THM[k].only),G.evt||[]);const w=evPick(Object.keys(TWS),G.evw||[]);G.evt=[...(G.evt||[]),k].slice(-10);G.evw=[...(G.evw||[]),w].slice(-6);return G.evd={d:G.day,k,w}};
-const evK=f=>S&&S.ev?(S.ev.t[f]||1)*(S.ev.w[f]||1)*S.fx.reduce((a,x)=>a*(x[f]||1),1):1,evV=f=>S&&S.ev?S.ev.t[f]||S.ev.w[f]:null;
+const evK=f=>S&&S.fx?(S.ev?(S.ev.t[f]||1)*(S.ev.w[f]||1):1)*S.fx.reduce((a,x)=>a*(x[f]||1),1):1,evV=f=>S&&S.ev?S.ev.t[f]||S.ev.w[f]:null;
 const evJob=()=>{const j=evV('j');return j&&rnd()<.55?pick(j):null},evFav=f=>{const c=evV('c');return c&&c!='soup'&&rnd()<.75?c:f},evBar=i=>{const b=evV('b');return b&&rnd()<.6?pick(b):i};
 const evStrip=()=>{const e=evToday();if(!e)return'';const t=THM[e.k],w=TWS[e.w];return`<div class="evs"><span>${ic(t.i)}</span><div><b>วันนี้: ${t.n}</b><small>${t.t}${w&&w.n?`<br>และ${w.n}`:''}</small></div></div>`};
 /* ---- หน้าต่างเหตุการณ์: เกมหยุดรอให้เลือก ---- */

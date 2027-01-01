@@ -45,7 +45,7 @@ const STY={...STY2,
  sea:{p:'#1f8a98',w:'#e6f6f6',c:['#ff8a5a','#e0683a'],f:'#fff2dc',l:['g','#5fd6d0','#e6fffb'],t:'ซีฟู้ด ลมทะเล',k:'#3ae6e0'},
  air:{p:'#3a4a8a',w:'#eef1f6',c:['#3f5fb0','#2c4488'],f:'#dfe3ea',l:['w','#ffffff','#dff0ff'],t:'พร้อมเทคออฟ',k:'#7aa8ff'},
  tokyo:{p:'#8a1f3a',w:'#fbeef0',c:['#e0668c','#b8446a'],f:'#f3dcc0',l:['c','#ff5a4a','#fff0e0'],t:'おいしい อร่อย',k:'#ff7ab8'}};
-const sty=()=>STY[G.at]||STY.home;
+const sty=()=>thOn()?{...STY.home,...thOn()}:STY[G.at]||STY.home;
 const brAt=()=>STY[G.at]?G.at:'home';
 const sigLan=(b,e,x,y,z,s)=>{const[k,c,i]=sty().l,cap=(w,h)=>b.add(G3.cyl,'#f2b63a',x,y+h*s,z,w*s,.05,w*s).add(G3.cyl,'#f2b63a',x,y-h*s,z,w*s,.05,w*s),str=h=>b.add(G3.stem,'#5a2f1e',x,y+(h+.35)*s,z,.012,.7*s,.012);halo(x,y,z,.95*s,k=='g'?'#3ad6d0':k=='w'?'#a8c8ff':'#ff8a3a',.65);
  if(k=='c'){e.add(G3.cyl,c,x,y,z,.2*s,.52*s,.2*s);for(let q=-2;q<3;q++)e.add(G3.cyl,i,x,y+q*.1*s,z,.206*s,.02,.206*s);cap(.13,.28);str(.28)}
