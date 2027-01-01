@@ -31,12 +31,12 @@ const dressUp=(w,b,e,d,l)=>{const{W,D,cx,A}=d,hw=W/2,hd=D/2,x1=hw+A;
 let ABM=null;const NEOM={};
 // กลีบดอกไม้ปลิว
 const petals=n=>{if(!PET){PET=[];const g=new THREE.CircleGeometry(.055,6);g.scale(1,.7,1);const m=new THREE.MeshBasicMaterial({color:lin('#ffc2d4'),side:THREE.DoubleSide});for(let i=0;i<34;i++){const p=new THREE.Mesh(g,m);p.k=i*.618%1;scene.add(p);PET.push(p)}PET.m=m}
-  const T0=n/1000;PET.forEach((p,i)=>{const t=(T0*.055+p.k)%1,s=i%2?1:-1,x0=i%2?D.W/2+D.A+D.B+2.6:-D.W/2-2.6;p.position.set(x0+Math.sin(t*9+i)*.8+t*4.2,3.2*(1-t)+.05,-D.D/2+1+(i*.37%1)*D.D*1.1+Math.sin(t*6+i*2)*.5);p.rotation.set(t*14+i,t*9,i)})};
+  const T0=n/1000;PET.forEach((p,i)=>{const t=(T0*.055+p.k)%1,s=i%2?1:-1,x0=i%2?D.W/2+D.A+D.B+2.6:-D.W/2-2.6;p.position.set(x0+Math.sin(t*9+i)*.8+t*4.2,3.2*(PET.up?t*1.3:1-t)+.05,-D.D/2+1+(i*.37%1)*D.D*1.1+Math.sin(t*6+i*2)*.5);p.rotation.set(t*14+i,t*9,i)})};
 const LP=(a,b,t)=>a+(b-a)*t,LC2=(a,b,t)=>lin(a).lerp(lin(b),t);
 // k: 0 = แดดบ่าย, 1 = กลางคืน
-let hemi,PL=[],mk=-1;const mood=k=>{if(Math.abs(k-mk)<.004)return;mk=k;const s=k*k*(3-2*k),dusk=Math.max(0,1-Math.abs(k-.5)*2.4);
+let hemi,PL=[],mk=-1;const mood=k=>{const om=odNow()&&odNow().md;if(om)k=om.a+(om.b-om.a)*k;if(Math.abs(k-mk)<.004)return;mk=k;const s=k*k*(3-2*k),dusk=Math.max(0,1-Math.abs(k-.5)*2.4);
   sun.color.copy(LC2('#ffe2b4','#8ea6ff',s)).lerp(lin('#ff9a5a'),dusk*.55);sun.intensity=LP(1.55,.32,s);hemi.color.copy(LC2('#dcecff','#5b70c4',s)).lerp(lin('#d98aa8'),dusk*.4);hemi.groundColor.copy(LC2('#a88a70','#4a3a4a',s));hemi.intensity=LP(.3,.42,s);
   const ev=LP(.55,.17,s);for(const m of[matP,matB,matG,topM,wareG_,tileM,floorM,...Object.values(texMat)])if(m)m.envMapIntensity=m===matP?ev:m===floorM?LP(.55,.3,s):LP(.95,.42,s);if(matM)matM.envMapIntensity=LP(1,.6,s);if(groundM)groundM.envMapIntensity=LP(.7,.2,s);
-  NAT.leaf.color.copy(LC2('#ffffff','#5a6a9a',s)).lerp(lin('#ffc9a0'),dusk*.3);skyM.color.copy(LC2('#ffffff','#3a4678',s)).lerp(lin('#e8a0a8'),dusk*.45);niteM.opacity=clamp(s*1.5-.25,0,1);niteM.visible=niteM.opacity>.01;gloM.color.setScalar(LP(.12,1,s));if(PET)PET.m.color.copy(LC2('#ffc2d4','#a88ab8',s));
+  NAT.leaf.color.copy(LC2('#ffffff','#5a6a9a',s)).lerp(lin('#ffc9a0'),dusk*.3);skyM.color.copy(LC2('#ffffff','#3a4678',s)).lerp(lin('#e8a0a8'),dusk*.45);niteM.opacity=clamp(s*1.5-.25,0,1);niteM.visible=niteM.opacity>.01;gloM.color.setScalar(LP(.12,1,s));if(PET){PET.up=0;PET.forEach(p=>p.visible=true)}if(PET)PET.m.color.copy(LC2('#ffc2d4','#a88ab8',s));
   PL.forEach((p,i)=>p.intensity=p.k*LP(.12,1,s));R3.toneMappingExposure=LP(.86,1,s);
-  const h=(a,b,c)=>'#'+LC2(a,b,s).lerp(lin(c),dusk*.8).convertLinearToSRGB().getHexString(),fg=h('#a9c9e2','#27315e','#f0a890');scene.fog.color.copy(lin(fg));cv0.style.background=`linear-gradient(${h('#6fb6ea','#121a42','#5a6cb8')},${fg} 48%,${h('#a9b4c0','#2a2c48','#c08a86')})`};
+  const h=(a,b,c)=>'#'+LC2(a,b,s).lerp(lin(c),dusk*.8).convertLinearToSRGB().getHexString(),fg=h('#a9c9e2','#27315e','#f0a890');scene.fog.color.copy(lin(fg));cv0.style.background=`linear-gradient(${h('#6fb6ea','#121a42','#5a6cb8')},${fg} 48%,${h('#a9b4c0','#2a2c48','#c08a86')})`;if(om)odMood(om,s)};

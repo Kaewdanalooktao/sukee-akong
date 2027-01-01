@@ -3,7 +3,7 @@
 const MBP={5:['กิน 5 ฟรี 1',1.4,'แจกบ่อย สมาชิกกลับมาบ่อยที่สุด'],8:['กิน 8 ฟรี 1',1.15,'กำลังดี ทั้งร้านและลูกค้า'],10:['กิน 10 ฟรี 1',1,'แจกน้อย เก็บรายได้เต็มกว่า']};
 const MBX=40,mbTop=()=>G.mbn||10,mbL=()=>Object.entries(G.mem).filter(([k])=>k!='me'),mbFix=d=>{const o={};Object.entries(d.mem||{}).slice(0,MBX+1).forEach(([k,v])=>{if(/^(me|m\d{1,6})$/.test(k)&&v&&JOB[v.j]&&typeof v.n=='string')o[k]={n:v.n.replace(/[<>&"]/g,'').slice(0,20),j:v.j,p:clamp(v.p|0,0,10),f:clamp(v.f|0,0,9999)}});return{mem:o,mbn:MBP[d.mbn]?+d.mbn:10,mbi:clamp(d.mbi|0,0,999999),mbf:clamp(d.mbf|0,0,999999)}};
 // สมาชิกเดินกลับมากินอีก คนที่แต้มใกล้ครบมาบ่อยกว่า
-const mbBack=()=>{if(!S)return null;S.mbs=S.mbs||{};const L=mbL().filter(([k])=>!S.mbs[k]);if(!L.length||rnd()>Math.min(.6,mbL().length*.035)*MBP[mbTop()][1])return null;let r=rnd()*L.reduce((a,[,m])=>a+1+m.p,0);const q=L.find(([,m])=>(r-=1+m.p)<=0)||L[0];S.mbs[q[0]]=1;return q[0]};
+const mbBack=()=>{if(!S)return null;S.mbs=S.mbs||{};const L=mbL().filter(([k,m])=>!S.mbs[k]&&(odNow()?odJs().includes(m.j):!JOB[m.j].od));if(!L.length||rnd()>Math.min(.6,mbL().length*.035)*MBP[mbTop()][1])return null;let r=rnd()*L.reduce((a,[,m])=>a+1+m.p,0);const q=L.find(([,m])=>(r-=1+m.p)<=0)||L[0];S.mbs[q[0]]=1;return q[0]};
 const mbAdd=(j,id)=>{const L=mbL();if(!id&&L.length>=MBX){const o=L.sort((a,b)=>a[1].p-b[1].p)[0];delete G.mem[o[0]]}id=id||'m'+(G.mbi=(G.mbi||0)+1);G.mem[id]={n:id=='me'?'บัตรของคุณ':pick(DNM),j,p:0,f:0};if(S){S.mbs=S.mbs||{};S.mbs[id]=1;S.mbj=(S.mbj||0)+1}return id};
 // สมาชิกยิ่งเยอะ ลูกค้ายิ่งเข้าถี่ (สูงสุด 10%) และสมาชิกให้ทิปเพิ่ม
 const mbK=()=>1-Math.min(.1,mbL().length*.0025);

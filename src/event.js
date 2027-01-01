@@ -26,9 +26,9 @@ const TWS=oE([['none','','',0,{}],['big','มากันเป็นกลุ�
 function oE(L){return Object.fromEntries(L.map(([k,n,t,i,m])=>[k,{k,n,t,i,...m}]))}
 const evPick=(K,old)=>{const L=K.filter(k=>!old.includes(k));return pick(L.length?L:K)};
 // เรื่องของวันนี้ สุ่มครั้งเดียวแล้วจำไว้ ออกเกมแล้วกลับมาก็ยังเป็นวันเดิม
-const evToday=()=>{if(G.evd&&G.evd.d==G.day&&THM[G.evd.k])return G.evd;if(G.day<2)return G.evd=null;const f=(G.evf||[]).findIndex(q=>q.d<=G.day&&THM[q.k]);let k;if(f>=0)k=G.evf.splice(f,1)[0].k;else k=evPick(Object.keys(THM).filter(k=>!THM[k].only),G.evt||[]);const w=evPick(Object.keys(TWS),G.evw||[]);G.evt=[...(G.evt||[]),k].slice(-10);G.evw=[...(G.evw||[]),w].slice(-6);return G.evd={d:G.day,k,w}};
+const OWX=['rain','hot','cold','run','show','build','bus','ball'],evBad=k=>!!odNow()&&(OWX.includes(k)||!!THM[k].j);const evToday=()=>{if(G.evd&&G.evd.d==G.day&&THM[G.evd.k]&&!evBad(G.evd.k))return G.evd;if(G.day<2)return G.evd=null;const f=(G.evf||[]).findIndex(q=>q.d<=G.day&&THM[q.k]);let k;if(f>=0)k=G.evf.splice(f,1)[0].k;else k=evPick(Object.keys(THM).filter(k=>!THM[k].only&&!evBad(k)),G.evt||[]);const w=evPick(Object.keys(TWS),G.evw||[]);G.evt=[...(G.evt||[]),k].slice(-10);G.evw=[...(G.evw||[]),w].slice(-6);return G.evd={d:G.day,k,w}};
 const evK=f=>S&&S.fx?(S.ev?(S.ev.t[f]||1)*(S.ev.w[f]||1):1)*S.fx.reduce((a,x)=>a*(x[f]||1),1):1,evV=f=>S&&S.ev?S.ev.t[f]||S.ev.w[f]:null;
-const evJob=()=>{const j=evV('j');return j&&rnd()<.55?pick(j):null},evFav=f=>{const c=evV('c');return c&&c!='soup'&&rnd()<.75?c:f},evBar=i=>{const b=evV('b');return b&&rnd()<.6?pick(b):i};
+const evJob=()=>{if(odNow())return null;const j=evV('j');return j&&rnd()<.55?pick(j):null},evFav=f=>{const c=evV('c');return c&&c!='soup'&&rnd()<.75?c:f},evBar=i=>{const b=evV('b');return b&&rnd()<.6?pick(b):i};
 const evStrip=()=>{const e=evToday();if(!e)return'';const t=THM[e.k],w=TWS[e.w];return`<div class="evs"><span>${ic(t.i)}</span><div><b>วันนี้: ${t.n}</b><small>${t.t}${w&&w.n?`<br>และ${w.n}`:''}</small></div></div>`};
 /* ---- หน้าต่างเหตุการณ์: เกมหยุดรอให้เลือก ---- */
 const evE=(()=>{const a=document.getElementById('app'),f=(id,t)=>{const e=document.createElement('div');e.id=id;e.hidden=true;if(t)e.setAttribute('role',t);a.append(e);return e};const o={ev:f('ev','dialog'),bn:f('evb','status'),sky:document.createElement('div')};o.sky.id='evk';document.getElementById('gl').after(o.sky);return o})();
@@ -69,7 +69,7 @@ const evBan=(h,t,i)=>{const e=evE.bn;e.innerHTML=`<span>${ic(i||'bolt')}</span><
 /* ---- ผลต่อเนื่อง ---- */
 const evLater=(k,a,b)=>{G.evf=[...(G.evf||[]).filter(q=>q.k!=k),{k,d:G.day+a+(rnd()*(b-a+1)|0)}].slice(-8)},fxA=(t,o)=>S.fx.push({t,...o}),eats=()=>T.filter(t=>t.st=='eat'&&t.g),happy=v=>T.forEach(t=>{if(t.g)t.g.sat+=v}),calm=()=>{S.q.forEach(g=>g.p=g.mx);T.forEach(t=>{if(t.st=='order')t.p=t.mx})};
 const evQ=n=>{let c=0;for(let i=0;i<n&&S.q.length<7;i++){const g=newGroup();if(seatOut(g)){g.p=g.mx=g.mx*1.5;S.q.push(g);g.ps.forEach((a,j)=>a.G.position.set(-D.W/2-6-c*1.8-j*.6,0,D.D/2+1.6+(j%2)*.5));toBench(g);c++}else g.ps.forEach(a=>{scene.remove(a.G);guests.splice(guests.indexOf(a),1)})}return c};
-const jp=k=>`<img src="${JIMG[k]}" alt="">`,jobs3=()=>shuf(JK).slice(0,3),RW=()=>Math.round((90+G.lv*16)*(G.tab>6?1.25:1)/10)*10,giv=(n,q)=>{const L=shuf(G.set).slice(0,n);L.forEach(k=>(G.raw=G.raw||{})[k]=Math.min(RMAX,rawOf(k)+q));return L.map(k=>SN[k]||M[k][0]).join(' ')};
+const jp=k=>`<img src="${JIMG[odK(k)]}" alt="">`,jobs3=()=>shuf(odJs()).slice(0,3),RW=()=>Math.round((90+G.lv*16)*(G.tab>6?1.25:1)/10)*10,giv=(n,q)=>{const L=shuf(G.set).slice(0,n);L.forEach(k=>(G.raw=G.raw||{})[k]=Math.min(RMAX,rawOf(k)+q));return L.map(k=>SN[k]||M[k][0]).join(' ')};
 const win=(m,n,p)=>({g:1,m,v:n?evPay(n):0,p}),bad=(m,n,p)=>({g:0,m,v:n?evPay(-n):0,p});
 /* ---- เหตุการณ์สด: id, ชื่อในสมุด, เงื่อนไข, สร้างการ์ด ---- */
 const EVS={

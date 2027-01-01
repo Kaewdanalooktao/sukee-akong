@@ -4,7 +4,7 @@ const CTX={doctor:'เพิ่งออกเวรดึก มีเวลา
 ROLE.cust={n:'ลูกค้า',t:'เดินเข้าร้าน เลือกโต๊ะ สั่งอาหาร ลวกกินเอง แล้วเดินไปจ่ายเงิน สลับอาชีพทุกรอบ',k:1.1,mx:20,all:1,h:'สวมบทเป็นลูกค้า ทำตามการ์ดด้านล่าง สั่งให้ตรงใจแล้วให้ดาวร้าน'};
 RKS.push('cust');
 let CU=null;const cuPic=()=>`<img src="${JIMG[CU.job]}" alt="">`;
-const custNew=()=>{const L=JK.filter(k=>!(G.cj||[]).includes(k)),job=pick(L.length?L:JK),v=mkJob(job),a=actor(v.g,v.leg,1.02);G.cj=[...(G.cj||[]),job].slice(-24);
+const custNew=()=>{const L=odJs().filter(k=>!(G.cj||[]).includes(k)),job=pick(L.length?L:odJs()),v=mkJob(job),a=actor(v.g,v.leg,1.02);G.cj=[...(G.cj||[]),job].slice(-24);
   const so=G.set.filter(k=>M[k][1]=='soup'),it=shuf(G.set.filter(k=>M[k][1]!='soup')),f=JOB[job].fav,fv=it.find(k=>M[k][1]==f),w=[pick(so),fv||it[0]];w.push(it.find(k=>!w.includes(k)));
   const g={job,ps:[a],soup:w[0],soup2:so.find(k=>k!=w[0])||w[0],p:1e9,mx:1e9,sat:0,ph:0,rd:0,me:1};a.grp=g;a.kind='cust';a.sp=3.6;scene.add(a.G);guests.push(a);a.G.position.set(-D.W/2-3.4,0,D.D/2+1.75);a.G.rotation.y=PI/2;
   ringG=ringG||new THREE.RingGeometry(.44,.6,28).rotateX(-PI/2);const m=new THREE.Mesh(ringG,new THREE.MeshBasicMaterial({color:lin('#ffd23a'),transparent:true,opacity:.95,toneMapped:false,depthWrite:false}));m.position.y=.05;m.renderOrder=3;a.G.add(m);
