@@ -33,17 +33,18 @@ const MUSIC=(()=>{
   const elSong=()=>{const a=EL.m;if(!a||!EL.ok)return;const u=EL.u[name];if(!on||!name||duck<1||document.hidden||!u){a.pause();return}if(EL.cur!=name){EL.cur=name;a.src=u}a.playbackRate=rush;if(a.paused)go(a)};
   const elWake=()=>{if(document.hidden)return;sess();
     if(EL.ok&&EL.p.some(a=>!a.ok&&a.paused))for(const a of EL.p)if(!a.ok&&a.paused)go(a);
-    if(!EL.ok){EL.ok=true;const q=wav(new Float32Array(2205),22050),mk=()=>{const a=new Audio;a.setAttribute('playsinline','');a.preload='auto';a.src=q;document.body.append(a);go(a);return a};EL.m=mk();EL.m.loop=true;for(let i=0;i<4;i++)EL.p.push(mk())}elSong()};
+    if(!EL.ok){EL.ok=true;const q=wav(new Float32Array(2205),22050),mk=()=>{const a=new Audio;a.setAttribute('playsinline','');a.preload='auto';a.src=q;document.body.append(a);go(a);return a};EL.m=mk();EL.m.loop=true;EL.m.addEventListener('error',()=>{if(/^snd/.test(EL.u[name]||''))elMake()});for(let i=0;i<4;i++)EL.p.push(mk())}elSong()};
   /* iPad พักจอหรือสลับแอปแล้วตัวเล่นเสียงอาจค้างโดยยังบอกว่าเล่นอยู่ จึงดูว่าเวลาเพลงเดินจริงไหม
      ค้าง = แตะครั้งถัดไปสร้างใหม่ทั้งชุด สร้างใหม่แล้วยังค้าง = เปลี่ยนวิธีเล่นเสียง */
   const elReset=()=>{for(const a of[EL.m,...EL.p])if(a){try{a.pause();a.removeAttribute('src');a.load()}catch(e){}a.remove()}EL.m=null;EL.p=[];EL.ok=false;EL.cur=null;EL.err=''};
   const swap=()=>{elReset();if(ctx){try{ctx.close()}catch(e){}ctx=null;out=null;next=0;dead=false}clearInterval(timer);timer=0;ios=!ios;if(ios&&!EL.u[name])elLoad()};
   const heal=()=>{if(!ip||document.hidden||!(bad||stale))return;if(bad&&(++fails>1||ios&&EL.err&&EL.err!='NotAllowedError')){fails=0;swap()}else if(ios)elReset();else dead=true;bad=stale=false;seen.n=0};
   const seen={t:-1,n:0};
-  const watch=()=>{if(!on||!name||duck<1||document.hidden||!(ios?EL.ok:ctx)){seen.n=0;return}const a=EL.m,t=ios?(a&&!a.paused?a.currentTime:-2):ctx.state=='running'?ctx.currentTime:-2;if(t>=0&&t!=seen.t){seen.n=0;bad=false;fails=0}else if(++seen.n>=(ios&&a&&!a.error&&!a.paused&&a.readyState<3?7:3))bad=true;seen.t=t};
+  const watch=()=>{if(!on||!name||duck<1||document.hidden||!(ios?EL.ok&&EL.u[name]:ctx)){seen.n=0;return}const a=EL.m,t=ios?(a&&!a.paused?a.currentTime:-2):ctx.state=='running'?ctx.currentTime:-2;if(t>=0&&t!=seen.t){seen.n=0;bad=false;fails=0}else if(++seen.n>=(ios&&a&&!a.error&&!a.paused&&a.readyState<3?7:3))bad=true;seen.t=t};
   if(ip)setInterval(watch,1000);
-  // บนเว็บจริงใช้ไฟล์เพลงตรงๆ (iPad บางรุ่นเล่นเพลงจากหน่วยความจำไม่ได้) นอกนั้นสร้างเพลงในเครื่อง
-  const elLoad=async()=>{for(const n of['home','play']){if(document.querySelector('link[rel=manifest]'))EL.u[n]=`snd/${n}.mp3?v=3`;else{try{const d=await API.render(n);let k=0;for(const v of d)k=Math.max(k,Math.abs(v));EL.u[n]=wav(d.map(v=>v*.36/(k||1)),44100)}catch(x){EL.err='render'}}elSong()}};
+  // ใช้ไฟล์เพลงจริงทั้งบนเว็บและในแอป Claude  ถ้าโหลดไฟล์ไม่ได้จึงสร้างเพลงในเครื่องแทน
+  let made=false;const elLoad=()=>{for(const n of['home','play'])EL.u[n]=EL.u[n]||`snd/${n}.mp3?v=3`;elSong()};
+  const elMake=async()=>{if(made)return;made=true;for(const n of['home','play']){EL.u[n]='';try{const d=await API.render(n);let k=0;for(const v of d)k=Math.max(k,Math.abs(v));EL.u[n]=wav(d.map(v=>v*.36/(k||1)),44100)}catch(x){EL.err='render'}EL.cur=null;elSong()}};
   const make=()=>{if(ctx)return ctx;ctx=new (window.AudioContext||window.webkitAudioContext)();wire(ctx);return ctx};
   const wire=c=>{out=c.createGain();out.gain.value=0;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6500;const cp=c.createDynamicsCompressor();cp.threshold.value=-18;out.connect(lp).connect(cp).connect(c.destination);
     // ก้องเบาๆ ให้เสียงนุ่ม
