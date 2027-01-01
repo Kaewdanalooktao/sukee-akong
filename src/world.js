@@ -147,6 +147,8 @@ const tableMesh=n=>{const at=brAt();if(!tblG||tblK!=at){tblK=at;const CH=STY[at]
   for(const[x,c,k]of[[-.17,'#e0662a','#d5281f'],[-.085,'#b9371c','#f4f1ea']])a.add(G3.cyl,c,x,T0+.075,cz,.034,.15,.034).add(G3.cyl,k,x,T0+.16,cz,.028,.025,.028).add(G3.cone,k,x,T0+.2,cz,.017,.06,.017);
   for(const[x,c]of[[.02,'#e8e2c8'],[.115,'#7cc24a'],[.21,'#c8281c']])a.add(G3.cyl,'#cfd5d8',x,T0+.032,cz,.043,.064,.043).add(G3.cyl,c,x,T0+.0655,cz,.036,.004,.036);
   a.add(puff(.22,.24,.014,.005),'#1c1a1e',.6,T0+.13,cz-.03,1,1,1,-.18).add(G3.box,'#d5281f',.6,T0+.215,cz-.036,.2,.04,.008,-.18);for(let r=0;r<3;r++)for(let c=0;c<4;c++)a.add(G3.box,['#f2b8a8','#d9e8a0','#f6dfa0'][(r+c)%3],.525+c*.05,T0+.17-r*.045,cz-.022+(.04+r*.0082)*0,.038,.03,.006,-.18);
+  // ถ้วยพริกสับและกระเทียมสับประจำโต๊ะ
+  for(const x of[-.675,.675])for(const[z,c,d]of[[-.056,'#d5281f','#ffb52e'],[.056,'#f2e6c2','#fffaf0']]){a.add(G3.cyl,'#fbfaf7',x,T0+.022,z,.05,.044,.05).add(G3.cyl,'#2c2422',x,T0+.006,z,.053,.012,.053);for(let i=0;i<20;i++)a.add(G3.box,i%4?c:d,x+rnd(-.028,.028),T0+.046+rnd(.014),z+rnd(-.028,.028),.012,.008,.012,rnd(3),rnd(3))}
   wareG=a.geo();
   // หม้อและทัพพี: สเตนเลส
   const k=new B;k.add(POT,'#e6eaec',0,POTY,0,POTR,.25,POTR).add(G3.edge,'#ffffff',0,POTY+.174,0,POTR*1.01,POTR*1.01,.25,PI/2).add(G3.box,'#dfe4e6',0,POTY+.085,0,.012,.15,POTR*1.74);handles(k,'#cfd6da',POTR*1.04,0,POTY+.15,0,PI/4);

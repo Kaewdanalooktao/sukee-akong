@@ -65,11 +65,11 @@ const rollSet=kids=>{const L=setsOn();if(!L.length||rnd()>.5)return null;const k
 const putSet=id=>{const t=curT(),q=SETO[id];if(!t)return msg('ยังไม่มีโต๊ะสั่งอาหาร');if(!lack(t).length)return msg('ครบทุกช่องแล้ว กดเสิร์ฟได้เลย');
   if(t.set!=id){S.combo=0;return no(t.set?`${tn(t)} สั่ง${SETO[t.set][1]}`:`${tn(t)} ไม่ได้สั่งเป็นชุด เลือกทีละอย่างนะ`)}
   const w=lack(t),out=w.filter(k=>!S.sk[k]);w.forEach(k=>{if(S.sk[k]>0){useSk(k);putIn(t,k)}});if(out.length){S.kp=out[0];msg(`${out.map(k=>M[k][0]).join(' ')}หมด บอกครัวให้รีบทำแล้ว`)}else{snd(523,659,784,988);msg(`${q[1]}ครบแล้ว กด${t.dv?'แพ็กส่ง':'เสิร์ฟ'}ได้เลย`)}};
-const cookDo=(a,only)=>{const mx=skMax(),free=k=>!S.kc[k]&&S.sk[k]<mx;let k=S.kp&&free(S.kp)?S.kp:null;if(S.kp&&!k&&!S.kc[S.kp])S.kp=null;
-  if(!k&&only)return rkRes(a,0);if(!k)k=G.set.filter((q,i)=>free(q)&&S.sk[q]<=mx*.6&&(rk()!='cook'||i%2||!S.sk[q])).sort((p,q)=>S.sk[p]-S.sk[q])[0];
+const cookDo=(a,only)=>{const mx=skMax(),free=k=>!S.kc[k]&&S.sk[k]<mx;const his=q=>a!==ME&&rk()=='cook'&&ckK()!='all'&&ckM(q)&&!(S.e0&&S.e0[q]>12);let k=S.kp&&free(S.kp)&&!his(S.kp)?S.kp:null;if(S.kp&&!k&&!S.kc[S.kp]&&!his(S.kp))S.kp=null;
+  if(!k&&only)return rkRes(a,0);if(!k)k=G.set.filter((q,i)=>free(q)&&S.sk[q]<=mx*.6&&!his(q)&&(rk()!='cook'||ckK()!='all'||i%2||!S.sk[q])).sort((p,q)=>S.sk[p]-S.sk[q])[0];
   if(!k){if(Math.hypot(a.G.position.x-a.hx,a.G.position.z-a.hz)>.2)kgo(a,a.hx,a.hz,a.hr);return}
   S.kc[k]=1;a.dish=k;if(S.kp==k)S.kp=null;const hw=D.W/2,x1=hw+D.A,soup=M[k][1]=='soup',q={},T1=1.5*(1-G.u.fridge*.08);
-  const out=()=>{loadOn(a,q);a.pose('carry');const m=D.trs[k];kgo(a,hw+.42,m?m.position.z:D.cz,-PI/2,()=>{a.pose('place');later(a,.35,()=>{drop(q);a.pose('idle');S.sk[k]=a===ME&&rk()=='cook'?Math.min(mx,S.sk[k]+Math.round(4+3*a.q)):mx;delete S.kc[k];a.dish=null;showSk();snd(620,820);rkRes(a,1,a.rlow?10:0)})})};
+  const out=()=>{loadOn(a,q);a.pose('carry');const m=D.trs[k];kgo(a,hw+.42,m?m.position.z:D.cz,-PI/2,()=>{a.pose('place');later(a,.35,()=>{drop(q);a.pose('idle');S.sk[k]=a===ME&&rk()=='cook'?Math.min(mx,S.sk[k]+Math.round(ckK()=='all'?4+3*a.q:3+2*a.q)):mx;delete S.kc[k];a.dish=null;showSk();snd(620,820);rkRes(a,1,a.rlow?10:0)})})};
   const make=(x,z,r,px,pz)=>kgo(a,x,z,r,()=>{const m=dishMesh(k,1);m.scale.setScalar(.2);m.position.set(px,soup?1.36:.99,pz);if(!soup){scene.add(m);PLT.push(m);q.m=[m]}a.pose('eat');a.chop=1;later(a,T1,()=>{a.chop=0;a.body.rotation.x=0;if(soup){scene.add(m);PLT.push(m);q.m=[m]}out()})});
   if(soup)return make(hw+1.15,-D.D/2+1.12,PI,hw+1.15,-D.D/2+.5);
   kgo(a,x1-.75,-D.D/2+1.12,PI,()=>{a.pose('eat');later(a,.3,()=>{a.pose('idle');make(x1-1.12,a.hz,PI/2,x1-.48,a.hz)})})};
@@ -86,6 +86,8 @@ const dvAmt=o=>Math.round((110+o.items.reduce((s,k)=>s+38+M[k][2]*4,0))/5)*5;
 const dvStep=dt=>{
   if(S.t>16&&(S.dn-=dt)<=0){if(S.dv.length<dvMax())newDv();S.dn=rnd(15,24)*(rk()=='deliv'?.6:1)/(1+(G.u.deliv-1)*.45)}
   S.dv.slice().forEach(o=>{if(o.st=='order'&&!o.sent&&(o.p-=dt)<=0){S.dx++;S.combo=0;snd(220,160);pop(o,'ยกเลิก!');msg(`เดลิเวอรี่ #${o.no} รอนานเกินไป ลูกค้ายกเลิก`);dvEnd(o);if(o.here)dvGo(o);else if(o.r)o.r.cb=()=>dvGo(o);return}
+    // ไรเดอร์ติดรถอยู่นานเกินไป: ไม่ให้ร้านค้างรอปิดวัน
+    if(o.st=='ready'&&!o.here&&(o.rw=(o.rw||0)+dt)>28){if(o.r)o.here=1;else{o.st='done';o.bag.parent&&o.bag.parent.remove(o.bag);PLT.splice(PLT.indexOf(o.bag),1);const n=dvAmt(o);earn(n);S.dc++;S.ds+=n;pop(o,'+'+F(n));dvEnd(o);return}}
     if(o.st=='ready'&&o.here&&(rk()!='deliv'||o.auto||o.ok)){o.st='done';const a=o.r;a.pose('eat');a.wait=.5;a.next=()=>{o.bag.parent&&o.bag.parent.remove(o.bag);PLT.splice(PLT.indexOf(o.bag),1);a.bag.visible=true;const n=dvAmt(o),tip=Math.round(clamp(o.q,0,1)*40*(1+G.u.prep*.1));earn(n+tip);S.tip+=tip;S.dc++;S.ds+=n+tip;G.xp+=12;pop(o,'+'+F(n+tip));snd(660,880,1100);dvEnd(o);dvGo(o);lvl()}}})};
 const packIt=(t,j)=>{t.sent=1;t.st='pack';t.items=j.items;t.q=t.p/t.mx;t.m=j.m;j.m.forEach((m,i)=>{m.scale.setScalar(.15);m.position.set(D.ps[0]+(i%2?.14:-.14),.985,D.ps[1]+(i<2?-.13:.15))});if(!rk()){S.combo++;S.maxc=Math.max(S.maxc,S.combo)}};
 const delivDo=(a,o0)=>{const hd=D.D/2,fr=o=>!o.cl&&(rk()!='deliv'||o.auto),o=o0||S.dv.find(o=>o.st=='pack'&&fr(o))||S.dv.find(o=>o.st=='order'&&!o.sent&&fr(o))||S.dv.find(o=>o.st=='ring'&&fr(o));
