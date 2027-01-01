@@ -1,5 +1,5 @@
 /* game.js: ระบบเกม */
-const VER='3.5.1';
+const VER='3.5.2';
 // ความเร็วเกมและตัวช่วยกด ตั้งค่าแยกแต่ละเครื่อง
 const SPDS=[['s','สบายๆ',.68],['n','ปกติ',.85],['f','เร็ว',1]];let SPK='s',HINT=true,ZMF=true;try{const d=JSON.parse(localStorage.getItem('sukee-set'));if(d){if(SPDS.some(v=>v[0]==d.sp))SPK=d.sp;HINT=d.hint!==false;ZMF=d.zm!==false}}catch(e){}
 const spd=()=>SPDS.find(v=>v[0]==SPK)[2];

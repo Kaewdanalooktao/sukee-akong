@@ -15,8 +15,8 @@ const MUSIC=(()=>{
   // iPad/iPhone: เสียงเว็บจะเงียบตามโหมดปิดเสียงของเครื่อง จึงขอเล่นแบบเดียวกับแอปเพลง
   const ip=/iP(ad|hone|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
   // ios = กำลังใช้ตัวเล่นไฟล์ (แบบที่ 1) ถ้าเครื่องไม่ยอมเล่นจะสลับไปใช้ระบบเสียงสด (แบบที่ 2) และสลับกลับได้
-  let ios=ip,bad=false,stale=false,fails=0,hidAt=0;try{if(ip&&localStorage.getItem('sukee-au')=='2')ios=false}catch(e){}
-  const sess=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}};
+  let ios=ip,bad=false,stale=false,fails=0;try{if(ip&&localStorage.getItem('sukee-au')=='2')ios=false}catch(e){}
+  let held=false;const sess=()=>{try{const s=navigator.audioSession;if(!s)return;if(!held)s.type='auto';s.type='playback';held=true}catch(e){}};
   /* iPad และ iPhone: เล่นทุกเสียงผ่านตัวเล่นเสียงปกติของเครื่อง (<audio>) แบบเดียวกับเว็บเพลง เพราะระบบเสียงสดของเว็บอาจเงียบ
      เพลงใช้ไฟล์ snd/*.mp3 ถ้าโหลดไม่ได้จะสร้างเพลงในเครื่องแทน */
   const EL={m:null,u:{},p:[],c:{},i:0,cur:null,err:''};
@@ -38,6 +38,9 @@ const MUSIC=(()=>{
      ค้าง = แตะครั้งถัดไปสร้างใหม่ทั้งชุด สร้างใหม่แล้วยังค้าง = เปลี่ยนวิธีเล่นเสียง */
   const elReset=()=>{for(const a of[EL.m,...EL.p])if(a){try{a.pause();a.removeAttribute('src');a.load()}catch(e){}a.remove()}EL.m=null;EL.p=[];EL.ok=false;EL.cur=null;EL.err=''};
   const swap=()=>{elReset();if(ctx){try{ctx.close()}catch(e){}ctx=null;out=null;next=0;dead=false}clearInterval(timer);timer=0;ios=!ios;if(ios&&!EL.u[name])elLoad()};
+  /* iPad: ปิดหรือสลับออกจากแอปทั้งที่เสียงยังเล่นอยู่ อาจทำให้แอปบนหน้าจอโฮมเงียบในครั้งถัดไป
+     จึงหยุดและคืนระบบเสียงให้เครื่องทุกครั้งที่ออก แล้วสร้างใหม่ตอนแตะครั้งแรกที่กลับมา */
+  const letGo=()=>{if(!ip)return;clearTimeout(wake.t);elReset();clearInterval(timer);timer=0;if(ctx){const c=ctx;ctx=null;out=null;next=0;dead=false;try{c.close()}catch(e){}}held=false;bad=stale=false;fails=0;seen.n=0;try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}};
   const heal=()=>{if(!ip||document.hidden||!(bad||stale))return;if(bad&&(++fails>1||ios&&EL.err&&EL.err!='NotAllowedError')){fails=0;swap()}else if(ios)elReset();else dead=true;bad=stale=false;seen.n=0};
   const seen={t:-1,n:0};
   const watch=()=>{if(!on||!name||duck<1||document.hidden||!(ios?EL.ok&&EL.u[name]:ctx)){seen.n=0;return}const a=EL.m,t=ios?(a&&!a.paused?a.currentTime:-2):ctx.state=='running'?ctx.currentTime:-2;if(t>=0&&t!=seen.t){seen.n=0;bad=false;fails=0}else if(++seen.n>=(ios&&a&&!a.error&&!a.paused&&a.readyState<3?7:3))bad=true;seen.t=t};
@@ -67,7 +70,8 @@ const MUSIC=(()=>{
     const c=ctx,t0=c.currentTime;clearTimeout(wake.t);wake.t=setTimeout(()=>{if(c==ctx&&!document.hidden&&c.currentTime==t0)dead=true},900);if(!on||!name)return;if(!timer)timer=setInterval(pump,70);level()}catch(e){}};
   // เบราว์เซอร์ให้เริ่มเสียงได้หลังผู้เล่นแตะครั้งแรก
   for(const k of ios?['touchend','click','keydown']:['pointerup','touchend','click','keydown'])addEventListener(k,wake,{capture:true,passive:true});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(ip&&hidAt&&Date.now()-hidAt>15e3)stale=true;if(ios)return elSong();if(!ctx)return;if(document.hidden){clearTimeout(wake.t);ctx.suspend()}else wake()});
+  if(ip)addEventListener('pagehide',letGo);
+  document.addEventListener('visibilitychange',()=>{if(ip){if(document.hidden)letGo();return}if(ios)return elSong();if(!ctx)return;if(document.hidden){clearTimeout(wake.t);ctx.suspend()}else wake()});
   addEventListener('pageshow',()=>ctx&&wake());
   const API={ok:()=>!ip||!on||!name||duck<1||!bad&&(!ios?!!ctx&&ctx.state=='running':!!(EL.m&&!EL.m.paused&&EL.m.currentTime>0&&EL.cur)),ctx:make,wake,ip,get ios(){return ios},swap:()=>{swap();bad=stale=false;fails=0;seen.n=0;try{localStorage.setItem('sukee-au',ios?'1':'2')}catch(e){}wake()},dip:()=>{if(!ctx||!out||!on||!name)return;const t=ctx.currentTime,g=out.gain;g.setTargetAtTime(.3*duck,t,.02);g.setTargetAtTime(.5*duck,t+.22,.15)},cue,sfx:(n,soft)=>{if(!EL.ok)return;const a=EL.p[EL.i++%EL.p.length];a.src=beep(n,soft);go(a)},
     report:()=>{const p=EL.p[(EL.i+EL.p.length-1)%EL.p.length],ok=p&&!EL.err&&p.currentTime>0;return(ok?'เครื่องกำลังเล่นเสียงอยู่ ถ้ายังเงียบ ให้กดปุ่มเพิ่มเสียงข้างเครื่อง และดูว่าไม่ได้ต่อหูฟังบลูทูธ':'เครื่องยังไม่ยอมเล่นเสียง ลองกดอีกครั้ง หรือเปิดเกมใน Safari')+` (รหัส ${ok?'OK':'NO'}-${EL.err||'0'}-${EL.m&&!EL.m.paused?'เพลงเล่น':'เพลงหยุด'}-${Object.keys(EL.u).length})`},
