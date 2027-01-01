@@ -11,7 +11,7 @@ const buildBack=(w,b,e,d,l)=>{const hw=d.W/2,hd=d.D/2,x1=hw+d.A,B0=d.B,x2=x1+B0,
   const wall=(x,z,a,c,h=1,col='#f1ece0',cap='#2f7a6a')=>b.add(G3.box,col,x,h/2,z,a,h,c).add(G3.box,cap,x,h+.025,z,a+.05,.05,c+.05);
   b.add(G3.box,'#9aa7ae',(x1+x2)/2,-.07,(zr+hd)/2,B0+.4,.12,hd-zr+.3);
   b.add(G3.box,'#d3d8d6',(x1+hx)/2,.004,(zr+hd)/2,.9,.02,hd-zr);const dx=(hx+x2)/2,dw=x2-hx;for(let i=0;i<12;i++)b.add(G3.box,['#cf9a62','#c48c54','#d8a56e'][i%3],hx+(i+.5)*dw/12,.004,(zr+hd)/2,dw/12-.012,.02,hd-zr);b.add(G3.box,'#8a5a34',dx,-.001,(zr+hd)/2,dw,.02,hd-zr);
-  wall(x2,(zr+hd)/2,.1,hd-zr,1);wall(dx,zr,dw,.1,1.1);wall(hx,zr+.3,.08,.6,1);wall(hx,hd-2.55,.08,1.1,1);wall(hx,hd-.35,.08,.7,1);wall((x1+x2)/2,hd,B0,.1,1);
+  wall(x2,(zr+hd)/2,.1,hd-zr,1);wall(dx,zr,dw,.1,1.1);wall(hx,zr+.3,.08,.6,1);wall(hx,hd-2.55,.08,1.1,1);wall(hx,hd-.35,.08,.7,1);wall((hx+x2)/2,hd,x2-hx,.1,1);
   for(const[x,z,h]of[[x2,hd,2.2],[x2,zr,2.2],[hx,zr,2.2],[x1+.1,zr,2.2]])b.add(G3.box,'#2f7a6a',x,h/2,z,.12,h,.12);b.add(G3.box,'#2f7a6a',(x1+x2)/2,2.2,hd,B0,.1,.1).add(G3.box,'#2f7a6a',(x1+x2)/2,2.2,zr,B0,.1,.1).add(G3.box,'#2f7a6a',x2,2.2,(zr+hd)/2,.1,.1,hd-zr);
   // ห้องกินข้าวพนักงาน: โต๊ะยาว เก้าอี้ อาหาร ตู้เย็น ไมโครเวฟ ตู้น้ำ ล็อกเกอร์ บอร์ดประกาศ
   const tx=d.rt[0],tz=d.rt[1];b.add(puff(.78,.06,1.5,.025),'#e9c48e',tx,.72,tz);for(const p of[-1,1])for(const q of[-1,1])b.add(G3.stem,'#4a5663',tx+p*.32,.36,tz+q*.65,.03,.72,.03);
@@ -51,7 +51,7 @@ const buildBack=(w,b,e,d,l)=>{const hw=d.W/2,hd=d.D/2,x1=hw+d.A,B0=d.B,x2=x1+B0,
    for(const q of[-1.42,-.38])b.add(G3.box,sty().p,-hw,1.1,hd+q,.13,2.2,.13);b.add(G3.box,sty().p,-hw,2.2,hd-.9,.15,.13,1.2).add(puff(.9,.03,.86,.012),'#5f7a80',-hw,.03,hd-.9);
    sign3(w,'mpz','โซนซักล้าง','#2f8f8a',X,1.75,z0+.05,l>1?1.6:1.4);pool(X,zm,1.5,'#dff6ff',.2,.05)}
   sign3(w,'srm','ห้องกินข้าวพนักงาน','#2f7a6a',(x1+x2)/2+.3,2.5,hd,l>1?2.1:1.9);sign3(w,'swc','ห้องน้ำพนักงาน','#2f8f8a',wm,2.55,zf,l>1?1.7:1.5);
-  buildBin(w,b,d,l);halo(tx,2,tz,1.3,'#ffd9a0',.35);pool(tx,tz,1.5,'#ffc070',.25,.04);pool(wm,zf+.7,1.5,'#dff6ff',.2,.05);
+  buildGate(w,b,d,l);buildBin(w,b,d,l);halo(tx,2,tz,1.3,'#ffd9a0',.35);pool(tx,tz,1.5,'#ffc070',.25,.04);pool(wm,zf+.7,1.5,'#dff6ff',.2,.05);
   for(const[x,z,a,c]of[[tx,tz,1.7,2.3],[dx,zr+.35,dw+.3,1],[wm,(zb+zf)/2+.15,ww+.9,2.4],[sx,sz,2,1.1],[gm,zr-1.9,gw+.3,1.9]]){const q=shade(a,c,.026);q.position.x=x;q.position.z=z;w.add(q)}};
 
 /* ---- คนล้างจาน ---- */

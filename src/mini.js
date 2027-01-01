@@ -43,7 +43,7 @@ const mgHit=v=>{const m=S&&S.mg,s=m&&m.st[m.i];if(!s||!run)return;m.idle=0;
   if(s.t=='seq'){if(!s.o[v])return;if(v!=s.q[s.k]){s.e++;return shake()}s.k++;snd(520+s.k*80);if(s.k>=s.q.length)return mgNext(1-s.e*.3);return mgDraw()}
   if(s.t=='seat'){if(!s.o.some(o=>o[0]==v))return;snd(660);return s.f(+v)}
   if(s.t=='ask'){if(s.ok!=null&&v!=String(s.ok)){s.e++;shake();if(s.no)msg(s.no);if(m.q)m.q.p-=2;return}snd(660,880);if(s.f)s.f(v);return mgNext(s.ok==null?null:1-s.e*.4)}
-  if(s.t=='chg'){const sum=s.got.reduce((a,b)=>a+b,0),nd=s.g-s.a;if(v=='un'){s.got.pop();snd(330)}else if(v=='ok'){if(sum!=nd){s.e++;s.hint=1;if(m.q)m.q.p-=2;msg(sum>nd?'ทอนเกินไป เอาออกก่อนนะ':'ยังทอนไม่ครบ');mgDraw();return shake()}snd(660,880);return mgNext(1-s.e*.3)}else if(+v&&s.got.length<20){s.got.push(+v);snd(+v>10?500:900)}$('chs').textContent=F(s.got.reduce((a,b)=>a+b,0));$('chs').className=s.hint&&s.got.reduce((a,b)=>a+b,0)==nd?'eq':''}};
+  if(s.t=='chg'){const sum=s.got.reduce((a,b)=>a+b,0),nd=s.g-s.a;if(v=='un'){s.got.pop();cshUn();snd(330)}else if(v=='ok'){if(sum!=nd){s.e++;s.hint=1;if(m.q)m.q.p-=2;msg(sum>nd?'ทอนเกินไป เอาออกก่อนนะ':'ยังทอนไม่ครบ');mgDraw();return shake()}snd(660,880);return mgNext(1-s.e*.3)}else if(+v&&s.got.length<20){s.got.push(+v);cshAdd(+v);snd(+v>10?500:900)}$('chs').textContent=F(s.got.reduce((a,b)=>a+b,0));$('chs').className=s.hint&&s.got.reduce((a,b)=>a+b,0)==nd?'eq':''}};
 const mgStep=dt=>{const m=S.mg,s=m&&m.st[m.i];if(!s)return;m.idle+=dt;if(m.q&&m.q!==S.pay[0])return mgClose();if(s.t=='qr'){s.v+=dt;if(s.v>1.5)mgNext();return}
   if(m.idle>(s.t=='tap'?3:14)&&!m.q){const f=m.x?null:m.end;mgClose();if(f)f(.1);return}
   if(s.t=='tap'||s.t=='mash'||s.t=='stir')s.v+=dt;
@@ -71,8 +71,3 @@ const mkCook=k=>{const c=M[k][1],n=SN[k]||M[k][0],pic=dimg(k);
   if(NOODL.includes(k))return[{t:'pour',h:`ชั่ง${n} ให้ถึงขีดพอดี`,g:rnd(.5,.85),col:'#f0c060',c:'sc',b:'กดค้างเพื่อเท',pic},{t:'one',h:`ลวก${n} ยกตอนเส้นนุ่ม`,b:'ยกขึ้น!',pic}];
   if(BALLS.includes(k))return[{t:'mash',h:`นวดแล้วปั้น${n}`,b:'ปั้น!',n:9,pic},{t:'one',h:`ต้ม${n} ยกตอนสุกพอดี`,b:'ตักขึ้น!',pic}];
   return[{t:'tim',h:`เตรียม${n} กดให้ตรงจังหวะ`,b:'ฉับ!',n:2,pic},layT(k,4)]};
-const DTOP=oI(['ice','น้ำแข็ง'],['water','น้ำ'],['syrup','น้ำเชื่อม'],['milk','นม'],['tea','ชา']);
-const DRQ={oliang:['ice','tea','syrup'],kek:['water','syrup','ice'],red:['ice','syrup','water'],tea:['tea','syrup','milk','ice'],matcha:['tea','milk','ice']};
-const mkBar=k=>{const c=M[k][1],n=SN[k]||M[k][0],pic=dimg(k);if(c=='snack')return[['siu','bao','wonton','spring'].includes(k)?{t:'mash',h:`ห่อไส้${n}`,b:'ห่อ!',n:7,pic}:{t:'tim',h:`หั่นและคลุกแป้ง${n}`,b:'ฉับ!',n:2,pic},{t:'one',h:['siu','bao'].includes(k)?`นึ่ง${n} ยกตอนสุกพอดี`:`ทอด${n} ยกตอนเหลืองทอง`,b:'ยกขึ้น!',pic,sp:.32},layT(k,4,`จัด${n}ลงถาด`)];
-  if(c=='drink')return[{t:'seq',h:`ชง${n}ตามสูตร`,q:DRQ[k]||['ice','water','syrup'],o:DTOP},{t:'stir',h:`คน${n}ให้เข้ากัน`,n:2,col:{oliang:'#4a2412',kek:'#e8b030',red:'#e0322e',tea:'#e07a2c',matcha:'#7fae4a'}[k]},{t:'pour',h:`เติม${n}ให้ถึงขีด`,g:rnd(.6,.85),col:{oliang:'#4a2412',kek:'#e8b030',red:'#e0322e',tea:'#e07a2c',matcha:'#7fae4a'}[k]||'#7cc8ea',pic}];
-  const L=shuf(['jelly','melon','mango','corn','ice']).slice(0,4),q=[...Array(3)].map(()=>pick(L));return[{t:'seq',h:`จัด${n} วางเครื่องตามลำดับ`,q,o:Object.fromEntries(L.map(v=>[v,[SN[v]||M[v][0],dimg(v)]]))},{t:'tim',h:'วางลงถาดให้ตรงกลาง',b:'วาง!',n:1,pic}]};
