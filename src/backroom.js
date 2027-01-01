@@ -51,7 +51,7 @@ const buildBack=(w,b,e,d,l)=>{const hw=d.W/2,hd=d.D/2,x1=hw+d.A,B0=d.B,x2=x1+B0,
    for(const q of[-1.42,-.38])b.add(G3.box,sty().p,-hw,1.1,hd+q,.13,2.2,.13);b.add(G3.box,sty().p,-hw,2.2,hd-.9,.15,.13,1.2).add(puff(.9,.03,.86,.012),'#5f7a80',-hw,.03,hd-.9);
    sign3(w,'mpz','โซนซักล้าง','#2f8f8a',X,1.75,z0+.05,l>1?1.6:1.4);pool(X,zm,1.5,'#dff6ff',.2,.05)}
   sign3(w,'srm','ห้องกินข้าวพนักงาน','#2f7a6a',(x1+x2)/2+.3,2.5,hd,l>1?2.1:1.9);sign3(w,'swc','ห้องน้ำพนักงาน','#2f8f8a',wm,2.55,zf,l>1?1.7:1.5);
-  halo(tx,2,tz,1.3,'#ffd9a0',.35);pool(tx,tz,1.5,'#ffc070',.25,.04);pool(wm,zf+.7,1.5,'#dff6ff',.2,.05);
+  buildBin(w,b,d,l);halo(tx,2,tz,1.3,'#ffd9a0',.35);pool(tx,tz,1.5,'#ffc070',.25,.04);pool(wm,zf+.7,1.5,'#dff6ff',.2,.05);
   for(const[x,z,a,c]of[[tx,tz,1.7,2.3],[dx,zr+.35,dw+.3,1],[wm,(zb+zf)/2+.15,ww+.9,2.4],[sx,sz,2,1.1],[gm,zr-1.9,gw+.3,1.9]]){const q=shade(a,c,.026);q.position.x=x;q.position.z=z;w.add(q)}};
 
 /* ---- คนล้างจาน ---- */

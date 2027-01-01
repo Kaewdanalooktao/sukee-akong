@@ -84,7 +84,7 @@ const dvGo=o=>{const a=o.r;if(!a)return;a.path=[[o.x,D.D/2+2.3],[o.x+.4,D.bay-.3
 const dvEnd=o=>{o.off=1;const i=S.dv.indexOf(o);if(i>=0)S.dv.splice(i,1)};
 const dvAmt=o=>Math.round((110+o.items.reduce((s,k)=>s+38+M[k][2]*4,0))/5)*5;
 const dvStep=dt=>{
-  if(S.t>16&&(S.dn-=dt)<=0){if(S.dv.length<dvMax())newDv();S.dn=rnd(15,24)*(rk()=='deliv'?.6:1)/(1+(G.u.deliv-1)*.45)}
+  if(S.t>16&&(S.dn-=dt)<=0){if(S.dv.length<dvMax())newDv();S.dn=rnd(15,24)*evK('dv')*(rk()=='deliv'?.6:1)/(1+(G.u.deliv-1)*.45)}
   S.dv.slice().forEach(o=>{if(o.st=='order'&&!o.sent&&(o.p-=dt)<=0){S.dx++;S.combo=0;snd(220,160);pop(o,'ยกเลิก!');msg(`เดลิเวอรี่ #${o.no} รอนานเกินไป ลูกค้ายกเลิก`);dvEnd(o);if(o.here)dvGo(o);else if(o.r)o.r.cb=()=>dvGo(o);return}
     // ไรเดอร์ติดรถอยู่นานเกินไป: ไม่ให้ร้านค้างรอปิดวัน
     if(o.st=='ready'&&!o.here&&(o.rw=(o.rw||0)+dt)>28){if(o.r)o.here=1;else{o.st='done';o.bag.parent&&o.bag.parent.remove(o.bag);PLT.splice(PLT.indexOf(o.bag),1);const n=dvAmt(o);earn(n);S.dc++;S.ds+=n;pop(o,'+'+F(n));dvEnd(o);return}}
