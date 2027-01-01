@@ -44,7 +44,7 @@ TASK.cust=()=>{const C=CU;if(!C||ME.off)return[];const t=C.t;
   return[{id:'py',h:C.st=='pay'?'เดินไปที่เคาน์เตอร์':'กลับบ้าน',s:C.st=='pay'?'ต่อคิวจ่ายเงิน':'ไว้มาใหม่นะ',pic:cuPic(),lazy:1,off:1}]};
 const custStep=dt=>{const C=CU,a=ME;if(!C)return;
   if(C.st=='wait'&&C.t&&C.t.st=='eat'){C.st='eat';C.t.plan=[];snd(660,880);msg('อาหารมาแล้ว! แตะการ์ดเพื่อลวกทีละอย่าง')}
-  if(C.st=='pay'){const q=S.pay[0];if(q&&q.g===C.g&&q.here&&!S.mg&&!q.paid&&!C.bl){C.bl=1;mgOpen(cuBill(q),v=>{q.paid=1;cuAdd(v);rkPay(12,v);cuEnd();C.st='bye'},{q})}else if(C.bl&&q&&q.g===C.g&&!S.mg&&!q.paid)C.bl=0}
+  if(C.st=='pay'){const q=S.pay[0];if(q&&q.g===C.g&&q.here&&!S.mg&&!q.paid&&!C.bl){C.bl=1;mgOpen([...(q.fr?[{t:'ask',h:'แต้มครบ!',say:'“บัตรครบแล้ว มื้อนี้ทานฟรี 1 ที่ค่ะ”',card:mbCard(G.mem.me),o:[['y','เย้! ขอบคุณค่ะ','','askb']],f:()=>mbStamp(q)}]:G.mem[q.mb]?[mbStep(q)]:[]),...(q.amt>0?cuBill(q):[])],v=>{q.paid=1;cuAdd(v);rkPay(12,v);cuEnd();C.st='bye'},{q})}else if(C.bl&&q&&q.g===C.g&&!S.mg&&!q.paid)C.bl=0}
   if(a.off||C.st=='bye'&&!S.pay.some(q=>q.g===C.g)&&(C.tm+=dt)>3.5){if(S.t>14){if(!a.off)a.sp=0;custNew()}else if(C.st!='end'){C.st='end';msg('ใกล้ปิดร้านแล้ว พรุ่งนี้ค่อยมาใหม่นะ')}}
   if(S.t<=0&&(C.st=='walk'||C.st=='pick')){C.st='end';C.g.rd=1;a.path=[];a.wait=0;a.next=null;bye(a)}};
 const cuSync=()=>{if(cuB||!cuEl.hidden)cuShut();CU=null};

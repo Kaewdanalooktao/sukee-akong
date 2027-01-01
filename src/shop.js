@@ -30,7 +30,7 @@ const dress=()=>{const s=OUT[G.of]?G.of:'red',a=OAK[G.ok]?G.ok:'red';if(s!=drS){
 const OPIC={};const opic=(t,k)=>OPIC[t+k]=OPIC[t+k]||studio(()=>{R3.setPixelRatio(1);R3.setSize(200,200,false);const s=new THREE.Scene,c=new THREE.PerspectiveCamera(26,1,.1,20),l=new THREE.DirectionalLight(0xfff4e8,1.1),m=mesh(t=='o'?outG(k).wait.idle:oakG(k).idle);l.position.set(-2,4,4);s.environment=scene.environment;s.add(l,new THREE.HemisphereLight(0xffffff,0xb99a88,.5),m);c.position.set(.9,1.3,4.3);c.lookAt(0,.8,0);const bg=new THREE.Color;R3.getClearColor(bg);const al=R3.getClearAlpha();R3.setClearColor(0,0);R3.render(s,c);const u=R3.domElement.toDataURL('image/webp',.88);R3.setClearColor(bg,al);return u});
 const thPic=k=>{const q=THS[k][3]||{f:'#ffffff',w:STY.home.w,p:STY.home.p};return`<svg viewBox="0 0 120 84"><path fill="${q.w}" d="M0 0h120v50H0z"/><path fill="#c07a46" d="M0 50h120v34H0z"/><path fill="${q.f}" d="M0 50h120v34H0z" style="mix-blend-mode:multiply"/><path fill="${q.p}" d="M6 0h9v52H6zM55 0h9v52h-9zM105 0h9v52h-9z"/><path fill="#ffdf9e" d="M22 12h26v24H22zM72 12h26v24H72z"/><path d="M34 62h52v6H34zM40 68h4v12h-4zM76 68h4v12h-4z" fill="#fff8ec"/></svg>`};
 /* ---- หน้าร้านค้า ---- */
-let shT='it';const SHTB=[['it','ของใช้'],['gem','ใช้เพชร'],['st','พนักงาน'],['dc','แต่งร้าน'],['of','ชุด'],['th','ธีมร้าน']];
+let shT='it';const SHTB=[['it','ของใช้'],['gem','ใช้เพชร'],['st','พนักงาน'],['dc','แต่งร้าน'],['of','ชุด'],['th','ธีมร้าน'],['mb','สมาชิก']];
 const gBtn=(k,c,g,l,o='')=>`<button class="buy ${o}" data-b="sh:${k}" ${(g?G.gem<g:G.coin<c)?'disabled':''}>${l||(g?g+' เพชร':F(c))}</button>`;
 const card=(t,k,Q,pic,cur)=>{const q=Q[k],own=!q[1]&&!q[2]||G.oo.includes(t+'-'+k),on=cur==k;return`<div class="dc ${on?'on':''}"><div class="ph">${pic}</div><b>${q[0]}</b>${on?'<button class="buy" disabled>ใช้อยู่</button>':own?`<button class="buy red" data-b="sh:${t}-${k}">ใช้แบบนี้</button>`:gBtn(t+'-'+k,q[1],q[2])}</div>`};
 const gemAmt=()=>1500+G.lv*120,lowS=()=>G.set.filter(k=>starOf(k)<5).sort((a,b)=>starOf(a)-starOf(b))[0];
@@ -41,9 +41,11 @@ const shopPan=()=>{const g=new Date,td=`${g.getFullYear()}-${g.getMonth()+1}-${g
  st:()=>'<p class="shp">พนักงาน 9 คนแรกเป็นหลานอากง ไม่คิดค่าแรง คนที่จ้างเพิ่มวันละ 150 บาท</p>'+ST.map(([k,a,c,f])=>row(a,f(G.u[k]),'u-'+k,c[G.u[k]])).join(''),
  dc:()=>'<p class="shp">ของแต่งมีผลกับร้านตลอดไป ตั้งให้เห็นในร้านทุกสาขา</p>'+DC.map(([k,a,c,gm,s])=>row(a,s,'d-'+k,G.deco[k]?null:gm||c,{gem:!!gm})).join(''),
  of:()=>`<h3 style="margin-top:0">ชุดพนักงาน</h3><p class="shp">ใส่ทั้งเสิร์ฟ เก็บโต๊ะ แคชเชียร์ และบาร์</p><div class="dg">${Object.keys(OUT).map(k=>card('o',k,OUT,`<img class="op" src="${opic('o',k)}" alt="">`,G.of)).join('')}</div><h3>ชุดอากง</h3><div class="dg">${Object.keys(OAK).map(k=>card('q',k,OAK,`<img class="op" src="${opic('q',k)}" alt="">`,G.ok)).join('')}</div>`,
+ mb:mbPan,
  th:()=>`<p class="shp">เปลี่ยนสีพื้น ผนัง และเสาของร้านแรก ธีมที่ซื้อทำให้ทิปเพิ่ม 5% ส่วนสาขาอื่นแต่งตามเอกลักษณ์ของเมือง</p><div class="dg">${Object.keys(THS).map(k=>card('t',k,THS,thPic(k),G.th)).join('')}</div>`};
  panel('ร้านค้า',`<div class="sht"><p>มี <b>${F(G.gem)}</b> เพชร</p><div class="tabs">${SHTB.map(([k,n])=>`<button data-b="sh:tab-${k}" class="${shT==k?'on':''}">${n}</button>`).join('')}</div></div>${H[shT]()}`);const o=$('ov').querySelector('.tabs .on'),p=o.parentNode;p.scrollLeft=o.offsetLeft-p.clientWidth/2+o.offsetWidth/2};
 const shopDo=s=>{const k=s.slice(s.indexOf('-')+1),t=s[0],bd=()=>$('ov').querySelector('.bd'),y=bd().scrollTop;if(s.startsWith('tab-')){shT=k;snd(600);shopPan();return}
+  if(t=='m'){if(MBP[k]){G.mbn=+k;mbL().concat(G.mem.me?[['me',G.mem.me]]:[]).forEach(([,m])=>m.p=Math.min(m.p,G.mbn));save();snd(784,988);shopPan();bd().scrollTop=y}return}
   if(t=='u')return bagUse(k);let re=0,m='';const pay=(c,g)=>{if(g?G.gem<g:G.coin<c)return false;g?G.gem-=g:G.coin-=c;return true};
   if(t=='i'){const q=ITM[k];if((G.it[k]||0)>8||!pay(q[2],q[3]))return;G.it[k]=(G.it[k]||0)+1}
   else if(t=='p'){const l=pk(k),c=PRK[k][1][l];if(!c||!pay(0,c))return;G.pk[k]=l+1;m=`${PRK[k][0]}ขั้น ${l+1}: ${PRK[k][2](l+1)}`;re=k=='shoe'}
